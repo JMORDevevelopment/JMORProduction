@@ -243,7 +243,7 @@ Route::get('/sitemap', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/home/sitemap_xml', [SitemapController::class, 'xml'])->name('sitemap_xml');
 Route::get('/home/sitemap_xml_upload', [SitemapController::class, 'ping'])->name('sitemap_xml_upload');
 
-Route::get('/solutions', fn () => view('frontend.coming-soon'))->name('solutions');
+Route::get('/solutions', fn () => app(PageController::class)->show('solutions'))->name('solutions');
 Route::get('/service', [ServicePageController::class, 'list'])->name('service');
 Route::get('/service/{link}', [ServicePageController::class, 'detail'])->name('service.detail');
 
