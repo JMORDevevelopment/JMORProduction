@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 const DEI_LINK = 'our-dei-diversiety-equity-inclusion-non-discrimination-policy';
 
 beforeEach(function () {
+    DB::table('menu')->where('id', 2)->delete();
     DB::table('menu')->insert([
         'id' => 2,
         'parent_id' => 0,

@@ -252,9 +252,10 @@ input:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.5rem;
-    height: 44px;
-    overflow: hidden;
+    min-height: 44px;
+    overflow: visible;
 }
 
 .jm-topbar__left {
@@ -355,6 +356,7 @@ input:focus {
     justify-content: space-between;
     gap: 28px;
     min-height: 78px;
+    overflow: visible;
 }
 
 .jm-header__brand {
@@ -372,6 +374,7 @@ input:focus {
     flex: 1 1 auto;
     min-width: 0;
     justify-content: center;
+    overflow: visible;
 }
 
 /* Wrap instead of clipping: long labels such as "Media Relations" used to be
@@ -390,11 +393,20 @@ input:focus {
 }
 
 /* Mid-size desktops keep every nav label visible by tightening the spacing
-   before the horizontal scroll/clipping kicks in. */
+   before the horizontal scroll/clipping kicks in. Search and header gap
+   tighten so "Resources" / "Media Relations" stay on-screen with the form. */
 @media (max-width: 1199.98px) {
     .jm-nav-link {
         font-size: 14.5px;
         padding: 9px 8px;
+    }
+
+    .jm-header__row {
+        gap: 16px;
+    }
+
+    .jm-header__search input {
+        width: 72px;
     }
 }
 
