@@ -274,9 +274,7 @@ Route::post('/request-information', [RequestInformationController::class, 'valid
     ->middleware('throttle:5,1');
 Route::get('/custom-built-technology-solutions-in-nj', [PageController::class, 'show'])->name('custom-built-technology-solutions-in-nj');
 Route::get('/it-support-solutions-for-new-jersey-businesses-and-homes-the-jmor-connection', [PageController::class, 'show'])->name('it-support-solutions-for-new-jersey-businesses-and-homes-the-jmor-connection');
-// Print management never had published content; the live site serves it from the
-// home page, so this legacy URL keeps working as a permanent redirect (014).
-Route::redirect('/print-management-solution', '/', 301)->name('print-management-solution');
+Route::get('/print-management-solution', [PageController::class, 'show'])->name('print-management-solution');
 Route::get('/remote-employee-engagement-solutions', [PageController::class, 'show'])->name('remote-employee-engagement-solutions');
 Route::get('/covid19-remote-friendly-support-service', [PageController::class, 'show'])->name('covid19-remote-friendly-support-service');
 // The original linktree page only pointed at the JMOR Linktree profile (017).

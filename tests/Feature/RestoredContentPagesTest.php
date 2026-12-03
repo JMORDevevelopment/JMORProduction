@@ -136,10 +136,27 @@ test('the internal contextual links point at working pages', function () {
     }
 });
 
-test('the print management legacy url permanently redirects to the home page', function () {
-    $this->get('/print-management-solution')
-        ->assertStatus(301)
-        ->assertRedirect('/');
+test('the print management page loads its original content instead of redirecting home', function () {
+    $migration = include database_path('migrations/2026_12_03_211143_restore_print_management_solution_page.php');
+    $migration->up();
+
+    $response = $this->get('/print-management-solution')
+        ->assertSuccessful()
+        ->assertSee('Print Management Solution')
+        ->assertSee('locally hosted, requires a one-time payment')
+        ->assertSee('Printing quotas')
+        ->assertDontSee('Coming Soon');
+
+    expect($response->getStatusCode())->toBe(200);
+});
+
+test('the solutions menu links to the print management page', function () {
+    $migration = include database_path('migrations/2026_12_03_211143_restore_print_management_solution_page.php');
+    $migration->up();
+
+    expect(DB::table('menu')->where('url', 'print-management-solution')->where('parent_id', 4)->exists())->toBeTrue();
+
+    $this->get('/print-management-solution')->assertSuccessful();
 });
 
 test('the linktree page permanently redirects to the jmor linktree profile', function () {
