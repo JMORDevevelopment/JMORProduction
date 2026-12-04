@@ -70,9 +70,5 @@
                 <a href="#" data-jm-cookie-settings>Cookie Settings</a>
             </div>
         </div>
-
-        <div class="jm-footer__credit">
-            Proudly Designed, Hosted &amp; Maintained by Neighborhood Publications &mdash; We Give your Business a Voice&trade;
-        </div>
     </div>
 </footer>
