@@ -1834,15 +1834,6 @@ input:focus {
     color: var(--jm-white);
 }
 
-.jm-footer__credit {
-    margin-top: 14px;
-    padding: 0;
-    font-size: 13.5px;
-    color: #5f7a94;
-    text-align: left;
-    border-top: none;
-}
-
 @media (max-width: 992px) {
     .jm-header__row {
         min-height: 64px;
