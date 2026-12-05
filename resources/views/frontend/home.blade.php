@@ -46,6 +46,48 @@
         </div>
     </section>
 
+    <section class="jm-blog-feed">
+        <div class="container">
+            <div class="jm-section-head">
+                <div>
+                    <div class="jm-eyebrow">JMOR blog</div>
+                    <h2>Latest from the blog</h2>
+                    <p>Practical advice on keeping your technology secure, current and working.</p>
+                </div>
+                <a href="{{ route('blog') }}" class="jm-btn jm-btn--outline-blue">Explore More &rarr;</a>
+            </div>
+
+            <div class="row g-4">
+                @forelse ($latestBlogPosts as $post)
+                    @php
+                        $postUrl = route('blog.detail', \Illuminate\Support\Str::after($post->link, 'blog/'));
+                    @endphp
+                    <div class="col-md-4">
+                        <article class="jm-card jm-blog-card">
+                            <a href="{{ $postUrl }}" class="jm-blog-card__img" tabindex="-1" aria-hidden="true">
+                                @if (!empty($post->image))
+                                    <img src="{{ asset($post->image) }}" alt="" loading="lazy">
+                                @endif
+                            </a>
+                            <div class="jm-blog-card__body">
+                                <div class="jm-blog-card__meta">
+                                    {{ \Illuminate\Support\Carbon::parse($post->published)->format('M j, Y') }}
+                                </div>
+                                <h3>{{ $post->name }}</h3>
+                                <p>{{ \Illuminate\Support\Str::limit(strip_tags($post->description), 110) }}</p>
+                                <a href="{{ $postUrl }}" class="jm-link-arrow">Read article &rarr;</a>
+                            </div>
+                        </article>
+                    </div>
+                @empty
+                    <div class="col-12 text-center">
+                        <p>New articles are on the way — visit the blog for the full archive.</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
     <section class="jm-services">
         <div class="container">
             <div class="jm-section-head">
@@ -401,48 +443,6 @@
                         </div>
                     </form>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="jm-blog-feed">
-        <div class="container">
-            <div class="jm-section-head">
-                <div>
-                    <div class="jm-eyebrow">JMOR blog</div>
-                    <h2>Latest from the blog</h2>
-                    <p>Practical advice on keeping your technology secure, current and working.</p>
-                </div>
-                <a href="{{ route('blog') }}" class="jm-btn jm-btn--outline-blue">Explore More &rarr;</a>
-            </div>
-
-            <div class="row g-4">
-                @forelse ($latestBlogPosts as $post)
-                    @php
-                        $postUrl = route('blog.detail', \Illuminate\Support\Str::after($post->link, 'blog/'));
-                    @endphp
-                    <div class="col-md-4">
-                        <article class="jm-card jm-blog-card">
-                            <a href="{{ $postUrl }}" class="jm-blog-card__img" tabindex="-1" aria-hidden="true">
-                                @if (!empty($post->image))
-                                    <img src="{{ asset($post->image) }}" alt="" loading="lazy">
-                                @endif
-                            </a>
-                            <div class="jm-blog-card__body">
-                                <div class="jm-blog-card__meta">
-                                    {{ \Illuminate\Support\Carbon::parse($post->published)->format('M j, Y') }}
-                                </div>
-                                <h3>{{ $post->name }}</h3>
-                                <p>{{ \Illuminate\Support\Str::limit(strip_tags($post->description), 110) }}</p>
-                                <a href="{{ $postUrl }}" class="jm-link-arrow">Read article &rarr;</a>
-                            </div>
-                        </article>
-                    </div>
-                @empty
-                    <div class="col-12 text-center">
-                        <p>New articles are on the way — visit the blog for the full archive.</p>
-                    </div>
-                @endforelse
             </div>
         </div>
     </section>
