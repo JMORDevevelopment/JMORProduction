@@ -6,8 +6,9 @@
 
 <li class="nav-item{{ !$isDesktopMega && $hasChildren ? ' dropdown' : '' }}{{ $depth > 0 && $hasChildren ? ' dropdown-submenu' : '' }}"
     @if ($isDesktopMega) data-megamenu="{{ $item->id }}" @endif>
-    <a href="{{ $itemUrl }}"
+    <a @unless ($hasChildren) href="{{ $itemUrl }}" @endunless
         class="{{ $depth === 0 ? 'jm-nav-link' : 'dropdown-item jm-dropdown-item' }}{{ !$isDesktopMega && $hasChildren ? ' dropdown-toggle' : '' }}"
+        @if ($hasChildren) role="button" tabindex="0" @endif
         @if ($hasChildren && !$isDesktopMega) id="navbarDropdownMenuLink-{{ $item->id }}"
            data-bs-toggle="dropdown"
            aria-haspopup="true"

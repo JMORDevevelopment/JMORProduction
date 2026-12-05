@@ -101,3 +101,23 @@ test('menu urls that do not match the current route fall back to path urls', fun
         ->assertSuccessful()
         ->assertSee(url('about-us'), false);
 });
+
+test('top level headings with children open dropdowns without navigating', function () {
+    $html = $this->get(route('testimonials'))->assertSuccessful()->getContent();
+
+    preg_match('/<nav class="jm-header__nav[\s\S]*?<\/nav>/', $html, $nav);
+    $desktopNav = $nav[0] ?? '';
+
+    expect($desktopNav)->toContain('About Us');
+    expect(preg_match('/<a\s[^>]*href="[^"]*"[^>]*>\s*About Us/', $desktopNav) ?: 0)->toBe(0);
+
+    preg_match('/<ul class="navbar-nav">[\s\S]*?<\/ul>/', $html, $mobileNav);
+    $mobile = $mobileNav[0] ?? '';
+
+    expect($mobile)->toContain('About Us');
+    expect(preg_match('/<a\s[^>]*href="[^"]*"[^>]*>\s*About Us/', $mobile) ?: 0)->toBe(0);
+    expect($mobile)->toContain('data-bs-toggle="dropdown"');
+
+    expect(preg_match('/<a\s[^>]*href="[^"]*"[^>]*>\s*We Serve/', $mobile) ?: 0)->toBe(1);
+    expect(preg_match('/<a\s[^>]*href="[^"]*"[^>]*>\s*Testimonials/', $mobile) ?: 0)->toBe(1);
+});

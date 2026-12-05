@@ -131,9 +131,23 @@ test('resources menu entry links to the social route instead of the site root', 
     seedPrimaryNavLabelsFixture();
     runResourcesNavMigration();
 
-    $nav = $this->get('/')->assertOk()->getContent();
-    preg_match('/<nav class="jm-header__nav[\s\S]*?<\/nav>/', $nav, $match);
+    $page = $this->get('/')->assertOk()->getContent();
+    preg_match('/<nav class="jm-header__nav[\s\S]*?<\/nav>/', $page, $match);
 
-    expect($match[0])->toContain('href="'.route('social').'"');
     expect($match[0])->not->toContain('href="'.url('').'"');
+
+    preg_match('/<a[^>]*href="([^"]*)"[^>]*>\s*Resources/', $match[0], $heading);
+    expect($heading)->toBeEmpty();
+
+    $resourcesId = DB::table('menu')
+        ->where('parent_id', 0)
+        ->where('title', 'Resources')
+        ->value('id');
+
+    preg_match(
+        '/<div class="jm-megamenu" data-megamenu="'.$resourcesId.'">[\s\S]*?<a href="([^"]*)" class="jm-megamenu__all"/',
+        $page,
+        $seeAll
+    );
+    expect($seeAll[1] ?? '')->toBe(route('social'));
 });
