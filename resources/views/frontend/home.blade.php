@@ -17,13 +17,6 @@
                             data-conversion="hero_plans">See service plans</a>
                     </div>
 
-                    @if (!empty($phoneTel))
-                        <a href="tel:{{ $phoneTel }}" class="jm-hero__call"
-                            data-conversion="hero_call">
-                            <i class="fa fa-phone" aria-hidden="true"></i> Call {{ $phone }}
-                        </a>
-                    @endif
-
                     <div class="jm-hero__stats">
                         <div><strong>{{ now()->year - 1993 }}+</strong><span>Years in business</span></div>
                         <div><strong>24/7</strong><span>Remote support</span></div>
