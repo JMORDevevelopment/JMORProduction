@@ -432,6 +432,11 @@ input:focus {
     background: #eff5fb;
 }
 
+.jm-nav-link:not([href]),
+.dropdown-item:not([href]) {
+    cursor: pointer;
+}
+
 .jm-nav-link .dropdown-arrow {
     font-size: 9px;
     opacity: 0.55;
