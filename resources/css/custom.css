@@ -2466,21 +2466,6 @@ input:focus {
     box-shadow: 0 0 0 3px rgba(0, 83, 160, 0.15);
 }
 
-.jm-hero__call {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    font-family: var(--jm-font-heading);
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--jm-white);
-}
-
-.jm-hero__call:hover {
-    color: var(--jm-orange);
-}
-
 @media (max-width: 767.98px) {
     .jm-lead h2 {
         font-size: 1.85rem;
