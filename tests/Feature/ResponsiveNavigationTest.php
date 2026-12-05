@@ -46,11 +46,11 @@ function desktopNavMarkup(): string
     return $nav[0];
 }
 
-test('primary nav wraps instead of clipping long labels', function () {
+test('primary nav stays on one line without clipping long labels', function () {
     $css = file_get_contents(resource_path('css/custom.css'));
 
     expect(preg_match('/\.jm-header__navlist\s*\{[^}]+\}/', $css, $m) ?: 0)->toBe(1);
-    expect($m[0])->toContain('flex-wrap: wrap')->toContain('overflow: visible');
+    expect($m[0])->toContain('flex-wrap: nowrap')->toContain('overflow: visible');
 
     expect(preg_match('/\.jm-header__nav\s*\{[^}]+\}/', $css, $nav) ?: 0)->toBe(1);
     expect($nav[0])->toContain('overflow: visible');
@@ -63,10 +63,21 @@ test('mid-size desktops tighten nav spacing and keep search visible', function (
     $css = file_get_contents(resource_path('css/custom.css'));
 
     expect(preg_match('/@media \(max-width: 1199\.98px\)\s*\{[\s\S]*?\.jm-nav-link[\s\S]*?\}/', $css, $m) ?: 0)->toBe(1);
-    expect($m[0])->toContain('font-size: 14.5px');
+    expect($m[0])->toContain('font-size: 13.5px');
 
     expect(preg_match('/@media \(max-width: 1199\.98px\)\s*\{[\s\S]*?\.jm-header__search input[\s\S]*?\}/', $css, $search) ?: 0)->toBe(1);
-    expect($search[0])->toContain('width: 72px');
+    expect($search[0])->toContain('width: 56px');
+});
+
+test('header CTA is compact so the nav fits on one row', function () {
+    $css = file_get_contents(resource_path('css/custom.css'));
+
+    preg_match_all('/\.jm-header__cta-btn\s*\{[^}]+\}/', $css, $all);
+    $base = collect($all[0])->first(fn ($block) => str_contains($block, 'height: 36px'));
+
+    expect($base)->not->toBeNull();
+    expect($base)->toContain('flex-shrink: 0');
+    expect($base)->toContain('padding: 0 12px');
 });
 
 test('search icon button stays centered in the header form', function () {
