@@ -92,7 +92,7 @@
 
             <div class="jm-header__actions">
                 <form action="{{ route('search') }}" method="post" autocomplete="off"
-                    class="jm-header__search d-none d-xl-flex" role="search">
+                    class="jm-header__search d-none d-lg-flex" role="search">
                     @csrf
                     <input type="text" name="search" placeholder="Search" aria-label="Search site">
                     <button type="submit" aria-label="Search"><i class="fa fa-search" aria-hidden="true"></i></button>

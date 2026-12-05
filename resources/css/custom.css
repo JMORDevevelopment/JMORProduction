@@ -252,9 +252,10 @@ input:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.5rem;
-    height: 44px;
-    overflow: hidden;
+    min-height: 44px;
+    overflow: visible;
 }
 
 .jm-topbar__left {
@@ -353,8 +354,9 @@ input:focus {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 28px;
+    gap: 14px;
     min-height: 78px;
+    overflow: visible;
 }
 
 .jm-header__brand {
@@ -372,15 +374,16 @@ input:focus {
     flex: 1 1 auto;
     min-width: 0;
     justify-content: center;
+    overflow: visible;
 }
 
-/* Wrap instead of clipping: long labels such as "Media Relations" used to be
-   cut off on mid-size desktops (issue 005). */
+/* Primary nav stays on one line: shrink the CTA/search and link padding so
+   every top-level label fits without wrapping to a second row. */
 .jm-header__navlist {
     display: flex;
-    gap: 2px 4px;
+    gap: 0 2px;
     margin: 0;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     overflow: visible;
     justify-content: center;
 }
@@ -389,12 +392,30 @@ input:focus {
     display: none;
 }
 
-/* Mid-size desktops keep every nav label visible by tightening the spacing
-   before the horizontal scroll/clipping kicks in. */
+/* Mid-size desktops keep every nav label on one row by tightening spacing. */
 @media (max-width: 1199.98px) {
     .jm-nav-link {
-        font-size: 14.5px;
-        padding: 9px 8px;
+        font-size: 13.5px;
+        padding: 8px 6px;
+    }
+
+    .jm-header__row {
+        gap: 10px;
+    }
+
+    .jm-header__cta-btn {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 13px;
+    }
+
+    .jm-header__search input {
+        width: 56px;
+    }
+
+    .jm-header__search {
+        height: 36px;
+        padding: 0 5px 0 10px;
     }
 }
 
@@ -402,15 +423,15 @@ input:focus {
     color: var(--jm-text);
     font-family: var(--jm-font-heading);
     font-weight: 600;
-    font-size: 15.5px;
-    padding: 10px 12px;
+    font-size: 14.5px;
+    padding: 8px 8px;
     border-radius: 8px;
     transition: background .15s ease, color .15s ease;
     white-space: nowrap;
     letter-spacing: 0.005em;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
 }
 
@@ -418,6 +439,11 @@ input:focus {
 .jm-nav-link:focus {
     color: var(--jm-blue);
     background: #eff5fb;
+}
+
+.jm-nav-link:not([href]),
+.dropdown-item:not([href]) {
+    cursor: pointer;
 }
 
 .jm-nav-link .dropdown-arrow {
@@ -564,7 +590,7 @@ input:focus {
 .jm-header__actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     flex: 0 0 auto;
     margin-left: auto;
 }
@@ -591,7 +617,7 @@ input:focus {
     padding: 0;
     color: var(--jm-text);
     font-size: 14.5px;
-    width: 104px;
+    width: 80px;
     outline: none;
     font-family: var(--jm-font-body);
 }
@@ -657,15 +683,16 @@ input:focus {
 .jm-header__cta-btn {
     display: inline-flex;
     align-items: center;
-    height: 42px;
-    padding: 0 20px;
+    height: 36px;
+    padding: 0 12px;
     border-radius: 8px;
     background: var(--jm-orange);
     color: var(--jm-white);
     font-family: var(--jm-font-heading);
     font-weight: 700;
-    font-size: 15px;
+    font-size: 13.5px;
     white-space: nowrap;
+    flex-shrink: 0;
     box-shadow: 0 8px 18px -10px rgba(255, 107, 26, 0.9);
     transition: background .15s ease;
 }
@@ -1822,15 +1849,6 @@ input:focus {
     color: var(--jm-white);
 }
 
-.jm-footer__credit {
-    margin-top: 14px;
-    padding: 0;
-    font-size: 13.5px;
-    color: #5f7a94;
-    text-align: left;
-    border-top: none;
-}
-
 @media (max-width: 992px) {
     .jm-header__row {
         min-height: 64px;
@@ -2456,21 +2474,6 @@ input:focus {
     border-color: var(--jm-blue);
     outline: none;
     box-shadow: 0 0 0 3px rgba(0, 83, 160, 0.15);
-}
-
-.jm-hero__call {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    font-family: var(--jm-font-heading);
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--jm-white);
-}
-
-.jm-hero__call:hover {
-    color: var(--jm-orange);
 }
 
 @media (max-width: 767.98px) {

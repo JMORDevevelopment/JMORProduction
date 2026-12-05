@@ -30,10 +30,12 @@ function batch5Blog(string $name, string $slug, string $published): Blog
 }
 
 test('the homepage shows only the newest three blog posts with an explore more link', function () {
-    batch5Blog('Oldest Article', 'oldest-article', '2020-01-01 00:00:00');
-    batch5Blog('Third Article', 'third-article', '2021-01-01 00:00:00');
-    batch5Blog('Second Article', 'second-article', '2022-01-01 00:00:00');
-    batch5Blog('Newest Article', 'newest-article', '2023-01-01 00:00:00');
+    // Dates sit after the ISSUE 006 restored archive (Sept 2023) so the
+    // fixtures remain the newest posts in the feed.
+    batch5Blog('Oldest Article', 'oldest-article', '2024-01-01 00:00:00');
+    batch5Blog('Third Article', 'third-article', '2024-02-01 00:00:00');
+    batch5Blog('Second Article', 'second-article', '2024-03-01 00:00:00');
+    batch5Blog('Newest Article', 'newest-article', '2024-04-01 00:00:00');
 
     $this->get(route('home'))
         ->assertSuccessful()
@@ -45,7 +47,7 @@ test('the homepage shows only the newest three blog posts with an explore more l
 });
 
 test('the homepage blog feed skips posts scheduled in the future', function () {
-    batch5Blog('Published Article', 'published-article', '2023-01-01 00:00:00');
+    batch5Blog('Published Article', 'published-article', '2024-01-01 00:00:00');
     batch5Blog('Scheduled Article', 'scheduled-article', now()->addYear()->toDateTimeString());
 
     $this->get(route('home'))
