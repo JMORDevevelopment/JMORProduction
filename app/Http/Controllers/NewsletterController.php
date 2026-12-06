@@ -40,7 +40,8 @@ class NewsletterController extends Controller
         if (($existing['status'] ?? '') === 'confirmed') {
             return redirect()
                 ->back()
-                ->with('newsletter_success', 'You are already subscribed to the JMOR newsletter.');
+                ->with('newsletter_success', 'You are already subscribed to the JMOR newsletter.')
+                ->cookie('jmor_newsletter_done', '1', 60 * 24 * 365);
         }
 
         $confirmUrl = route('newsletter.confirm', ['token' => $existing['token']]);
@@ -64,7 +65,8 @@ class NewsletterController extends Controller
 
         return redirect()
             ->back()
-            ->with('newsletter_success', 'Thanks for subscribing! Please check your email to confirm.');
+            ->with('newsletter_success', 'Thanks for subscribing! Please check your email to confirm.')
+            ->cookie('jmor_newsletter_done', '1', 60 * 24 * 365);
     }
 
     /**

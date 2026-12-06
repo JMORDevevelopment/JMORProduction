@@ -39,56 +39,10 @@
 
 <header class="jm-header" role="banner">
     <div class="container">
-        <div class="jm-header__row">
+        <div class="jm-header__top">
             <a href="{{ route('home') }}" class="jm-header__brand" aria-label="JMOR home">
                 <img src="{{ asset('assets/images/logo.png') }}" alt="The JMOR Connection, Inc.">
             </a>
-
-            <nav class="jm-header__nav d-none d-lg-flex" aria-label="Primary navigation">
-                <ul class="jm-header__navlist">
-                    @foreach ($navigation as $item)
-                        @include('partials.navigation', ['item' => $item, 'depth' => 0, 'desktop' => true])
-                    @endforeach
-                </ul>
-            </nav>
-
-            @foreach ($navigation as $item)
-                @if ($item->childrenRecursive->isNotEmpty())
-                    <div class="jm-megamenu" data-megamenu="{{ $item->id }}">
-                        <div class="container">
-                            <div class="jm-megamenu__inner">
-                                <div class="jm-megamenu__intro">
-                                    <div class="jm-megamenu__title">{{ $item->title }}</div>
-                                    <a href="{{ request()->routeIs($item->url) && Route::has($item->url) ? route($item->url) : url($item->url) }}" class="jm-megamenu__all">
-                                        See all {{ $item->title }} &rarr;
-                                    </a>
-                                </div>
-                                <div class="jm-megamenu__cols">
-                                    @php
-                                        $cols = $item->childrenRecursive->chunk((int) ceil($item->childrenRecursive->count() / 3) ?: 1);
-                                    @endphp
-                                    @foreach ($cols as $chunk)
-                                        <div class="jm-megamenu__col">
-                                            @foreach ($chunk as $child)
-                                                @if ($child->childrenRecursive->isNotEmpty())
-                                                    <div class="jm-megamenu__col-title">{{ $child->title }}</div>
-                                                    <ul class="jm-megamenu__links">
-                                                        @foreach ($child->childrenRecursive as $grandchild)
-                                                            <li><a href="{{ request()->routeIs($grandchild->url) && Route::has($grandchild->url) ? route($grandchild->url) : url($grandchild->url) }}">{{ $grandchild->title }}</a></li>
-                                                        @endforeach
-                                                    </ul>
-                                                @else
-                                                    <a href="{{ request()->routeIs($child->url) && Route::has($child->url) ? route($child->url) : url($child->url) }}" class="jm-megamenu__direct-link">{{ $child->title }}</a>
-                                                @endif
-                                            @endforeach
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                @endif
-            @endforeach
 
             <div class="jm-header__actions">
                 <form action="{{ route('search') }}" method="post" autocomplete="off"
@@ -107,6 +61,52 @@
                 </button>
             </div>
         </div>
+
+        <nav class="jm-header__nav d-none d-lg-flex" aria-label="Primary navigation">
+            <ul class="jm-header__navlist">
+                @foreach ($navigation as $item)
+                    @include('partials.navigation', ['item' => $item, 'depth' => 0, 'desktop' => true])
+                @endforeach
+            </ul>
+        </nav>
+
+        @foreach ($navigation as $item)
+            @if ($item->childrenRecursive->isNotEmpty())
+                <div class="jm-megamenu" data-megamenu="{{ $item->id }}">
+                    <div class="container">
+                        <div class="jm-megamenu__inner">
+                            <div class="jm-megamenu__intro">
+                                <div class="jm-megamenu__title">{{ $item->title }}</div>
+                                <a href="{{ request()->routeIs($item->url) && Route::has($item->url) ? route($item->url) : url($item->url) }}" class="jm-megamenu__all">
+                                    See all {{ $item->title }} &rarr;
+                                </a>
+                            </div>
+                            <div class="jm-megamenu__cols">
+                                @php
+                                    $cols = $item->childrenRecursive->chunk((int) ceil($item->childrenRecursive->count() / 3) ?: 1);
+                                @endphp
+                                @foreach ($cols as $chunk)
+                                    <div class="jm-megamenu__col">
+                                        @foreach ($chunk as $child)
+                                            @if ($child->childrenRecursive->isNotEmpty())
+                                                <div class="jm-megamenu__col-title">{{ $child->title }}</div>
+                                                <ul class="jm-megamenu__links">
+                                                    @foreach ($child->childrenRecursive as $grandchild)
+                                                        <li><a href="{{ request()->routeIs($grandchild->url) && Route::has($grandchild->url) ? route($grandchild->url) : url($grandchild->url) }}">{{ $grandchild->title }}</a></li>
+                                                    @endforeach
+                                                </ul>
+                                            @else
+                                                <a href="{{ request()->routeIs($child->url) && Route::has($child->url) ? route($child->url) : url($child->url) }}" class="jm-megamenu__direct-link">{{ $child->title }}</a>
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        @endforeach
     </div>
 
     <div class="collapse jm-header__mobile d-lg-none" id="navbarNavDropdown">

@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * ISSUE 001: primary navigation destinations.
@@ -28,6 +29,10 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (! Schema::hasTable('pages') || ! Schema::hasTable('menu')) {
+            return;
+        }
+
         $weServeId = $this->ensurePage(
             self::WE_SERVE_LINK,
             'We Serve',

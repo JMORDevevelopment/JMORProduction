@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Publishes the verified office address (testing report 045).
@@ -20,6 +21,10 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (! Schema::hasTable('settings')) {
+            return;
+        }
+
         DB::table('settings')
             ->where('option', 'address')
             ->where('value', 'like', '%Unit 3%')

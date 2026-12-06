@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Restores the Guest Appearances feed and its thumbnails (testing report 021).
@@ -19,6 +20,10 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (! Schema::hasTable('category_radio_show') || ! Schema::hasTable('radio_show')) {
+            return;
+        }
+
         $categoryId = DB::table('category_radio_show')->where('link', self::LINK)->value('id');
 
         if (! $categoryId) {

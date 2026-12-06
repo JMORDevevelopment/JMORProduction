@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * ISSUE 023: duplicated Tech Talk show naming.
@@ -26,6 +27,10 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (! Schema::hasTable('menu')) {
+            return;
+        }
+
         DB::table('menu')
             ->where('title', 'JMOR Tech Talk Cast')
             ->delete();

@@ -1,82 +1,145 @@
-<div class="card bg-primary border-0 rounded-0 p-5">
+<section class="jm-newsletter" id="jm-newsletter-section">
     <div class="container">
-        <div class="row justify-content-between align-items-center text-center text-md-left" data-aos-easing="linear" data-aos-delay="50">
-            <div class="col-md-8">
-                <h5 class="mb-1">Smart IT that Keeps Your Business Running</h5>
-                <p class="mb-0">We listen to our clients, understand their challenges and provide solutions that make business more efficient.</p>
-                <a href="{{ route('contact') }}" class="btn btn btn-outline-light btn-pill">Contact Us</a>
+        <div class="jm-newsletter__inner">
+            <div class="jm-newsletter__intro">
+                <div class="jm-eyebrow">The JMOR Newsletter</div>
+                <h2>Tech tips with a side of fun</h2>
+                <p class="jm-newsletter__sub">
+                    We won&rsquo;t sell you shoes &mdash; but we will keep you in the loop.
+                    IT insights, laughs, and the good stuff from JMOR, straight to your inbox.
+                </p>
+                <a href="{{ route('contact') }}" class="jm-btn jm-btn--outline">Contact Us</a>
             </div>
-            <div class="col-md-4 text-lg-right mt-md-0 mt-3">  
-                <h5 class="mb-1" style="text-align: left;">Join Newsletter</h5>               
-                <!-- Begin Mailchimp Signup Form -->
-                @push('styles')
-                    <link href="//cdn-images.mailchimp.com/embedcode/classic-10_7.css" rel="stylesheet" type="text/css">
-                    <style type="text/css">
-                        #mc_embed_signup{background:transparent; clear:left; font:14px Helvetica,Arial,sans-serif; }
-                    </style>
-                @endpush
-                @if(session('newsletter_success'))
-                    <div class="alert alert-success" role="status" style="text-align: left;">{{ session('newsletter_success') }}</div>
-                @endif
+
+            <div class="jm-newsletter__panel">
                 @php
-                    $newsletterErrors = [];
-                    $nBag = ($errors ?? null);
-                    if ($nBag !== null) {
-                        foreach (['FNAME', 'LNAME', 'EMAIL', 'NEWSLETTER_CONSENT'] as $nField) {
-                            if ($nBag->has($nField)) {
-                                $newsletterErrors[$nField] = $nBag->first($nField);
+                    $newsletterSuccess = session('newsletter_success');
+                    $newsletterAlready = $newsletterSuccess !== null
+                        && str_contains((string) $newsletterSuccess, 'already subscribed');
+                @endphp
+
+                @if ($newsletterSuccess || request()->cookie('jmor_newsletter_done'))
+                    <div class="jm-newsletter__done" role="status"
+                        @if ($newsletterSuccess) id="jm-newsletter-alert" @endif>
+                        <div class="jm-newsletter__done-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div class="jm-newsletter__done-copy">
+                            <strong>
+                                @if ($newsletterAlready)
+                                    You&rsquo;re already on the list
+                                @elseif ($newsletterSuccess)
+                                    You&rsquo;re in!
+                                @else
+                                    You&rsquo;re subscribed
+                                @endif
+                            </strong>
+                            <p>
+                                @if ($newsletterAlready)
+                                    No need to sign up again &mdash; we&rsquo;ve got you covered.
+                                @elseif ($newsletterSuccess)
+                                    {{ $newsletterSuccess }}
+                                @else
+                                    Thanks for joining the JMOR newsletter. Watch your inbox for fun, tech tips, and zero shoe sales.
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                @else
+                    @php
+                        $newsletterErrors = [];
+                        $nBag = ($errors ?? null);
+                        if ($nBag !== null) {
+                            foreach (['FNAME', 'LNAME', 'EMAIL', 'NEWSLETTER_CONSENT'] as $nField) {
+                                if ($nBag->has($nField)) {
+                                    $newsletterErrors[$nField] = $nBag->first($nField);
+                                }
                             }
                         }
-                    }
-                @endphp
-                @if(count($newsletterErrors))
-                    <div class="alert alert-danger" role="alert" style="text-align: left;">
-                        <ul class="mb-0" style="padding-left: 1.1rem; list-style: disc;">
-                            @foreach(['FNAME' => 'First Name', 'LNAME' => 'Last Name', 'EMAIL' => 'Email Address', 'NEWSLETTER_CONSENT' => 'Consent'] as $field => $label)
-                                @if(isset($newsletterErrors[$field]))
-                                    <li>{{ $label }}: {{ $newsletterErrors[$field] }}</li>
+                    @endphp
+
+                    @if (count($newsletterErrors))
+                        <div class="jm-newsletter__alert jm-newsletter__alert--err" role="alert" id="jm-newsletter-alert">
+                            @foreach (['FNAME' => 'First Name', 'LNAME' => 'Last Name', 'EMAIL' => 'Email', 'NEWSLETTER_CONSENT' => 'Consent'] as $field => $label)
+                                @if (isset($newsletterErrors[$field]))
+                                    <div>{{ $label }}: {{ $newsletterErrors[$field] }}</div>
                                 @endif
                             @endforeach
-                        </ul>
-                    </div>
-                @endif
-                <div id="mc_embed_signup">
-                    @php($newsletterAction = config('newsletter.action') ?: route('newsletter.subscribe'))
-                    <form action="{{ $newsletterAction }}" method="post" id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" class="validate"{{ config('newsletter.action') ? ' target="_blank"' : '' }}>
-                        @csrf
-                        <div id="mc_embed_signup_scroll">
-                            <div class="indicates-required"><span class="asterisk">*</span> indicates required</div>
-                            <div class="mc-field-group">
-                                <label for="mce-FNAME">First Name  <span class="asterisk">*</span></label>
-                                <input type="text" value="" name="FNAME" class="required" id="mce-FNAME" autocomplete="given-name" required>
-                            </div>
-                            <div class="mc-field-group">
-                                <label for="mce-LNAME">Last Name  <span class="asterisk">*</span></label>
-                                <input type="text" value="" name="LNAME" class="required" id="mce-LNAME" autocomplete="family-name" required>
-                            </div>
-                            <div class="mc-field-group">
-                                <label for="mce-EMAIL">Email Address  <span class="asterisk">*</span></label>
-                                <input type="email" value="" name="EMAIL" class="required email" id="mce-EMAIL" autocomplete="email" required>
-                            </div>
-                            <div class="mc-field-group">
-                                <label class="mc-consent" for="mc-embedded-subscribe-consent" style="display: block; text-align: left; margin: 8px 0;">
-                                    <input type="checkbox" name="NEWSLETTER_CONSENT" value="I agree" id="mc-embedded-subscribe-consent" class="required" style="width: auto; margin-right: 6px;" required>
-                                    I agree to receive the JMOR newsletter and accept the
-                                    <a href="{{ route('privacy-policy') }}" target="_blank" rel="noopener">Privacy Policy</a>.
-                                    <span class="asterisk">*</span>
-                                </label>
-                            </div>
-                            <div id="mce-responses" class="clear">
-                                <div class="response" id="mce-error-response" style="display:none"></div>
-                                <div class="response" id="mce-success-response" style="display:none"></div>
-                            </div>
-                            <div style="position: absolute; left: -5000px;" aria-hidden="true"><input type="text" name="b_162c559900d0da871b5ac38b9_8ad51d0bdf" tabindex="-1" value=""></div>
-                            <div class="clear"><input type="submit" value="Subscribe" name="subscribe" id="mc-embedded-subscribe" class="btn btn btn-outline-light btn-pill"></div>
                         </div>
+                    @endif
+
+                    @php($newsletterAction = config('newsletter.action') ?: route('newsletter.subscribe'))
+                    <form action="{{ $newsletterAction }}" method="post"
+                        class="jm-newsletter__form"
+                        {{ config('newsletter.action') ? 'target="_blank"' : '' }}>
+                        @csrf
+
+                        <div class="jm-newsletter__fields">
+                            <div class="jm-newsletter__field">
+                                <label for="mce-FNAME">First name</label>
+                                <input type="text" name="FNAME" id="mce-FNAME" autocomplete="given-name" required>
+                            </div>
+                            <div class="jm-newsletter__field">
+                                <label for="mce-LNAME">Last name</label>
+                                <input type="text" name="LNAME" id="mce-LNAME" autocomplete="family-name" required>
+                            </div>
+                            <div class="jm-newsletter__field jm-newsletter__field--full">
+                                <label for="mce-EMAIL">Email address</label>
+                                <input type="email" name="EMAIL" id="mce-EMAIL" autocomplete="email" required>
+                            </div>
+                        </div>
+
+                        <label class="jm-newsletter__consent" for="mc-embedded-subscribe-consent">
+                            <input type="checkbox" name="NEWSLETTER_CONSENT" value="I agree"
+                                id="mc-embedded-subscribe-consent" required>
+                            <span>
+                                I agree to receive the JMOR newsletter and accept the
+                                <a href="{{ route('privacy-policy') }}" target="_blank" rel="noopener">Privacy Policy</a>.
+                            </span>
+                        </label>
+
+                        <div class="jm-newsletter__honeypot" aria-hidden="true">
+                            <input type="text" name="b_162c559900d0da871b5ac38b9_8ad51d0bdf" tabindex="-1" value="">
+                        </div>
+
+                        <button type="submit" name="subscribe" class="jm-btn jm-btn--orange jm-newsletter__submit">
+                            Subscribe
+                        </button>
                     </form>
-                </div>
-                <!--End mc_embed_signup-->
+                @endif
             </div>
-        </div> 
+        </div>
     </div>
-</div>
+</section>
+
+<script>
+    (function () {
+        var target = document.getElementById('jm-newsletter-alert');
+        if (!target) {
+            return;
+        }
+
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+
+        function scrollToNewsletter() {
+            var section = document.getElementById('jm-newsletter-section');
+            if (!section) {
+                return;
+            }
+            var top = section.getBoundingClientRect().top + window.pageYOffset - 24;
+            if (top < 0) {
+                top = 0;
+            }
+            window.scrollTo({ top: top, behavior: 'smooth' });
+        }
+
+        scrollToNewsletter();
+        window.addEventListener('load', scrollToNewsletter);
+        setTimeout(scrollToNewsletter, 120);
+        setTimeout(scrollToNewsletter, 400);
+    })();
+</script>

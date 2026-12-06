@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Testing report issue 014: /print-management-solution permanently redirected
@@ -37,6 +38,10 @@ HTML;
 
     public function up(): void
     {
+        if (! Schema::hasTable('pages') || ! Schema::hasTable('menu')) {
+            return;
+        }
+
         $pageId = DB::table('pages')->where('link', self::LINK)->value('id');
 
         if ($pageId === null) {

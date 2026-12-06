@@ -8,7 +8,10 @@
                 <div class="col-lg-6">
                     <div class="jm-hero__badge">{{ now()->year - 1993 }}+ years &middot; New Jersey</div>
                     <h1>Engineering technology to grow your business.</h1>
-                    <p class="jm-hero__copy">The JMOR Connection keeps your systems up, secure and current — computer, network and IT support delivered right the first time.</p>
+                    <p class="jm-hero__copy">
+                        <strong>The JMOR Connection keeps your systems up, secure, and current.</strong>
+                        Computer, network, and IT support &mdash; delivered right the first time.
+                    </p>
 
                     <div class="jm-hero__actions">
                         <a href="{{ route('contact') }}" class="jm-btn jm-btn--orange jm-btn--lg"
@@ -394,12 +397,6 @@
                         <li><i class="fa fa-check" aria-hidden="true"></i> No obligation, no long-term contract</li>
                         <li><i class="fa fa-check" aria-hidden="true"></i> Serving New Jersey homes and businesses since 1993</li>
                     </ul>
-                    @if (!empty($phoneTel))
-                        <a href="tel:{{ $phoneTel }}" class="jm-btn jm-btn--outline-blue"
-                            data-conversion="lead_call">
-                            <i class="fa fa-phone" aria-hidden="true"></i>&nbsp; {{ $phone }}
-                        </a>
-                    @endif
                 </div>
 
                 <div class="col-lg-7">
@@ -530,6 +527,8 @@
             </div>
         </div>
     </section>
+
+    @include('partials.before_footer')
 
 @endsection
 

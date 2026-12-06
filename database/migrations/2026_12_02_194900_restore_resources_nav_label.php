@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * ISSUE 005: primary navigation labels.
@@ -22,6 +23,10 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (! Schema::hasTable('menu')) {
+            return;
+        }
+
         $row = DB::table('menu')
             ->where('parent_id', 0)
             ->where(function ($query) {
