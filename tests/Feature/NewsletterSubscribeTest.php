@@ -262,7 +262,28 @@ test('validation errors are shown next to the newsletter form', function () {
         ->getContent();
 
     expect($page)
-        ->toContain('alert-danger')
+        ->toContain('jm-newsletter__alert--err')
         ->toContain('First Name:')
         ->toContain('Consent:');
+});
+
+test('a successful signup replaces the form with a confirmation state', function () {
+    $redirect = $this->from(route('home'))->post(route('newsletter.subscribe'), [
+        'FNAME' => 'Jane',
+        'LNAME' => 'Doe',
+        'EMAIL' => 'done-state@example.com',
+        'NEWSLETTER_CONSENT' => 'I agree',
+    ]);
+
+    $redirect->assertRedirect(route('home'))->assertCookie('jmor_newsletter_done');
+
+    $page = $this->followingRedirects()
+        ->get(route('home'))
+        ->assertSuccessful()
+        ->getContent();
+
+    expect($page)
+        ->toContain('jm-newsletter__done')
+        ->toContain('You&rsquo;re in!')
+        ->not->toContain('id="mce-EMAIL"');
 });

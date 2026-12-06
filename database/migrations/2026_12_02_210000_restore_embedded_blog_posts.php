@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * ISSUE 006: restore blog posts whose YouTube embeds were missing.
@@ -16,6 +17,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('blog')) {
+            return;
+        }
+
         foreach (self::posts() as $post) {
             $exists = DB::table('blog')->where('link', $post['link'])->exists();
 

@@ -12,6 +12,16 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasTable('admin') || ! Schema::hasColumn('admin', 'password')) {
+            return;
+        }
+
+        $length = $this->passwordLength('admin');
+
+        if ($length !== null && $length >= 255) {
+            return;
+        }
+
         $previousMode = $this->relaxSqlMode();
 
         try {
@@ -58,5 +68,16 @@ return new class extends Migration
         $safeMode = preg_replace('/[^A-Za-z0-9_,]/', '', $mode);
 
         DB::statement("SET SESSION sql_mode = '{$safeMode}'");
+    }
+
+    private function passwordLength(string $table): ?int
+    {
+        $column = DB::selectOne(
+            "SELECT CHARACTER_MAXIMUM_LENGTH AS length FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'password'",
+            [$table]
+        );
+
+        return $column?->length !== null ? (int) $column->length : null;
     }
 };

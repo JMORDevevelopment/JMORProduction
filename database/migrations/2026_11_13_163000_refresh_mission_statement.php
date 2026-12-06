@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Rewrites the mission statement (testing report 028).
@@ -26,6 +27,10 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (! Schema::hasTable('pages')) {
+            return;
+        }
+
         $page = DB::table('pages')->where('link', self::LINK)->first();
 
         if (! $page) {

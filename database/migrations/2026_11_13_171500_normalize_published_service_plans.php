@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Cleans the published service plan content (testing report 035).
@@ -25,6 +26,10 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (! Schema::hasTable('home_tab')) {
+            return;
+        }
+
         DB::table('home_tab')
             ->where('tab_title', self::TEST_TITLE)
             ->where('cost', 'like', '%12%')

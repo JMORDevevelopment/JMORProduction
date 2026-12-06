@@ -3,10 +3,17 @@
 use Illuminate\Support\Facades\DB;
 
 const RESOURCES_NAV_MIGRATION = '2026_12_02_194900_restore_resources_nav_label.php';
+const RESOURCES_MENU_CHILDREN_MIGRATION = '2026_12_04_114410_restore_resources_menu_children.php';
 
 function runResourcesNavMigration(): void
 {
     $migration = include database_path('migrations/'.RESOURCES_NAV_MIGRATION);
+    $migration->up();
+}
+
+function runResourcesMenuChildrenMigration(): void
+{
+    $migration = include database_path('migrations/'.RESOURCES_MENU_CHILDREN_MIGRATION);
     $migration->up();
 }
 
@@ -55,29 +62,43 @@ test('primary nav stays on one line without clipping long labels', function () {
     expect(preg_match('/\.jm-header__nav\s*\{[^}]+\}/', $css, $nav) ?: 0)->toBe(1);
     expect($nav[0])->toContain('overflow: visible');
 
-    expect(preg_match('/\.jm-header__row\s*\{[^}]+\}/', $css, $row) ?: 0)->toBe(1);
+    expect(preg_match('/\.jm-header__top\s*\{[^}]+\}/', $css, $row) ?: 0)->toBe(1);
     expect($row[0])->toContain('overflow: visible');
+});
+
+test('header uses a two-row layout so the nav gets full width', function () {
+    $header = file_get_contents(resource_path('views/components/header.blade.php'));
+    $css = file_get_contents(resource_path('css/custom.css'));
+
+    expect($header)->toContain('jm-header__top');
+    expect(preg_match('/jm-header__top[\s\S]*jm-header__nav/', $header) ?: 0)->toBe(1);
+    expect($css)->toContain('.jm-header__top');
+    expect($css)->toContain('border-top: 1px solid var(--jm-border)');
 });
 
 test('mid-size desktops tighten nav spacing and keep search visible', function () {
     $css = file_get_contents(resource_path('css/custom.css'));
 
     expect(preg_match('/@media \(max-width: 1199\.98px\)\s*\{[\s\S]*?\.jm-nav-link[\s\S]*?\}/', $css, $m) ?: 0)->toBe(1);
-    expect($m[0])->toContain('font-size: 13.5px');
+    expect($m[0])->toContain('font-size: 12.5px');
 
     expect(preg_match('/@media \(max-width: 1199\.98px\)\s*\{[\s\S]*?\.jm-header__search input[\s\S]*?\}/', $css, $search) ?: 0)->toBe(1);
-    expect($search[0])->toContain('width: 56px');
+    expect($search[0])->toContain('width: 48px');
 });
 
-test('header CTA is compact so the nav fits on one row', function () {
+test('reach out today sits to the right of a wide search in the top row', function () {
+    $header = file_get_contents(resource_path('views/components/header.blade.php'));
     $css = file_get_contents(resource_path('css/custom.css'));
 
-    preg_match_all('/\.jm-header__cta-btn\s*\{[^}]+\}/', $css, $all);
-    $base = collect($all[0])->first(fn ($block) => str_contains($block, 'height: 36px'));
+    $searchPos = strpos($header, 'jm-header__search');
+    $ctaPos = strpos($header, 'jm-header__cta-btn');
 
-    expect($base)->not->toBeNull();
-    expect($base)->toContain('flex-shrink: 0');
-    expect($base)->toContain('padding: 0 12px');
+    expect($searchPos)->not->toBeFalse();
+    expect($ctaPos)->not->toBeFalse();
+    expect($ctaPos)->toBeGreaterThan($searchPos);
+
+    expect(preg_match_all('/\.jm-header__search input\s*\{[^}]+\}/', $css, $all) ?: 0)->toBeGreaterThan(0);
+    expect(collect($all[0])->first(fn ($block) => str_contains($block, 'width: 160px')))->not->toBeNull();
 });
 
 test('search icon button stays centered in the header form', function () {
@@ -138,9 +159,54 @@ test('primary navigation shows Resources and Media Relations on key pages', func
     }
 });
 
-test('resources menu entry links to the social route instead of the site root', function () {
+test('resources is a dropdown of its existing orphaned menu children', function () {
     seedPrimaryNavLabelsFixture();
     runResourcesNavMigration();
+
+    DB::table('menu')->insert([
+        'parent_id' => 8,
+        'title' => 'Case studies',
+        'url' => 'case-studies',
+        'position' => 6,
+        'group_id' => 1,
+        'menu_type' => 'Pages',
+        'page_id' => 0,
+    ]);
+
+    runResourcesMenuChildrenMigration();
+
+    $resources = DB::table('menu')
+        ->where('parent_id', 0)
+        ->where('title', 'Resources')
+        ->first();
+
+    expect($resources)->not->toBeNull();
+    expect($resources->url)->toBe('blog');
+    expect((int) $resources->id)->not->toBe(8);
+
+    $childTitles = DB::table('menu')
+        ->where('parent_id', $resources->id)
+        ->pluck('title')
+        ->all();
+
+    expect($childTitles)->toContain('Case studies');
+});
+
+test('resources megamenu see-all points at the blog, not the coming soon stub', function () {
+    seedPrimaryNavLabelsFixture();
+    runResourcesNavMigration();
+
+    DB::table('menu')->insert([
+        'parent_id' => 8,
+        'title' => 'Case studies',
+        'url' => 'case-studies',
+        'position' => 6,
+        'group_id' => 1,
+        'menu_type' => 'Pages',
+        'page_id' => 0,
+    ]);
+
+    runResourcesMenuChildrenMigration();
 
     $page = $this->get('/')->assertOk()->getContent();
     preg_match('/<nav class="jm-header__nav[\s\S]*?<\/nav>/', $page, $match);
@@ -155,10 +221,16 @@ test('resources menu entry links to the social route instead of the site root', 
         ->where('title', 'Resources')
         ->value('id');
 
+    expect($resourcesId)->not->toBeNull();
+
+    $childCount = DB::table('menu')->where('parent_id', $resourcesId)->count();
+    expect($childCount)->toBeGreaterThan(0);
+
     preg_match(
         '/<div class="jm-megamenu" data-megamenu="'.$resourcesId.'">[\s\S]*?<a href="([^"]*)" class="jm-megamenu__all"/',
         $page,
         $seeAll
     );
-    expect($seeAll[1] ?? '')->toBe(route('social'));
+    expect($seeAll[1] ?? '')->toBe(route('blog'));
+    expect($seeAll[1] ?? '')->not->toContain('/social');
 });

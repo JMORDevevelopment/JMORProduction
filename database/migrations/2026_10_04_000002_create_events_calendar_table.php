@@ -12,6 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('events_calendar')) {
+            return;
+        }
+
         Schema::create('events_calendar', function (Blueprint $table) {
             $table->increments('id');
             $table->text('date_time');

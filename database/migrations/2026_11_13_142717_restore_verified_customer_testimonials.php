@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -34,6 +35,10 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (! Schema::hasTable('testimony_form')) {
+            return;
+        }
+
         foreach (self::TESTIMONIALS as $testimonial) {
             $exists = DB::table('testimony_form')
                 ->where('display_name', $testimonial['display_name'])
