@@ -77,7 +77,10 @@
                                     {{ \Illuminate\Support\Carbon::parse($post->published)->format('M j, Y') }}
                                 </div>
                                 <h3>{{ $post->name }}</h3>
-                                <p>{{ \Illuminate\Support\Str::limit(strip_tags($post->description), 110) }}</p>
+                                @php
+                                    $excerpt = html_entity_decode(strip_tags($post->description), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                @endphp
+                                <p>{{ \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($excerpt), 110) }}</p>
                                 <a href="{{ $postUrl }}" class="jm-link-arrow">Read article &rarr;</a>
                             </div>
                         </article>
