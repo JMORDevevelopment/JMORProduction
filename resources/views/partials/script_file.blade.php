@@ -55,13 +55,14 @@
         if (typeof sliderCaptcha === 'undefined') {
             return;
         }
-        var $box = $('#captchab');
-        if (!$box.is(':visible') || $box.width() === 0) {
-            return;
-        }
+        // The plugin has a fixed 280px default. Fit it to the card so the
+        // slider cannot travel past the container on narrow screens.
+        var captchaWidth = Math.floor($('#captchab').parent().innerWidth());
+        captchaWidth = Math.min(280, Math.max(160, captchaWidth || 280));
         window.__jmorTsCaptchaReady = true;
         window.captchab = sliderCaptcha({
             id: 'captchab',
+            width: captchaWidth,
             crossOrigin: true,
             headers: { 'Access-Control-Allow-Origin': 'https://imgs.blazor.zone' },
             onSuccess: function() {
@@ -92,10 +93,8 @@
             $('#ts_submit_hint').show();
         };
     };
-    if ($('#captchab').length) {
-        if ($('#captchab').is(':visible') && $('#captchab').width() > 0) {
-            window.jmorInitTalkShowCaptcha();
-        }
+    if ($('#captchab').length && !$('#captchab').closest('.ts-step').is('[hidden]')) {
+        window.jmorInitTalkShowCaptcha();
     }
 </script>
 

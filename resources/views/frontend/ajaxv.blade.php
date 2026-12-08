@@ -1,6 +1,6 @@
 <div class="ts-work-card" id="accordion{{ $id }}">
     <div class="ts-work-card__head">
-        <span class="ts-work-card__title"><i class="fa fa-television" aria-hidden="true"></i> Entry {{ $id }}</span>
+        <span class="ts-work-card__title"><i class="fa fa-tv" aria-hidden="true"></i> Entry {{ $id }}</span>
         <button type="button" class="ts-work-card__remove" onclick="remove_parent(this);"
                 aria-label="Remove entry {{ $id }}">
             <i class="fa fa-trash" aria-hidden="true"></i> Remove
