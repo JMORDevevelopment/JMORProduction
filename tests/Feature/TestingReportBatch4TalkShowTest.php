@@ -26,6 +26,8 @@ function talkShowWizardPayload(array $overrides = []): array
         'work_name' => ['The Tonight Show'],
         'work_detail' => ['Guest appearance'],
         'weblink' => ['https://example.com/show'],
+        'work_from' => ['2020-01'],
+        'work_to' => ['2022-06'],
         'interview' => 'I want to talk about edge computing',
         'signature' => 'Jane Doe',
         'agreement_accepted' => '1',
@@ -73,6 +75,8 @@ test('talk show application captures biography and appearances in the wizard', f
         ->toContain('name="bio"')
         ->toContain('Show Appearance or Past Experience')
         ->toContain('id="add_work"')
+        ->toContain('id="work_from"')
+        ->toContain('id="work_to"')
         ->toContain('name="interview"');
 });
 

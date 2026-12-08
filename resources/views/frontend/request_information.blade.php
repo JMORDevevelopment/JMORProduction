@@ -79,8 +79,10 @@
                             <div class="col-md-6 col-xs-12 col-lg-6 control-group{{ isset($error['phone']) ? ' has-error' : '' }}">
                                 <label class="control-label" style="font-weight:bold;">Phone:</label>
                                 <div class="form-group mb-4">
-                                    <input type="text" name="phone" class="form-control form-control-lg" placeholder="Phone"
-                                           id="phone" value="{{ $phone }}" />
+                                    <input type="tel" inputmode="tel" name="phone" class="form-control form-control-lg" placeholder="Phone"
+                                           id="phone" value="{{ $phone }}" required maxlength="50"
+                                           pattern="[0-9\s\-\+\(\)]+(?:\s*(?:x|ext\.?|#)\s*\d{1,6})?"
+                                           title="Enter a valid phone number, for example (973) 555-1212 or +44 20 7946 0958." />
                                     @if(isset($error['phone']))
                                         <span class="help-block text-danger">{{ $error['phone'] }}</span>
                                     @endif

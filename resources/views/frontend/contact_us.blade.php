@@ -182,7 +182,9 @@
                             <div class="form-group mb-4{{ isset($error['phone']) ? ' has-error' : '' }}">
                                 <div class="controls">
                                     <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
-                                           aria-label="Phone number"
+                                           aria-label="Phone number" required
+                                           pattern="[0-9\s\-\+\(\)]+(?:\s*(?:x|ext\.?|#)\s*\d{1,6})?"
+                                           title="Enter a valid phone number, for example (973) 555-1212 or +44 20 7946 0958."
                                            style="display: '';" class="form-control form-control-lg phone ph"
                                            placeholder="Enter your number...." value="{{ $phone }}">
                                     @if(isset($error['phone']))
@@ -401,10 +403,14 @@
                                             <input id="phoneb" name="phone" type="tel" inputmode="tel" autocomplete="tel"
                                                    aria-label="Phone number (US format)"
                                                    class="form-control phone bph" required
+                                                   pattern="[0-9\s\-\+\(\)]+(?:\s*(?:x|ext\.?|#)\s*\d{1,6})?"
+                                                   title="Enter a valid phone number, for example (973) 555-1212 or with an extension."
                                                    placeholder="(999) 999-9999 or with extension"
                                                    value="{{ ($interview_old ?? false) ? old('phone', '') : '' }}">
                                             <input id="phone_intl" name="" type="tel" inputmode="tel" autocomplete="tel"
                                                    aria-label="Phone number (international format)"
+                                                   pattern="[0-9\s\-\+\(\)]+(?:\s*(?:x|ext\.?|#)\s*\d{1,6})?"
+                                                   title="Enter a valid phone number, for example +44 20 7946 0958."
                                                    style="display: none;" class="form-control bphb"
                                                    placeholder="e.g. +44 20 7946 0958" value="{{ ($interview_old ?? false) ? old('phone', '') : '' }}">
                                             @if(isset($error['phone']))
@@ -443,22 +449,20 @@
                                 </div>
 
                                 <div class="mb-4">
-                                    <div class="row align-items-start mb-3">
-                                        <div class="col-md-8">
-                                            <h5>Show Appearance or Past Experience</h5>
-                                            <p class="text-muted small mb-2">Fill in the fields below, then click
-                                                <strong>Add Work or Experience</strong>. Repeat for each show — at least one is required.</p>
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                        <div>
+                                            <h5 class="mb-1">Show Appearance or Past Experience</h5>
+                                            <p class="text-muted small mb-0">Add each show, role, or experience below — at least one is required.</p>
                                         </div>
-                                        <div class="col-md-4 text-md-end">
-                                            <button type="button" id="add_work" class="btn btn-primary"
-                                                    aria-controls="append">Add Work or Experience</button>
-                                        </div>
+                                        <span id="work_count" class="ts-work-count" hidden>0 entries</span>
                                     </div>
 
                                     @php
                                         $oldWorkNames = old('work_name');
                                         $oldWorkDetails = old('work_detail');
                                         $oldWorkLinks = old('weblink');
+                                        $oldWorkFrom = old('work_from');
+                                        $oldWorkTo = old('work_to');
                                         $hasOldWorks = is_array($oldWorkNames) && $oldWorkNames !== [];
                                     @endphp
                                     <div id="append" class="ts-work-list" style="{{ $hasOldWorks ? 'display: flex;' : 'display: none;' }}">
@@ -469,26 +473,84 @@
                                                     'work_name' => (string) $oldWorkName,
                                                     'work_detail' => is_array($oldWorkDetails) ? (string) ($oldWorkDetails[$oldIndex] ?? '') : '',
                                                     'work_web' => is_array($oldWorkLinks) ? (string) ($oldWorkLinks[$oldIndex] ?? '') : '',
+                                                    'work_from' => is_array($oldWorkFrom) ? (string) ($oldWorkFrom[$oldIndex] ?? '') : '',
+                                                    'work_to' => is_array($oldWorkTo) ? (string) ($oldWorkTo[$oldIndex] ?? '') : '',
                                                 ])
                                             @endforeach
                                         @endif
                                     </div>
 
-                                    <div class="row g-3">
-                                        <div class="col-md-4">
-                                            <label class="d-block fw-semibold mb-1" for="work_name">Show or Experience</label>
-                                            <input type="text" id="work_name" class="form-control" value=""
-                                                   placeholder="Show or Experience " aria-label="Show or experience name">
+                                    <div class="ts-work-composer">
+                                        <div class="ts-work-composer__header">
+                                            <span class="ts-work-composer__badge" aria-hidden="true">
+                                                <i class="fa fa-plus"></i>
+                                            </span>
+                                            <div>
+                                                <div class="ts-work-composer__title">Add a show, role, or experience</div>
+                                                <div class="text-muted small">Fill in the details, then add it to your list.</div>
+                                            </div>
                                         </div>
-                                        <div class="col-md-4">
-                                            <label class="d-block fw-semibold mb-1" for="work_detail">Description</label>
-                                            <textarea id="work_detail" class="form-control" rows="2" maxlength="500"
-                                                      placeholder="Description" aria-label="Show or experience description"></textarea>
+
+                                        <div class="ts-work-composer__fields">
+                                            <div class="ts-work-composer__field">
+                                                <label class="ts-work-label" for="work_name">Show or Experience <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input type="text" id="work_name" class="form-control" value=""
+                                                       placeholder="e.g. The Tonight Show, Senior Network Engineer"
+                                                       aria-label="Show or experience name" maxlength="255">
+                                            </div>
+
+                                            <div class="ts-work-composer__row">
+                                                <div class="ts-work-composer__field">
+                                                    <label class="ts-work-label" for="work_from">From <span class="text-danger" aria-hidden="true">*</span></label>
+                                                    <div class="ts-date" data-ts-date data-value="">
+                                                        <select class="form-select ts-date__month" data-ts-date-month
+                                                                aria-label="Experience start month">
+                                                            <option value="">Month</option>
+                                                        </select>
+                                                        <select class="form-select ts-date__year" data-ts-date-year
+                                                                aria-label="Experience start year">
+                                                            <option value="">Year</option>
+                                                        </select>
+                                                        <input type="hidden" id="work_from" value="">
+                                                    </div>
+                                                </div>
+                                                <div class="ts-work-composer__field">
+                                                    <label class="ts-work-label" for="work_to">To <span class="text-danger" aria-hidden="true">*</span></label>
+                                                    <div class="ts-date" data-ts-date data-value="">
+                                                        <select class="form-select ts-date__month" data-ts-date-month
+                                                                aria-label="Experience end month">
+                                                            <option value="">Month</option>
+                                                        </select>
+                                                        <select class="form-select ts-date__year" data-ts-date-year
+                                                                aria-label="Experience end year">
+                                                            <option value="">Year</option>
+                                                        </select>
+                                                        <input type="hidden" id="work_to" value="">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="text-muted small">Every entry needs a start and end month — use the current month if it’s ongoing.</div>
+
+                                            <div class="ts-work-composer__field">
+                                                <label class="ts-work-label" for="work_detail">Description <span class="ts-work-optional">optional</span></label>
+                                                <textarea id="work_detail" class="form-control" rows="3" maxlength="500"
+                                                          placeholder="Brief description of the show or your role"
+                                                          aria-label="Show or experience description"></textarea>
+                                            </div>
+
+                                            <div class="ts-work-composer__field">
+                                                <label class="ts-work-label" for="work_web">Web Link <span class="ts-work-optional">optional</span></label>
+                                                <input type="url" id="work_web" class="form-control" value=""
+                                                       placeholder="https://" aria-label="Show or experience web link">
+                                            </div>
                                         </div>
-                                        <div class="col-md-4">
-                                            <label class="d-block fw-semibold mb-1" for="work_web">Web Link <small class="text-muted">(optional)</small></label>
-                                            <input type="url" id="work_web" class="form-control" value=""
-                                                   placeholder="(optional) https:// or http://" aria-label="Show or experience web link">
+
+                                        <div class="ts-work-composer__footer">
+                                            <span class="ts-work-composer__hint small text-muted">You can add as many entries as you need.</span>
+                                            <button type="button" id="add_work" class="btn btn-primary ts-work-composer__add"
+                                                    aria-controls="append">
+                                                <i class="fa fa-plus" aria-hidden="true"></i> Add to list
+                                            </button>
                                         </div>
                                     </div>
 
@@ -667,6 +729,16 @@
             if (fields[i].type === 'hidden' || fields[i].disabled) {
                 continue;
             }
+            if (fields[i].type === 'url') {
+                fields[i].value = normalizeWebUrl(fields[i].value);
+            }
+            if (fields[i].id === 'ts_name' || fields[i].id === 'ts_last_name' || fields[i].id === 'signatureb') {
+                if (!validatePersonNameField(fields[i])) {
+                    fields[i].reportValidity();
+                    fields[i].focus();
+                    return false;
+                }
+            }
             if (!fields[i].checkValidity()) {
                 fields[i].reportValidity();
                 fields[i].focus();
@@ -730,6 +802,68 @@
     });
     syncWorkflowFields();
 
+    function normalizeWebUrl(value) {
+        var trimmed = (value || '').trim();
+        if (trimmed === '' || /^https?:\/\//i.test(trimmed)) {
+            return trimmed;
+        }
+        return 'https://' + trimmed.replace(/^\/+/, '');
+    }
+
+    var personNamePattern = /^(?=.*\p{L})[\p{L}\p{M} '’.-]+$/u;
+
+    function personNameLabel(field) {
+        if (field.id === 'ts_name') {
+            return 'First name';
+        }
+        if (field.id === 'ts_last_name') {
+            return 'Last name';
+        }
+        return 'Signature';
+    }
+
+    function validatePersonNameField(field) {
+        var label = personNameLabel(field);
+
+        if (field.value !== '' && !personNamePattern.test(field.value)) {
+            field.setCustomValidity(label + ' may only contain letters, spaces, hyphens, apostrophes, and periods, and must include at least one letter.');
+            return false;
+        }
+
+        field.setCustomValidity('');
+        return true;
+    }
+
+    function validatePersonNameFields() {
+        var fields = ['ts_name', 'ts_last_name'];
+
+        for (var i = 0; i < fields.length; i++) {
+            var field = document.getElementById(fields[i]);
+            if (field && !validatePersonNameField(field)) {
+                field.reportValidity();
+                field.focus();
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    function validateSignature() {
+        var signature = document.getElementById('signatureb');
+        if (!signature) {
+            return true;
+        }
+
+        if (!validatePersonNameField(signature)) {
+            signature.reportValidity();
+            signature.focus();
+            return false;
+        }
+
+        return true;
+    }
+
     function isValidURL(string) {
         var res = string.match(/(http(s)?:\/\/.)?(www\.)?[-a-zA-Z0-9@:%._\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)/g);
         return (res !== null);
@@ -749,25 +883,134 @@
         }
     }
 
+    function currentMonthValue() {
+        var now = new Date();
+        return now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2);
+    }
+
+    function isFutureMonth(value) {
+        return value !== '' && value > currentMonthValue();
+    }
+
+    function isValidMonthRange(fromVal, toVal) {
+        if (fromVal && toVal && fromVal > toVal) {
+            return false;
+        }
+        return true;
+    }
+
+    function updateWorkCount() {
+        var count = $('#append .ts-work-card').length;
+        var badge = document.getElementById('work_count');
+        if (!badge) {
+            return;
+        }
+        if (count > 0) {
+            badge.hidden = false;
+            badge.textContent = count + (count === 1 ? ' entry' : ' entries');
+        } else {
+            badge.hidden = true;
+        }
+    }
+
+    var TS_DATE_MONTHS = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    function tsDateYearOptions() {
+        var years = [];
+        var end = new Date().getFullYear();
+        for (var y = end; y >= 1950; y--) {
+            years.push(y);
+        }
+        return years;
+    }
+
+    function initTsDateWidgets(root) {
+        var $root = root ? $(root) : $(document);
+        var years = tsDateYearOptions();
+        $root.find('[data-ts-date]').each(function () {
+            var $widget = $(this);
+            if ($widget.data('tsDateReady')) {
+                return;
+            }
+            var $month = $widget.find('[data-ts-date-month]').first();
+            var $year = $widget.find('[data-ts-date-year]').first();
+            var $hidden = $widget.find('input[type="hidden"]').first();
+
+            TS_DATE_MONTHS.forEach(function (name, index) {
+                var value = String(index + 1);
+                $month.append($('<option></option>').attr('value', value).text(name));
+            });
+            years.forEach(function (year) {
+                $year.append($('<option></option>').attr('value', String(year)).text(String(year)));
+            });
+
+            var initial = $hidden.val() || $widget.attr('data-value') || '';
+            if (initial && /^\d{4}-\d{2}$/.test(initial)) {
+                $month.val(String(parseInt(initial.slice(5), 10)));
+                $year.val(initial.slice(0, 4));
+            }
+
+            function syncFromSelects() {
+                var month = $month.val();
+                var year = $year.val();
+                if (month && year) {
+                    $hidden.val(year + '-' + (month.length === 1 ? '0' + month : month));
+                } else {
+                    $hidden.val('');
+                }
+            }
+
+            $month.on('change.tsDate', syncFromSelects);
+            $year.on('change.tsDate', syncFromSelects);
+            $widget.data('tsDateReady', true);
+        });
+    }
+
     function checkwork() {
         clearWorkError();
 
-        // Every added entry must still have a name and a valid optional link.
+        // Every added entry must have a name, required dates, and a valid optional link.
         var cardsValid = true;
         $('#append .ts-work-card').each(function () {
             var nameInput = $(this).find('input[name="work_name[]"]').first();
             var webInput = $(this).find('input[name="weblink[]"]').first();
+            var fromInput = $(this).find('input[name="work_from[]"]').first();
+            var toInput = $(this).find('input[name="work_to[]"]').first();
             var cardName = (nameInput.val() || '').trim();
-            var cardWeb = (webInput.val() || '').trim();
+            var cardWeb = normalizeWebUrl(webInput.val());
+            var cardFrom = (fromInput.val() || '').trim();
+            webInput.val(cardWeb);
+            var cardTo = (toInput.val() || '').trim();
             if (!cardName) {
-                showWorkError('Please enter a show or experience name for every added entry.');
+                showWorkError('Please give every entry a name so we know which show or experience it is.');
                 nameInput.trigger('focus');
                 cardsValid = false;
                 return false;
             }
+            if (!cardFrom || !cardTo) {
+                showWorkError('Please choose both a start and end month for every entry.');
+                fromInput.closest('[data-ts-date]').find('[data-ts-date-month]').trigger('focus');
+                cardsValid = false;
+                return false;
+            }
+            if (isFutureMonth(cardFrom) || isFutureMonth(cardTo)) {
+                showWorkError('Experience dates can’t be in the future — choose a month up to ' + currentMonthValue() + '.');
+                fromInput.closest('[data-ts-date]').find('[data-ts-date-month]').trigger('focus');
+                cardsValid = false;
+                return false;
+            }
             if (cardWeb && !isValidURL(cardWeb)) {
-                showWorkError('Web link must be a valid URL (https://...) or be left empty.');
+                showWorkError('That web link doesn’t look right — it should start with https://, or you can leave it blank.');
                 webInput.trigger('focus');
+                cardsValid = false;
+                return false;
+            }
+            if (!isValidMonthRange(cardFrom, cardTo)) {
+                showWorkError('The end date is before the start date — please swap the From and To months.');
+                fromInput.closest('[data-ts-date]').find('[data-ts-date-month]').trigger('focus');
                 cardsValid = false;
                 return false;
             }
@@ -777,17 +1020,35 @@
             return false;
         }
 
-        // If the user filled the three fields but forgot "Add", auto-add on submit.
+        // If the user filled the composer fields but forgot "Add", auto-add on submit.
         var name = ($('#work_name').val() || '').trim();
         if (name) {
             var detail = ($('#work_detail').val() || '').trim();
-            var web = ($('#work_web').val() || '').trim();
-            if (web && !isValidURL(web)) {
-                showWorkError('Web link must be a valid URL (https://...) or be left empty.');
+            var web = normalizeWebUrl($('#work_web').val());
+            $('#work_web').val(web);
+            var from = ($('#work_from').val() || '').trim();
+            var to = ($('#work_to').val() || '').trim();
+            if (!from || !to) {
+                showWorkError('Please choose both a start and end month before adding this entry.');
                 jumpToWorkFields();
                 return false;
             }
-            appendWorkEntry(name, detail, web);
+            if (isFutureMonth(from) || isFutureMonth(to)) {
+                showWorkError('Experience dates can’t be in the future — choose a month up to ' + currentMonthValue() + '.');
+                jumpToWorkFields();
+                return false;
+            }
+            if (web && !isValidURL(web)) {
+                showWorkError('That web link doesn’t look right — it should start with https://, or you can leave it blank.');
+                jumpToWorkFields();
+                return false;
+            }
+            if (!isValidMonthRange(from, to)) {
+                showWorkError('The end date is before the start date — please swap the From and To months.');
+                jumpToWorkFields();
+                return false;
+            }
+            appendWorkEntry(name, detail, web, from, to);
             return true;
         }
 
@@ -795,7 +1056,7 @@
             return true;
         }
 
-        showWorkError('Please add at least one show or experience. Fill in the fields below and click “Add Work or Experience”.');
+        showWorkError('Please add at least one show or experience — fill in the form above and click “Add to list”.');
         jumpToWorkFields();
         return false;
     }
@@ -821,7 +1082,9 @@
             .replace(/"/g, '&quot;');
     }
 
-    function buildWorkCard(id, workName, workDetail, workWeb) {
+    function buildWorkCard(id, workName, workDetail, workWeb, workFrom, workTo) {
+        workFrom = workFrom || '';
+        workTo = workTo || '';
         return '' +
             '<div class="ts-work-card" id="accordion' + id + '">' +
                 '<div class="ts-work-card__head">' +
@@ -832,18 +1095,42 @@
                     '</button>' +
                 '</div>' +
                 '<div class="ts-work-card__grid">' +
-                    '<div>' +
+                    '<div class="ts-work-card__field ts-work-card__field--wide">' +
                         '<label for="work_name' + id + '">Show or Experience <span class="text-danger" aria-hidden="true">*</span></label>' +
                         '<input type="text" name="work_name[]" id="work_name' + id + '" class="form-control" ' +
                             'value="' + escapeAttr(workName) + '" maxlength="255" required>' +
                     '</div>' +
-                    '<div>' +
-                        '<label for="detail' + id + '">Description</label>' +
+                    '<div class="ts-work-card__field">' +
+                        '<label for="work_from' + id + '">From <span class="text-danger" aria-hidden="true">*</span></label>' +
+                        '<div class="ts-date" data-ts-date data-value="' + escapeAttr(workFrom) + '">' +
+                            '<select class="form-select ts-date__month" data-ts-date-month aria-label="Experience start month" required>' +
+                                '<option value="">Month</option>' +
+                            '</select>' +
+                            '<select class="form-select ts-date__year" data-ts-date-year aria-label="Experience start year" required>' +
+                                '<option value="">Year</option>' +
+                            '</select>' +
+                            '<input type="hidden" name="work_from[]" id="work_from' + id + '" value="' + escapeAttr(workFrom) + '" required>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="ts-work-card__field">' +
+                        '<label for="work_to' + id + '">To <span class="text-danger" aria-hidden="true">*</span></label>' +
+                        '<div class="ts-date" data-ts-date data-value="' + escapeAttr(workTo) + '">' +
+                            '<select class="form-select ts-date__month" data-ts-date-month aria-label="Experience end month" required>' +
+                                '<option value="">Month</option>' +
+                            '</select>' +
+                            '<select class="form-select ts-date__year" data-ts-date-year aria-label="Experience end year" required>' +
+                                '<option value="">Year</option>' +
+                            '</select>' +
+                            '<input type="hidden" name="work_to[]" id="work_to' + id + '" value="' + escapeAttr(workTo) + '" required>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="ts-work-card__field ts-work-card__field--wide">' +
+                        '<label for="detail' + id + '">Description <span class="ts-work-optional">optional</span></label>' +
                         '<textarea name="work_detail[]" id="detail' + id + '" class="form-control" rows="2" ' +
                             'maxlength="500">' + escapeAttr(workDetail) + '</textarea>' +
                     '</div>' +
-                    '<div>' +
-                        '<label for="web' + id + '">Web Link <small class="text-muted">(optional)</small></label>' +
+                    '<div class="ts-work-card__field ts-work-card__field--wide">' +
+                        '<label for="web' + id + '">Web Link <span class="ts-work-optional">optional</span></label>' +
                         '<input type="url" name="weblink[]" id="web' + id + '" class="form-control" ' +
                             'value="' + escapeAttr(workWeb) + '" placeholder="https://">' +
                     '</div>' +
@@ -851,15 +1138,25 @@
             '</div>';
     }
 
-    function appendWorkEntry(workName, workDetail, workWeb) {
+    function appendWorkEntry(workName, workDetail, workWeb, workFrom, workTo) {
         var counter = parseInt($('#counter').val(), 10) || 1;
         counter += 1;
-        $('#append').append(buildWorkCard(counter, workName, workDetail, workWeb));
+        $('#append').append(buildWorkCard(counter, workName, workDetail, workWeb, workFrom, workTo));
         $('#append').css('display', 'flex');
         $('#counter').val(counter);
+        initTsDateWidgets('#append');
+        resetWorkComposer();
+        updateWorkCount();
+    }
+
+    function resetWorkComposer() {
         $('#work_name').val('');
         $('#work_web').val('');
         $('#work_detail').val('');
+        $('#work_from').val('');
+        $('#work_to').val('');
+        $('#work_from').closest('[data-ts-date]').find('[data-ts-date-month], [data-ts-date-year]').val('');
+        $('#work_to').closest('[data-ts-date]').find('[data-ts-date-month], [data-ts-date-year]').val('');
     }
 
     function remove_parent(element) {
@@ -867,6 +1164,7 @@
         if ($('#append .ts-work-card').length < 1) {
             $('#append').css('display', 'none');
         }
+        updateWorkCount();
     }
 
     $('#add_work').click(function () {
@@ -876,17 +1174,35 @@
         counter = counter + 1;
 
         var work_name = $('#work_name').val().trim();
-        var work_web = $('#work_web').val().trim();
+        var work_web = normalizeWebUrl($('#work_web').val());
+        $('#work_web').val(work_web);
         var work_detail = $('#work_detail').val();
+        var work_from = $('#work_from').val().trim();
+        var work_to = $('#work_to').val().trim();
 
         if (work_name === '') {
-            showWorkError('Please enter a show or experience name.');
+            showWorkError('Please enter the name of the show or experience first.');
             $('#work_name').focus();
             return;
         }
         if (work_web !== '' && !isValidURL(work_web)) {
-            showWorkError('Web link must be a valid URL (https://...) or be left empty.');
+            showWorkError('That web link doesn’t look right — it should start with https://, or you can leave it blank.');
             $('#work_web').focus();
+            return;
+        }
+        if (!work_from || !work_to) {
+            showWorkError('Please choose both a start and end month before adding this entry.');
+            $('#work_from').closest('[data-ts-date]').find('[data-ts-date-month]').trigger('focus');
+            return;
+        }
+        if (isFutureMonth(work_from) || isFutureMonth(work_to)) {
+            showWorkError('Experience dates can’t be in the future — choose a month up to ' + currentMonthValue() + '.');
+            $('#work_from').closest('[data-ts-date]').find('[data-ts-date-month]').trigger('focus');
+            return;
+        }
+        if (!isValidMonthRange(work_from, work_to)) {
+            showWorkError('The end date is before the start date — please swap the From and To months.');
+            $('#work_from').closest('[data-ts-date]').find('[data-ts-date-month]').trigger('focus');
             return;
         }
 
@@ -897,7 +1213,9 @@
                 id: counter,
                 work_name: work_name,
                 work_detail: work_detail,
-                work_web: work_web
+                work_web: work_web,
+                work_from: work_from,
+                work_to: work_to
             },
             dataType: 'json',
             url: '{{ route('contact.load_restaurants') }}',
@@ -905,16 +1223,40 @@
                 $('#append').append(response.html);
                 $('#append').css('display', 'flex');
                 $('#counter').val(counter);
-                $('#work_name').val('');
-                $('#work_web').val('');
-                $('#work_detail').val('');
+                initTsDateWidgets('#append');
+                resetWorkComposer();
+                updateWorkCount();
                 $('#work_name').focus();
             },
             error: function (xhr, status, error) {
-                showWorkError('Could not add the entry. Please check your connection and try again.');
+                showWorkError('We couldn’t add that entry — check your connection and try again.');
             }
         });
     });
+
+    $(document).on('blur', '#form_two input[type="url"]', function () {
+        var normalized = normalizeWebUrl(this.value);
+        if (normalized !== this.value) {
+            this.value = normalized;
+        }
+    });
+
+    $(document).on('input', '#ts_name, #ts_last_name, #signatureb', function () {
+        this.setCustomValidity('');
+    });
+
+    $('#form_two').on('submit', function (event) {
+        if (!validatePersonNameFields() || !validateSignature()) {
+            event.preventDefault();
+        }
+    });
+
+    $('#form_two input[type="url"]').each(function () {
+        this.value = normalizeWebUrl(this.value);
+    });
+
+    initTsDateWidgets(document);
+    updateWorkCount();
 
     @if($open_interview)
         inquiryformtwo();
@@ -1142,51 +1484,203 @@
         }
 
         /* Added work entries */
+        .ts-work-count {
+            display: inline-block;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            background: #e7f1ff;
+            color: #0d6efd;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
         .ts-work-list {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
-            max-height: 480px;
+            gap: 0.875rem;
+            max-height: 520px;
             overflow: auto;
-            margin-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            padding-right: 0.25rem;
         }
         .ts-work-card {
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 1rem;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1.15rem 1.25rem;
             background: #fff;
+            box-shadow: 0 1px 3px rgba(1, 32, 64, 0.06);
         }
         .ts-work-card__head {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 0.75rem;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #f1f3f5;
         }
         .ts-work-card__title {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
             font-weight: 700;
-            font-size: 0.92rem;
+            font-size: 0.95rem;
+            color: #012040;
+        }
+        .ts-work-card__title i {
+            color: #0d6efd;
         }
         .ts-work-card__remove {
             background: none;
-            border: 0;
+            border: 1px solid #f1d0d3;
+            border-radius: 8px;
             color: #dc3545;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             cursor: pointer;
+            padding: 0.35rem 0.7rem;
+            transition: background 0.15s ease, border-color 0.15s ease;
+            white-space: nowrap;
+        }
+        .ts-work-card__remove:hover {
+            background: #fff5f5;
+            border-color: #dc3545;
         }
         .ts-work-card__grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 0.75rem;
+            grid-template-columns: 1fr;
+            gap: 0.9rem;
         }
-        .ts-work-card label {
+        @media (min-width: 576px) {
+            .ts-work-card__grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .ts-work-card__field--wide {
+                grid-column: 1 / -1;
+            }
+        }
+        .ts-work-card label,
+        .ts-work-label {
             display: block;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 600;
-            margin-bottom: 0.3rem;
+            margin-bottom: 0.35rem;
+            color: #495057;
+        }
+        .ts-work-optional {
+            font-weight: 500;
+            color: #adb5bd;
+            font-size: 0.78rem;
+            text-transform: lowercase;
+            letter-spacing: 0.02em;
         }
         .ts-work-card textarea {
             resize: vertical;
+        }
+
+        /* Month + year dropdowns for experience dates */
+        .ts-date {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .ts-date .ts-date__month {
+            flex: 1.4 1 0;
+            min-width: 0;
+        }
+        .ts-date .ts-date__year {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+        .ts-date .form-select {
+            background-position: right 0.55rem center;
+            padding-right: 1.75rem;
+        }
+
+        /* Add-entry composer */
+        .ts-work-composer {
+            border: 1px solid #dce6f2;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #f7fafd 0%, #f4f7fb 100%);
+            padding: 1.35rem 1.35rem 1.15rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+        .ts-work-composer__header {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.85rem;
+            margin-bottom: 1.15rem;
+        }
+        .ts-work-composer__badge {
+            flex: 0 0 auto;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #0d6efd;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+        .ts-work-composer__title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #012040;
+            line-height: 1.3;
+        }
+        .ts-work-composer__fields {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .ts-work-composer__row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        @media (min-width: 576px) {
+            .ts-work-composer__row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .ts-work-composer__field .form-control {
+            background: #fff;
+            border-color: #d8e2ee;
+        }
+        .ts-work-composer__field .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+        .ts-work-composer__footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e3ebf5;
+        }
+        .ts-work-composer__add {
+            font-weight: 600;
+            padding: 0.55rem 1.35rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(13, 110, 253, 0.25);
+        }
+        .ts-work-composer__add:hover {
+            box-shadow: 0 2px 6px rgba(13, 110, 253, 0.3);
+        }
+        @media (max-width: 575.98px) {
+            .ts-work-composer__footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .ts-work-composer__add {
+                width: 100%;
+            }
+            .ts-work-composer__hint {
+                text-align: center;
+            }
         }
 
         /* Captcha frame */

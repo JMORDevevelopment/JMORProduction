@@ -129,6 +129,8 @@ class ContactController extends Controller
             'work_name' => implode(',', array_map(fn ($v) => (string) $v, $post['work_name'])),
             'work_detail' => implode(',', array_map(fn ($v) => (string) $v, $post['work_detail'])),
             'weblink' => implode(',', array_map(fn ($v) => (string) $v, $post['weblink'])),
+            'work_from' => implode(',', array_map(fn ($v) => (string) ($v ?? ''), $post['work_from'] ?? [])),
+            'work_to' => implode(',', array_map(fn ($v) => (string) ($v ?? ''), $post['work_to'] ?? [])),
             'interview' => htmlspecialchars($post['interview'], ENT_QUOTES, 'UTF-8'),
             'signature' => htmlspecialchars($post['signature'], ENT_QUOTES, 'UTF-8'),
             'ip' => $request->ip(),
@@ -190,6 +192,8 @@ class ContactController extends Controller
             'work_name' => $request->post('work_name'),
             'work_detail' => $request->post('work_detail'),
             'work_web' => $request->post('work_web'),
+            'work_from' => $request->post('work_from'),
+            'work_to' => $request->post('work_to'),
         ])->render();
 
         return response()->json(['html' => $html]);

@@ -165,6 +165,8 @@ test('talk show validation failure does not repopulate the web inquiry form', fu
         'work_name' => ['Show'],
         'work_detail' => ['Detail'],
         'weblink' => ['https://example.com'],
+        'work_from' => ['2020-01'],
+        'work_to' => ['2022-06'],
         'interview' => 'Pitch',
         'firstNumber' => 1,
         'secondNumber' => 1,
