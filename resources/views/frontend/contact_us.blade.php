@@ -5,24 +5,23 @@
 @include('partials.style_file')
 
 @section('content')
-    <section class="wt-section bg-gray text-center inner-page-header">
+    <section class="wt-section text-center inner-page-header contact-page-header">
         <div class="container">
-            <div class="row justify-content-md-center align-items-center text-white py-4 py-lg-5">
-                <div class="col-md-7">
+            <div class="row justify-content-md-center align-items-center text-white">
+                <div class="col-md-8">
                     <div class="text-center">
+                        <div class="jm-eyebrow jm-eyebrow--light">Get in touch</div>
                         <h1 class="display-sm-4 display-lg-3">Contact Us</h1>
+                        <p class="contact-page-header__sub">Questions, IT support, technology assessments, or guest pitches — reach our team directly.</p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <main role="main">
-        <section class="wt-section bg-light">
+    <main class="contact-page" role="main">
+        <section class="wt-section bg-light contact-tiles-section">
             <div class="container">
-                <div class="row justify-content-center align-items-center text-center pb-lg-5">
-                    <div class="col-md-8"></div>
-                </div>
                 @php
                     $phoneDigits = preg_replace('/\D/', '', (string) $phone_number);
                     $phoneTel = $phoneDigits === ''
@@ -32,13 +31,13 @@
                             : '+1'.$phoneDigits);
                 @endphp
                 <div class="text-center mb-4">
-                    <a href="{{ route('request-information') }}" class="btn btn-primary btn-pill px-4"
+                    <a href="{{ route('request-information') }}" class="btn btn-primary btn-pill px-4 contact-assessment-cta"
                         data-conversion="technology_assessment">
                         <i class="fa fa-clipboard-check" aria-hidden="true"></i> Start with a Technology Assessment
                     </a>
                 </div>
-                <div class="row contact-tiles" style="justify-content: center;">
-                    <div class="col-lg-3 mb-5 mb-lg-0 text-center">
+                <div class="row contact-tiles">
+                    <div class="col-sm-6 col-lg-3 text-center">
                         <button type="button" class="contact-action border-0 bg-transparent w-100"
                                 onclick="inquiryform()"
                                 aria-label="Web inquiry: jump to the inquiry form">
@@ -49,7 +48,7 @@
                             <span class="mb-0 d-block contact-tile__sub">Inquire Now</span>
                         </button>
                     </div>
-                    <div class="col-lg-3 mb-5 mb-lg-0 text-center">
+                    <div class="col-sm-6 col-lg-3 text-center">
                         <button type="button" class="contact-action border-0 bg-transparent w-100"
                                 onclick="inquiryformtwo()"
                                 aria-label="Talk show guest: jump to the guest application form">
@@ -60,7 +59,7 @@
                             <span class="mb-0 d-block contact-tile__sub">Apply Now</span>
                         </button>
                     </div>
-                    <div class="col-lg-3 mb-5 mb-lg-0 text-center">
+                    <div class="col-sm-6 col-lg-3 text-center">
                         <a class="contact-action d-block w-100 text-decoration-none"
                            href="{{ config('services.webchat.chat_url') }}" target="_blank" rel="noopener"
                            data-chat-launch
@@ -72,7 +71,7 @@
                             <span class="mb-0 d-block contact-tile__sub">Message now</span>
                         </a>
                     </div>
-                    <div class="col-lg-3 mb-5 mb-lg-0 text-center">
+                    <div class="col-sm-6 col-lg-3 text-center">
                         @if($phoneTel)
                             <a class="contact-action d-block w-100 text-decoration-none"
                                href="tel:{{ $phoneTel }}"
@@ -99,15 +98,13 @@
 
         <section class="wt-section inquirysection">
             <div class="container">
-                <div class="row justify-content-center align-items-center text-center mb-lg-4 mb-4">
-                    <div class="col-md-6 mb-lg-5 mb-4">
-                        <h2 id="hed" class="mb-4">Let us know</h2>
-                        <p class="text-muted">Fill out the form below.</p>
-                    </div>
+                <div class="contact-form-head">
+                    <h2 id="hed">Let us know</h2>
+                    <p id="hed_sub">Tell us what you need and our team will get back to you.</p>
                 </div>
 
-                <div class="row text-center" style="justify-content: center;">
-                    <div id="map_box" class="col-lg-5">
+                <div class="row contact-layout justify-content-center align-items-stretch" id="contact_layout">
+                    <div id="map_box" class="col-lg-5 contact-map-col mb-4 mb-lg-0 order-2 order-lg-1">
                         @php
                             $addressLine = trim(preg_replace(
                                 '/\s+/',
@@ -115,16 +112,21 @@
                                 strip_tags(str_replace(['<br>', '<br/>', '<br />'], ', ', (string) $address))
                             ));
                         @endphp
-                        <iframe data-optional-embed
-                            data-embed-src="https://www.google.com/maps?q={{ urlencode('799 Franklin Avenue, Suite 3, Franklin Lakes, NJ 07417') }}&output=embed"
-                            data-embed-title="Map of 799 Franklin Avenue, Suite 3, Franklin Lakes, NJ 07417"
-                            title="Map of 799 Franklin Avenue, Suite 3, Franklin Lakes, NJ 07417"
-                            loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen=""></iframe>
-                        <p class="mt-2 mb-0 small text-muted">{!! nl2br(e(str_replace(['<br>', '<br/>', '<br />'], "\n", $address))) !!}</p>
-                        <a class="small" href="https://maps.google.com/?q={{ urlencode($addressLine) }}"
-                            target="_blank" rel="noopener" data-conversion="directions">Get directions &rarr;</a>
+                        <div class="contact-map">
+                            <iframe data-optional-embed
+                                data-embed-src="https://www.google.com/maps?q={{ urlencode('799 Franklin Avenue, Suite 3, Franklin Lakes, NJ 07417') }}&output=embed"
+                                data-embed-title="Map of 799 Franklin Avenue, Suite 3, Franklin Lakes, NJ 07417"
+                                title="Map of 799 Franklin Avenue, Suite 3, Franklin Lakes, NJ 07417"
+                                loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen=""></iframe>
+                        </div>
+                        <div class="contact-map-details">
+                            <p class="mb-1">{!! nl2br(e(str_replace(['<br>', '<br/>', '<br />'], "\n", $address))) !!}</p>
+                            <a href="https://maps.google.com/?q={{ urlencode($addressLine) }}"
+                                target="_blank" rel="noopener" data-conversion="directions">Get directions &rarr;</a>
+                        </div>
                     </div>
-                    <div class="col-lg-7">
+                    <div class="col-lg-7 contact-form-col order-1 order-lg-2">
+                        <div class="contact-form-card">
                         @if($success)
                             <div id="contact-thanks" class="contact-thanks text-center" role="alert" aria-live="polite"
                                 data-redirect-url="{{ route('contact') }}" data-redirect-delay="5000">
@@ -143,7 +145,7 @@
                                             href="{{ config('services.webchat.chat_url') }}" target="_blank" rel="noopener"
                                             data-chat-launch
                                             aria-label="Chat with a JMOR representative (opens in a new tab)">
-                                            <i class="fa fa-commenting" aria-hidden="true"></i> Chat With Us
+                                            <i class="fa fa-comment-dots" aria-hidden="true"></i> Chat With Us
                                         </a>
                                         <button type="button" class="btn btn-success btn-pill px-4 mb-2" id="thanks-continue">
                                             <i class="fa fa-check" aria-hidden="true"></i> Continue
@@ -154,67 +156,74 @@
                             </div>
                         @endif
 
-                        <form id="form_one" class="inquiry" action="{{ route('contact.submit') }}" method="post"
+                        <form id="form_one" class="inquiry contact-form" action="{{ route('contact.submit') }}" method="post"
                               enctype="multipart/form-data" data-conversion="web_inquiry">
                             @csrf
 
-                            <div class="control-group">
-                                <div class="form-group mb-4{{ isset($error['name']) ? ' has-error' : '' }}">
-                                    <input type="text" class="form-control form-control-lg"
-                                           name="name" placeholder="Full Name" required
-                                           value="{{ $name }}" />
-                                    @if(isset($error['name']))
-                                        <span class="help-block text-danger">{{ $error['name'] }}</span>
-                                    @endif
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-group contact-field{{ isset($error['name']) ? ' has-error' : '' }}">
+                                        <label class="contact-field__label" for="contact_name">Full name <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input type="text" class="form-control form-control-lg" id="contact_name"
+                                               name="name" placeholder="e.g. Jane Doe" required autocomplete="name"
+                                               value="{{ $name }}" />
+                                        @if(isset($error['name']))
+                                            <span class="help-block text-danger">{{ $error['name'] }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group contact-field{{ isset($error['email']) ? ' has-error' : '' }}">
+                                        <label class="contact-field__label" for="email">Email <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input type="email" name="email" class="form-control form-control-lg"
+                                               placeholder="you@example.com" id="email" required autocomplete="email"
+                                               value="{{ $email }}" />
+                                        @if(isset($error['email']))
+                                            <span class="help-block text-danger">{{ $error['email'] }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group contact-field{{ isset($error['phone']) ? ' has-error' : '' }}">
+                                        <label class="contact-field__label" for="phone">Phone <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
+                                               required
+                                               pattern="[0-9\s\-\+\(\)]+(?:\s*(?:x|ext\.?|#)\s*\d{1,6})?"
+                                               title="Enter a valid phone number, for example (973) 555-1212 or +44 20 7946 0958."
+                                               class="form-control form-control-lg phone ph"
+                                               placeholder="(973) 555-1212" value="{{ $phone }}">
+                                        @if(isset($error['phone']))
+                                            <span class="help-block text-danger">{{ $error['phone'] }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group contact-field{{ isset($error['reason']) ? ' has-error' : '' }}">
+                                        <label class="contact-field__label" for="reason">Reason for contact <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <select name="reason" id="reason" class="form-select form-select-lg" required>
+                                            <option value="">Select a reason</option>
+                                            <option value="Already Client" {{ $reason === 'Already Client' ? 'selected' : '' }}>Already Client</option>
+                                            <option value="Donate a Product to be Unboxed" {{ $reason === 'Donate a Product to be Unboxed' ? 'selected' : '' }}>Donate a Product to be Unboxed</option>
+                                            <option value="General Inquiry" {{ $reason === 'General Inquiry' ? 'selected' : '' }}>General Inquiry</option>
+                                            <option value="Employment &amp; Internships" {{ $reason === 'Employment & Internships' ? 'selected' : '' }}>Employment &amp; Internships</option>
+                                            <option value="Technology Assessment" {{ $reason === 'Technology Assessment' ? 'selected' : '' }}>Technology Assessment</option>
+                                            <option value="Residential Support" {{ $reason === 'Residential Support' ? 'selected' : '' }}>Residential Support</option>
+                                            <option value="Business Support" {{ $reason === 'Business Support' ? 'selected' : '' }}>Business Support</option>
+                                            <option value="Vendor" {{ $reason === 'Vendor' ? 'selected' : '' }}>Vendor</option>
+                                        </select>
+                                        @if(isset($error['reason']))
+                                            <span class="help-block text-danger">{{ $error['reason'] }}</span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="form-group mb-4{{ isset($error['email']) ? ' has-error' : '' }}">
+                            <div id="resume_group" class="form-group contact-field contact-subpanel mt-4{{ isset($error['resume']) ? ' has-error' : '' }}" style="display: none;">
                                 <div class="controls">
-                                    <input type="email" name="email" class="form-control form-control-lg" placeholder="Email"
-                                           id="email" required value="{{ $email }}" />
-                                    @if(isset($error['email']))
-                                        <span class="help-block text-danger">{{ $error['email'] }}</span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="form-group mb-4{{ isset($error['phone']) ? ' has-error' : '' }}">
-                                <div class="controls">
-                                    <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
-                                           aria-label="Phone number" required
-                                           pattern="[0-9\s\-\+\(\)]+(?:\s*(?:x|ext\.?|#)\s*\d{1,6})?"
-                                           title="Enter a valid phone number, for example (973) 555-1212 or +44 20 7946 0958."
-                                           style="display: '';" class="form-control form-control-lg phone ph"
-                                           placeholder="Enter your number...." value="{{ $phone }}">
-                                    @if(isset($error['phone']))
-                                        <span class="help-block text-danger">{{ $error['phone'] }}</span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="form-group mb-4{{ isset($error['reason']) ? ' has-error' : '' }}">
-                                <div class="controls">
-                                    <select name="reason" id="reason" class="form-control form-control-lg" required>
-                                        <option value="">Reason</option>
-                                        <option value="Already Client" {{ $reason === 'Already Client' ? 'selected' : '' }}>Already Client</option>
-                                        <option value="Donate a Product to be Unboxed" {{ $reason === 'Donate a Product to be Unboxed' ? 'selected' : '' }}>Donate a Product to be Unboxed</option>
-                                        <option value="General Inquiry" {{ $reason === 'General Inquiry' ? 'selected' : '' }}>General Inquiry</option>
-                                        <option value="Employment &amp; Internships" {{ $reason === 'Employment & Internships' ? 'selected' : '' }}>Employment &amp; Internships</option>
-                                        <option value="Technology Assessment" {{ $reason === 'Technology Assessment' ? 'selected' : '' }}>Technology Assessment</option>
-                                        <option value="Residential Support" {{ $reason === 'Residential Support' ? 'selected' : '' }}>Residential Support</option>
-                                        <option value="Business Support" {{ $reason === 'Business Support' ? 'selected' : '' }}>Business Support</option>
-                                        <option value="Vendor" {{ $reason === 'Vendor' ? 'selected' : '' }}>Vendor</option>
-                                    </select>
-                                    @if(isset($error['reason']))
-                                        <span class="help-block text-danger">{{ $error['reason'] }}</span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div id="resume_group" class="form-group mb-4{{ isset($error['resume']) ? ' has-error' : '' }}" style="display: none;">
-                                <div class="controls">
-                                    <label for="resume" class="d-block text-left">Resume (PDF, max 5 MB) <span class="text-danger">*</span></label>
+                                    <label for="resume" class="contact-field__label">Resume (PDF, max 5 MB) <span class="text-danger">*</span></label>
                                     <input type="file" name="resume" id="resume" accept="application/pdf,.pdf"
                                            class="form-control form-control-lg">
                                     @if(isset($error['resume']))
@@ -223,9 +232,9 @@
                                 </div>
                             </div>
 
-                            <div id="assessment_group" class="form-group mb-4{{ isset($error['assessment_scope']) || isset($error['business_name']) || isset($error['business_type']) ? ' has-error' : '' }}" style="display: none;">
+                            <div id="assessment_group" class="form-group contact-field contact-subpanel mt-4{{ isset($error['assessment_scope']) || isset($error['business_name']) || isset($error['business_type']) ? ' has-error' : '' }}" style="display: none;">
                                 <div class="controls text-left">
-                                    <label class="d-block">Assessment type <span class="text-danger">*</span></label>
+                                    <label class="contact-field__label">Assessment type <span class="text-danger">*</span></label>
                                     <div class="form-check form-check-inline">
                                         <input class="form-check-input" type="radio" name="assessment_scope"
                                                id="scope_residential" value="residential"
@@ -243,35 +252,42 @@
                                     @endif
 
                                     <div id="business_fields" style="display: {{ $assessment_scope === 'business' ? 'block' : 'none' }};">
-                                        <div class="form-group mb-3 mt-2">
-                                            <input type="text" name="business_name" id="business_name"
-                                                   class="form-control form-control-lg" placeholder="Business Name"
-                                                   maxlength="100" value="{{ $business_name }}">
-                                            @if(isset($error['business_name']))
-                                                <span class="help-block text-danger">{{ $error['business_name'] }}</span>
-                                            @endif
-                                        </div>
-                                        <div class="form-group mb-3">
-                                            <input type="text" name="business_type" id="business_type"
-                                                   class="form-control form-control-lg" placeholder="Business Type (e.g. Retail, Healthcare, Finance)"
-                                                   maxlength="100" value="{{ $business_type }}">
-                                            @if(isset($error['business_type']))
-                                                <span class="help-block text-danger">{{ $error['business_type'] }}</span>
-                                            @endif
+                                        <div class="row g-3 mt-2">
+                                            <div class="col-md-6">
+                                                <div class="form-group contact-field">
+                                                    <label class="contact-field__label" for="business_name">Business name <span class="text-danger">*</span></label>
+                                                    <input type="text" name="business_name" id="business_name"
+                                                           class="form-control form-control-lg" placeholder="Business Name"
+                                                           maxlength="100" value="{{ $business_name }}">
+                                                    @if(isset($error['business_name']))
+                                                        <span class="help-block text-danger">{{ $error['business_name'] }}</span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group contact-field">
+                                                    <label class="contact-field__label" for="business_type">Business type <span class="text-danger">*</span></label>
+                                                    <input type="text" name="business_type" id="business_type"
+                                                           class="form-control form-control-lg" placeholder="e.g. Retail, Healthcare, Finance"
+                                                           maxlength="100" value="{{ $business_type }}">
+                                                    @if(isset($error['business_type']))
+                                                        <span class="help-block text-danger">{{ $error['business_type'] }}</span>
+                                                    @endif
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="form-group mb-4{{ isset($error['message']) ? ' has-error' : '' }}">
-                                <div class="controls">
-                                    <textarea rows="10" cols="100" name="message" class="form-control form-control-lg"
-                                              placeholder="Message" id="message" required
-                                              maxlength="999" style="resize:none">{{ $message }}</textarea>
-                                    @if(isset($error['message']))
-                                        <span class="help-block text-danger">{{ $error['message'] }}</span>
-                                    @endif
-                                </div>
+                            <div class="form-group contact-field mt-4{{ isset($error['message']) ? ' has-error' : '' }}">
+                                <label class="contact-field__label" for="message">Message <span class="text-danger" aria-hidden="true">*</span></label>
+                                <textarea rows="6" name="message" class="form-control form-control-lg"
+                                          placeholder="Tell us a little about what you need." id="message" required
+                                          maxlength="999">{{ $message }}</textarea>
+                                @if(isset($error['message']))
+                                    <span class="help-block text-danger">{{ $error['message'] }}</span>
+                                @endif
                             </div>
 
                             <div class="control-group{{ isset($error['protection_question']) ? ' has-error' : '' }} text-left">
@@ -298,8 +314,8 @@
                                 </div>
                             </div>
 
-                            <div id="qasubmitBtn" class="text-center" style="display: none;">
-                                <button class="btn btn-lg btn-primary py-3 mt-3 px-4 btn-pill" type="submit">Send Your Message</button>
+                            <div id="qasubmitBtn" class="contact-submit" style="display: none;">
+                                <button class="btn btn-primary btn-pill px-4 py-2" type="submit">Send Your Message</button>
                             </div>
                         </form>
 
@@ -651,6 +667,7 @@
                                 </div>
                             </fieldset>
                         </form>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -680,7 +697,9 @@
         $('#form_one').css('display', '').show();
         $('#form_two').hide();
         $('#map_box').css('display', 'block');
-        $('#hed').html('Fill out the form below.');
+        $('#contact_layout').removeClass('is-solo');
+        $('#hed').html('Let us know');
+        $('#hed_sub').text('Tell us what you need and our team will get back to you.');
         scrollToForm('form_one');
     }
 
@@ -688,12 +707,10 @@
         $('#form_one').hide();
         $('#form_two').show();
         $('#map_box').hide();
-        $('#hed').html('Interview Pitch Concept.');
+        $('#contact_layout').addClass('is-solo');
+        $('#hed').html('Talk Show Guest Application');
+        $('#hed_sub').text('Tell us about your background and what you would like to discuss.');
         scrollToForm('form_two');
-        // Talk-show captcha only initializes once its container is visible.
-        if (window.jmorInitTalkShowCaptcha) {
-            window.jmorInitTalkShowCaptcha();
-        }
     }
 
     function tsShowStep(step) {
@@ -1088,7 +1105,7 @@
         return '' +
             '<div class="ts-work-card" id="accordion' + id + '">' +
                 '<div class="ts-work-card__head">' +
-                    '<span class="ts-work-card__title"><i class="fa fa-television" aria-hidden="true"></i> Entry ' + id + '</span>' +
+                    '<span class="ts-work-card__title"><i class="fa fa-tv" aria-hidden="true"></i> Entry ' + id + '</span>' +
                     '<button type="button" class="ts-work-card__remove" onclick="remove_parent(this);" ' +
                         'aria-label="Remove entry ' + id + '">' +
                         '<i class="fa fa-trash" aria-hidden="true"></i> Remove' +
@@ -1352,457 +1369,6 @@
         #form_one, #form_two {
             scroll-margin-top: 120px;
             text-align: left;
-        }
-        .help-block {
-            display: block;
-            margin-top: 0.4rem;
-            font-size: 0.86rem;
-        }
-        .ts-field.has-error .form-control,
-        .form-group.has-error .form-control {
-            border-color: #dc3545;
-        }
-
-        /* Wizard stepper */
-        .ts-steps {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .ts-step-pill {
-            flex: 1;
-            min-width: 100px;
-            text-align: center;
-            padding: 8px 12px;
-            border-radius: 999px;
-            background: #e9ecef;
-            color: #495057;
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-        .ts-step-pill.active {
-            background: #0d6efd;
-            color: #fff;
-        }
-
-        /* Step cards */
-        .ts-step {
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 1.25rem;
-            margin-bottom: 1rem;
-        }
-        .ts-step[hidden] {
-            display: none;
-        }
-        .ts-step__title {
-            display: block;
-            width: 100%;
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #212529;
-            padding: 0;
-            margin: 0 0 1rem;
-            border: 0;
-        }
-        .ts-field > label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 0.4rem;
-        }
-
-        /* US resident switch */
-        .ts-switch {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            margin: 0;
-            font-weight: 600;
-        }
-        .ts-switch .swi {
-            position: absolute;
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        .ts-switch .sliderp {
-            position: relative;
-            display: inline-block;
-            width: 42px;
-            height: 24px;
-            background: #adb5bd;
-            border-radius: 999px;
-            transition: background 0.15s ease;
-        }
-        .ts-switch .sliderp::before {
-            content: "";
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 18px;
-            height: 18px;
-            background: #fff;
-            border-radius: 50%;
-            transition: transform 0.15s ease;
-        }
-        .ts-switch .swi:checked + .sliderp {
-            background: #0d6efd;
-        }
-        .ts-switch .swi:checked + .sliderp::before {
-            transform: translateX(18px);
-        }
-        .ts-switch-row {
-            display: flex;
-            flex-direction: column;
-        }
-        .ts-switch-row__hint {
-            color: #6c757d;
-            font-size: 0.85rem;
-            font-weight: 400;
-        }
-
-        /* Step navigation */
-        .ts-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.75rem;
-            margin-top: 1.25rem;
-        }
-        .ts-nav--end {
-            justify-content: flex-end;
-        }
-        .ts-nav__submit {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .ts-nav__hint {
-            color: #6c757d;
-            font-size: 0.85rem;
-        }
-
-        /* Added work entries */
-        .ts-work-count {
-            display: inline-block;
-            padding: 0.3rem 0.75rem;
-            border-radius: 999px;
-            background: #e7f1ff;
-            color: #0d6efd;
-            font-size: 0.8rem;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-        .ts-work-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.875rem;
-            max-height: 520px;
-            overflow: auto;
-            margin-bottom: 1.25rem;
-            padding-right: 0.25rem;
-        }
-        .ts-work-card {
-            border: 1px solid #e9ecef;
-            border-radius: 12px;
-            padding: 1.15rem 1.25rem;
-            background: #fff;
-            box-shadow: 0 1px 3px rgba(1, 32, 64, 0.06);
-        }
-        .ts-work-card__head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 1rem;
-            padding-bottom: 0.75rem;
-            border-bottom: 1px solid #f1f3f5;
-        }
-        .ts-work-card__title {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-weight: 700;
-            font-size: 0.95rem;
-            color: #012040;
-        }
-        .ts-work-card__title i {
-            color: #0d6efd;
-        }
-        .ts-work-card__remove {
-            background: none;
-            border: 1px solid #f1d0d3;
-            border-radius: 8px;
-            color: #dc3545;
-            font-weight: 600;
-            font-size: 0.82rem;
-            cursor: pointer;
-            padding: 0.35rem 0.7rem;
-            transition: background 0.15s ease, border-color 0.15s ease;
-            white-space: nowrap;
-        }
-        .ts-work-card__remove:hover {
-            background: #fff5f5;
-            border-color: #dc3545;
-        }
-        .ts-work-card__grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 0.9rem;
-        }
-        @media (min-width: 576px) {
-            .ts-work-card__grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .ts-work-card__field--wide {
-                grid-column: 1 / -1;
-            }
-        }
-        .ts-work-card label,
-        .ts-work-label {
-            display: block;
-            font-size: 0.84rem;
-            font-weight: 600;
-            margin-bottom: 0.35rem;
-            color: #495057;
-        }
-        .ts-work-optional {
-            font-weight: 500;
-            color: #adb5bd;
-            font-size: 0.78rem;
-            text-transform: lowercase;
-            letter-spacing: 0.02em;
-        }
-        .ts-work-card textarea {
-            resize: vertical;
-        }
-
-        /* Month + year dropdowns for experience dates */
-        .ts-date {
-            display: flex;
-            gap: 0.5rem;
-        }
-        .ts-date .ts-date__month {
-            flex: 1.4 1 0;
-            min-width: 0;
-        }
-        .ts-date .ts-date__year {
-            flex: 1 1 0;
-            min-width: 0;
-        }
-        .ts-date .form-select {
-            background-position: right 0.55rem center;
-            padding-right: 1.75rem;
-        }
-
-        /* Add-entry composer */
-        .ts-work-composer {
-            border: 1px solid #dce6f2;
-            border-radius: 12px;
-            background: linear-gradient(180deg, #f7fafd 0%, #f4f7fb 100%);
-            padding: 1.35rem 1.35rem 1.15rem;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-        }
-        .ts-work-composer__header {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.85rem;
-            margin-bottom: 1.15rem;
-        }
-        .ts-work-composer__badge {
-            flex: 0 0 auto;
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: #0d6efd;
-            color: #fff;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.95rem;
-        }
-        .ts-work-composer__title {
-            font-weight: 700;
-            font-size: 1rem;
-            color: #012040;
-            line-height: 1.3;
-        }
-        .ts-work-composer__fields {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-        .ts-work-composer__row {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1rem;
-        }
-        @media (min-width: 576px) {
-            .ts-work-composer__row {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-        .ts-work-composer__field .form-control {
-            background: #fff;
-            border-color: #d8e2ee;
-        }
-        .ts-work-composer__field .form-control:focus {
-            border-color: #0d6efd;
-            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
-        }
-        .ts-work-composer__footer {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin-top: 1.25rem;
-            padding-top: 1rem;
-            border-top: 1px solid #e3ebf5;
-        }
-        .ts-work-composer__add {
-            font-weight: 600;
-            padding: 0.55rem 1.35rem;
-            border-radius: 8px;
-            box-shadow: 0 1px 2px rgba(13, 110, 253, 0.25);
-        }
-        .ts-work-composer__add:hover {
-            box-shadow: 0 2px 6px rgba(13, 110, 253, 0.3);
-        }
-        @media (max-width: 575.98px) {
-            .ts-work-composer__footer {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .ts-work-composer__add {
-                width: 100%;
-            }
-            .ts-work-composer__hint {
-                text-align: center;
-            }
-        }
-
-        /* Captcha frame */
-        .ts-captcha {
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        .ts-captcha__head {
-            padding: 0.75rem 1rem;
-            background: #f8f9fa;
-            border-bottom: 1px solid #dee2e6;
-        }
-        .ts-captcha__head small {
-            color: #6c757d;
-        }
-        .ts-captcha__body {
-            padding: 1rem;
-        }
-
-        /* Error summary + show-all after server validation errors */
-        .ts-error-summary ul {
-            list-style-type: disc;
-            margin: 0.5rem 0 0;
-            padding-left: 1.2rem;
-        }
-
-        #contact-thanks .contact-thanks-card {
-            border-top: 4px solid #198754;
-        }
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border: 0;
-        }
-        .contact-tiles {
-            justify-content: center;
-        }
-        .contact-action {
-            cursor: pointer;
-            display: block;
-            padding: 8px 4px;
-            border-radius: 16px;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-            color: inherit;
-            text-decoration: none;
-        }
-        .contact-action:hover,
-        .contact-action:focus {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 24px rgba(1, 32, 64, 0.1);
-            text-decoration: none;
-            outline: none;
-        }
-        .contact-action:hover .contact-tile__title,
-        .contact-action:focus .contact-tile__title {
-            text-decoration: none;
-            color: #0053a0;
-        }
-        .contact-tile__icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 84px;
-            height: 84px;
-            margin: 0 auto 16px;
-            border-radius: 50%;
-            background: #eff5fb;
-            color: #0053a0;
-            box-shadow: inset 0 0 0 1px rgba(0, 83, 160, 0.08);
-            transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
-        }
-        .contact-tile__icon i {
-            font-size: 32px;
-            line-height: 1;
-        }
-        .contact-action:hover .contact-tile__icon,
-        .contact-action:focus .contact-tile__icon {
-            background: #0053a0;
-            color: #fff;
-            transform: scale(1.05);
-        }
-        .contact-tile__title {
-            font-weight: 700;
-            color: #012040;
-            margin-bottom: 4px;
-        }
-        .contact-tile__sub {
-            color: #5c6b7a;
-            font-size: 0.95rem;
-        }
-        @media (max-width: 991.98px) {
-            .contact-tile__icon {
-                width: 72px;
-                height: 72px;
-            }
-            .contact-tile__icon i {
-                font-size: 28px;
-            }
-        }
-        .contact-thanks {
-            position: fixed;
-            inset: 0;
-            background: rgba(1, 32, 64, 0.75);
-            z-index: 1050;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .contact-thanks-card {
-            max-width: 520px;
-            width: 100%;
-        }
-        .contact-thanks-actions .btn {
-            min-width: 180px;
         }
     </style>
 @endpush
