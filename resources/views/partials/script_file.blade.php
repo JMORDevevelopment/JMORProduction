@@ -99,4 +99,4 @@
     }
 </script>
 
-@endpush
+@endprepend
