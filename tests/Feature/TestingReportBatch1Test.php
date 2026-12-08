@@ -31,7 +31,8 @@ test('tenure claims use the dynamic founding year', function () {
 test('the pre footer call to action reads correctly', function () {
     $this->get(route('sitemap'))
         ->assertOk()
-        ->assertSee('We listen to our clients')
+        ->assertSee('Tech tips with a side of fun')
+        ->assertSee('We won&rsquo;t sell you shoes', false)
         ->assertDontSee('We to listen');
 });
 
