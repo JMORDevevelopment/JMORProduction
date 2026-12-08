@@ -29,6 +29,8 @@ function batch4InterviewPayload(array $overrides = []): array
         'work_name' => ['The Tonight Show'],
         'work_detail' => ['Guest appearance'],
         'weblink' => ['https://example.com/show'],
+        'work_from' => ['2020-01'],
+        'work_to' => ['2022-06'],
         'interview' => 'I want to talk about edge computing',
         'signature' => 'Jane Doe',
         'agreement_accepted' => '1',
@@ -157,9 +159,9 @@ test('the add work control reports inline errors and treats the web link as opti
     $this->get(route('contact'))
         ->assertSuccessful()
         ->assertSee('id="work_error"', false)
-        ->assertSee('Add Work or Experience', false)
-        ->assertSee('Please enter a show or experience name.', false)
-        ->assertSee('(optional) https:// or http://', false);
+        ->assertSee('Add to list', false)
+        ->assertSee('Please enter the name of the show or experience first.', false)
+        ->assertSee('placeholder="https://"', false);
 });
 
 test('newsletter signup requires first name, last name, email, and consent only', function () {

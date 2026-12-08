@@ -38,10 +38,29 @@
             $workNames = array_values(array_filter(explode(',', (string) $application->work_name)));
             $workDetails = array_values(array_filter(explode(',', (string) $application->work_detail)));
             $workLinks = array_values(array_filter(explode(',', (string) $application->weblink)));
+            $workFroms = array_values(explode(',', (string) ($application->work_from ?? '')));
+            $workTos = array_values(explode(',', (string) ($application->work_to ?? '')));
         @endphp
         @foreach ($workNames as $index => $work)
+            @php
+                $from = trim($workFroms[$index] ?? '');
+                $to = trim($workTos[$index] ?? '');
+                $range = '';
+                if ($from && $to) {
+                    $range = $from.' – '.$to;
+                } elseif ($from) {
+                    $range = $from.' – Present';
+                } elseif ($to) {
+                    $range = 'Until '.$to;
+                }
+            @endphp
             <tr>
-                <td class="label">{{ $work }}</td>
+                <td class="label">
+                    {{ $work }}
+                    @if ($range)
+                        <br><small>{{ $range }}</small>
+                    @endif
+                </td>
                 <td>
                     {{ $workDetails[$index] ?? '' }}
                     @if (! empty($workLinks[$index]))
