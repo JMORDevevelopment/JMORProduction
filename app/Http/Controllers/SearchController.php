@@ -11,13 +11,15 @@ class SearchController extends Controller
 
     public function content(Request $request)
     {
-        $results = $this->search->searchContent($request->input('search'));
+        $query = trim((string) $request->input('search'));
+        $results = $this->search->searchContent($query);
 
         return view('frontend.search', [
             'title' => 'Search',
             'description' => '',
             'keywords' => '',
-            'main_blogs' => $results,
+            'query' => $query,
+            'results' => $results,
         ]);
     }
 
