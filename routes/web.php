@@ -200,12 +200,12 @@ Route::get('/blog/{link}', [BlogController::class, 'detail'])->name('blog.detail
 Route::get('/it-service-providers-in-new-jersey-for-homes-and-businesses', [PageController::class, 'show'])->name('it-service-providers-in-new-jersey-for-homes-and-businesses');
 Route::get('/network-cyber-security-internet-safety', [PageController::class, 'show'])->name('network-cyber-security-internet-safety');
 Route::get('/hardware-firewalls-and-utm-devices', [PageController::class, 'show'])->name('hardware-firewalls-and-utm-devices');
-Route::get('/antivirus-malware-ransomware-vunerability-endpoint-management-solutions', fn () => view('frontend.coming-soon'))->name('antivirus-malware-ransomware-vunerability-endpoint-management-solutions');
+Route::view('/antivirus-malware-ransomware-vunerability-endpoint-management-solutions', 'frontend.coming-soon')->name('antivirus-malware-ransomware-vunerability-endpoint-management-solutions');
 Route::get('/ai-solutions-for-businesses-consumers-safe-secure-ai-integrations-in-nj-and-beyond', [PageController::class, 'show'])->name('ai-solutions-for-businesses-consumers-safe-secure-ai-integrations-in-nj-and-beyond');
 Route::get('/technical-relocation-services', [PageController::class, 'show'])->name('technical-relocation-services');
 
 Route::get('/about-us', [PageController::class, 'show'])->name('about-us');
-Route::get('/about', fn () => view('frontend.coming-soon'))->name('about');
+Route::view('/about', 'frontend.coming-soon')->name('about');
 Route::get('/our-mission', [PageController::class, 'show'])->name('our-mission');
 Route::get('/our-dei-diversiety-equity-inclusion-non-discrimination-policy', [PageController::class, 'show'])->name('our-dei-diversiety-equity-inclusion-non-discrimination-policy');
 Route::get('/why-choose-jmor', [PageController::class, 'show'])->name('why-choose-jmor');
@@ -234,7 +234,7 @@ Route::redirect('/jmor-tech-talk-show', '/category-jmor-shows/jmor-tech-talk-sho
 Route::post('/home/get_categories_list', [RadioShowController::class, 'categoriesList'])
     ->name('radio.categories-list');
 Route::get('/search-shows', [SearchController::class, 'radio'])->name('search-shows');
-Route::get('/the-jmor-store', fn () => view('frontend.coming-soon'))->name('the-jmor-store');
+Route::view('/the-jmor-store', 'frontend.coming-soon')->name('the-jmor-store');
 
 Route::get('/refund-policy', fn () => app(PageController::class)->show('refund-policy'))->name('refund-policy');
 Route::get('/privacy-policy', fn () => app(PageController::class)->show('privacy-policy'))->name('privacy-policy');
@@ -267,7 +267,7 @@ Route::post('/search', [SearchController::class, 'content'])
 // DB MENU LINK STUBS (extra menu items surfaced in the megamenu)
 // ==============================
 Route::get('/we-serve', fn () => app(PageController::class)->show('we-serve'))->name('we-serve');
-Route::get('/social', fn () => view('frontend.coming-soon'))->name('social');
+Route::view('/social', 'frontend.coming-soon')->name('social');
 Route::get('/request-information', [RequestInformationController::class, 'index'])->name('request-information');
 Route::post('/request-information', [RequestInformationController::class, 'validate'])
     ->name('request-information.validate')
@@ -301,10 +301,10 @@ Route::get('/media-inquiries', [MediaInquiryController::class, 'index'])->name('
 Route::post('/media-inquiries', [MediaInquiryController::class, 'validate'])
     ->name('media-inquiries.validate')
     ->middleware('throttle:5,1');
-Route::get('/pcs', fn () => view('frontend.coming-soon'))->name('pcs');
-Route::get('/servers', fn () => view('frontend.coming-soon'))->name('servers');
-Route::get('/laptops', fn () => view('frontend.coming-soon'))->name('laptops');
-Route::get('/accessories', fn () => view('frontend.coming-soon'))->name('accessories');
+Route::view('/pcs', 'frontend.coming-soon')->name('pcs');
+Route::view('/servers', 'frontend.coming-soon')->name('servers');
+Route::view('/laptops', 'frontend.coming-soon')->name('laptops');
+Route::view('/accessories', 'frontend.coming-soon')->name('accessories');
 Route::get('/it-tech-support-services-in-nj', [PageController::class, 'show'])->name('it-tech-support-services-in-nj');
 Route::get('/custom-built-solutions', [PageController::class, 'show'])->name('custom-built-solutions');
 Route::get('/nj-technical-relocation-services', [PageController::class, 'show'])->name('nj-technical-relocation-services');

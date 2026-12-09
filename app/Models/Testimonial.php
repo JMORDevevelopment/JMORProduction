@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Testimonial extends Model
@@ -32,5 +33,15 @@ class Testimonial extends Model
     public function customer()
     {
         return $this->belongsTo(User::class, 'customer_id', 'user_id');
+    }
+
+    /**
+     * Testimonials that are eligible to appear publicly.
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', 1)
+            ->where('consent_to_publish', true)
+            ->whereNotNull('verified_at');
     }
 }
