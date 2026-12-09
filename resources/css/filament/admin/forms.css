@@ -160,21 +160,6 @@
     margin-inline-start: 0.15rem;
 }
 
-/* Publish card: label on the left, control on the right. */
-@media (min-width: 1280px) {
-    .admin-form__side .fi-fo-field {
-        grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
-        align-items: center;
-        column-gap: 0.75rem;
-        row-gap: 0.35rem;
-    }
-
-    .admin-form__side .fi-fo-field-label-col,
-    .admin-form__side .fi-fo-field-content-col {
-        min-width: 0;
-    }
-}
-
 /* ── Inputs, selects, textareas ─────────────────────────────────────── */
 
 .admin-form .fi-input-wrp {
