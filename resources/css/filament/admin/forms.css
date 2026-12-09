@@ -1,0 +1,446 @@
+/*
+ * JMOR admin – shared Create / Edit form layout.
+ *
+ * One stylesheet for every admin create & edit page. Nothing here is
+ * wrapped in `@layer`: Filament ships its own rules inside `@layer
+ * components`, so these plain rules win without `!important`.
+ *
+ * Scoping
+ *  - Page chrome (title, breadcrumbs, submit bar, two-column grid) is
+ *    scoped to the two Filament page classes that only exist on
+ *    resource create/edit pages, so list pages, the dashboard, the
+ *    sidebar and the top bar are untouched.
+ *  - Everything else is scoped to the `.admin-form` wrapper rendered by
+ *    App\Filament\Admin\Forms\AdminFormLayout, which also applies inside
+ *    modal forms for consistent field styling.
+ *
+ * Breakpoints: two columns from 1280px up, single column below. The
+ * Publish card keeps its DOM position (last) when stacked.
+ */
+
+/* ── Design tokens (single source of truth) ─────────────────────────── */
+
+:root {
+    --af-page-bg: #eceff4;
+    --af-card: #ffffff;
+    --af-primary: #1e73e8;
+    --af-primary-hover: #155fc4;
+    --af-navy: #1b2340;
+    --af-border: #d9dee7;
+    --af-error: #dc3545;
+    --af-muted: #64748b;
+    --af-field-bg: #f8fafc;
+
+    --af-radius-card: 10px;
+    --af-radius-control: 5px;
+    --af-card-padding: 28px;
+    --af-gap: 24px;
+    --af-control-height: 44px;
+    --af-topbar-height: 4rem;
+
+    --af-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 14px 30px -20px rgb(15 23 42 / 0.4);
+    --af-focus-ring: 0 0 0 3px rgb(30 115 232 / 0.2);
+    --af-error-ring: 0 0 0 3px rgb(220 53 69 / 0.16);
+}
+
+/* ── Page shell ─────────────────────────────────────────────────────── */
+
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) {
+    background-color: var(--af-page-bg);
+}
+
+/* Page heading sits straight on the page background – no box. */
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-header-heading {
+    color: var(--af-navy);
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 1.9rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-breadcrumbs-item-label {
+    color: var(--af-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+/* ── Two-column layout (main ~70% / side ~30%) ──────────────────────── */
+
+.admin-form > .fi-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--af-gap);
+    align-items: stretch;
+}
+
+@media (min-width: 1280px) {
+    .fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
+        .admin-form
+        > .fi-grid {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    }
+
+    /* Give the side column room to scroll against so it can stick. */
+    .admin-form > .fi-grid > .fi-grid-col {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .admin-form > .fi-grid > .fi-grid-col > .fi-sc-component {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .admin-form__side {
+        position: sticky;
+        top: calc(var(--af-topbar-height) + 1.5rem);
+    }
+}
+
+/* Cards stacked in the main column keep a clear gap between them. */
+.admin-form__main > .fi-grid,
+.admin-form__side > .fi-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--af-gap);
+    min-width: 0;
+}
+
+.admin-form__side > .fi-grid {
+    gap: 1rem;
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────── */
+
+.admin-form .fi-section {
+    background-color: var(--af-card);
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-radius-card);
+    box-shadow: var(--af-shadow);
+    padding: 0;
+    overflow: hidden;
+}
+
+.admin-form .fi-section > .fi-section-header {
+    padding: var(--af-card-padding) var(--af-card-padding) 0;
+    border: 0;
+}
+
+.admin-form .fi-section.fi-section-has-header > .fi-section-content-ctn {
+    border-top: 0;
+}
+
+.admin-form .fi-section > .fi-section-content-ctn > .fi-section-content {
+    padding: var(--af-card-padding);
+    padding-top: 1.25rem;
+}
+
+.admin-form .fi-section-header-heading {
+    color: var(--af-navy);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+/* ── Labels ─────────────────────────────────────────────────────────── */
+
+.admin-form .fi-fo-field-label-content {
+    color: var(--af-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.admin-form .fi-fo-field-label-required-mark {
+    color: var(--af-error);
+    font-weight: 700;
+    margin-inline-start: 0.15rem;
+}
+
+/* Publish card: label on the left, control on the right. */
+@media (min-width: 1280px) {
+    .admin-form__side .fi-fo-field {
+        grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+        align-items: center;
+        column-gap: 0.75rem;
+        row-gap: 0.35rem;
+    }
+
+    .admin-form__side .fi-fo-field-label-col,
+    .admin-form__side .fi-fo-field-content-col {
+        min-width: 0;
+    }
+}
+
+/* ── Inputs, selects, textareas ─────────────────────────────────────── */
+
+.admin-form .fi-input-wrp {
+    min-height: var(--af-control-height);
+    background-color: var(--af-field-bg);
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-radius-control);
+    box-shadow: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-form .fi-input-wrp:focus-within {
+    background-color: var(--af-card);
+    border-color: var(--af-primary);
+    box-shadow: var(--af-focus-ring);
+}
+
+.admin-form .fi-input,
+.admin-form .fi-fo-textarea textarea,
+.admin-form .fi-select-input {
+    color: var(--af-navy);
+    font-size: 0.9375rem;
+    min-height: calc(var(--af-control-height) - 2px);
+}
+
+.admin-form .fi-fo-textarea textarea {
+    padding-block: 0.65rem;
+    line-height: 1.6;
+}
+
+.admin-form .fi-fo-textarea-wrp {
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-radius-control);
+    background-color: var(--af-field-bg);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-form .fi-fo-textarea-wrp:focus-within {
+    background-color: var(--af-card);
+    border-color: var(--af-primary);
+    box-shadow: var(--af-focus-ring);
+}
+
+.admin-form .fi-fo-textarea-wrp.fi-invalid,
+.admin-form .fi-fo-textarea-wrp:has(.fi-fo-field-wrp-error-message) {
+    border-color: var(--af-error);
+}
+
+.admin-form .fi-fo-textarea-wrp:has(.fi-fo-field-wrp-error-message):focus-within {
+    box-shadow: var(--af-error-ring);
+}
+
+/* ── Validation errors ──────────────────────────────────────────────── */
+
+.admin-form .fi-input-wrp.fi-invalid,
+.admin-form .fi-input-wrp:has(.fi-fo-field-wrp-error-message) {
+    border-color: var(--af-error);
+}
+
+.admin-form .fi-input-wrp.fi-invalid:focus-within,
+.admin-form .fi-input-wrp:has(.fi-fo-field-wrp-error-message):focus-within {
+    border-color: var(--af-error);
+    box-shadow: var(--af-error-ring);
+}
+
+.admin-form .fi-fo-field-wrp-error-message {
+    color: var(--af-error);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.admin-form .fi-fo-field-wrp-error-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* ── Image field ────────────────────────────────────────────────────── */
+
+.admin-form .fi-fo-file-upload .filepond--root {
+    background-color: var(--af-field-bg);
+    border: 1px dashed var(--af-border);
+    border-radius: var(--af-radius-control);
+    box-shadow: none;
+    overflow: visible;
+}
+
+.admin-form .fi-fo-file-upload .filepond--file {
+    border-radius: 8px;
+    background-color: var(--af-card);
+}
+
+.admin-form .fi-fo-file-upload .filepond--image-preview-wrapper,
+.admin-form .fi-fo-file-upload .filepond--media-preview-wrapper {
+    width: 200px;
+    max-width: 200px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.admin-form .fi-fo-file-upload .filepond--image-preview,
+.admin-form .fi-fo-file-upload .filepond--media-preview {
+    border-radius: 8px;
+}
+
+.admin-form .fi-fo-file-upload .filepond--file-info-main {
+    color: var(--af-navy);
+    font-weight: 500;
+}
+
+/* ── Rich text editor ───────────────────────────────────────────────── */
+
+.admin-form .fi-fo-rich-editor {
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-radius-control);
+    background-color: var(--af-card);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-form .fi-fo-rich-editor:focus-within {
+    border-color: var(--af-primary);
+    box-shadow: var(--af-focus-ring);
+}
+
+.admin-form .fi-fo-rich-editor:has(.fi-fo-field-wrp-error-message) {
+    border-color: var(--af-error);
+}
+
+.admin-form .fi-fo-rich-editor .fi-fo-rich-editor-toolbar {
+    background-color: var(--af-field-bg);
+    border-bottom: 1px solid var(--af-border);
+    padding-inline: 0.75rem;
+}
+
+.admin-form .fi-fo-rich-editor .fi-fo-rich-editor-main {
+    min-height: 280px;
+}
+
+.admin-form .fi-fo-rich-editor .fi-fo-rich-editor-content {
+    padding: 1rem 1.1rem;
+    color: var(--af-navy);
+    line-height: 1.7;
+    min-height: 240px;
+}
+
+/* ── Meta keywords (tags) ───────────────────────────────────────────── */
+
+.admin-form .fi-fo-tags-input-wrp {
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-radius-control);
+    background-color: var(--af-field-bg);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-form .fi-fo-tags-input-wrp:focus-within {
+    background-color: var(--af-card);
+    border-color: var(--af-primary);
+    box-shadow: var(--af-focus-ring);
+}
+
+.admin-form .fi-fo-tags-input-wrp:has(.fi-fo-field-wrp-error-message) {
+    border-color: var(--af-error);
+}
+
+.admin-form .fi-fo-tags-input .fi-fo-tags-input-tags-ctn {
+    border-top: 1px dashed var(--af-border);
+    background-color: transparent;
+    gap: 0.4rem;
+    padding: 0.55rem 0.7rem;
+}
+
+.admin-form .fi-fo-tags-input .fi-badge {
+    background-color: #eef1f6;
+    border: 1px solid var(--af-border);
+    color: var(--af-navy);
+    border-radius: 999px;
+    padding-inline: 0.6rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.admin-form .fi-fo-tags-input .fi-badge-delete-btn {
+    color: var(--af-muted);
+    border-radius: 999px;
+}
+
+.admin-form .fi-fo-tags-input .fi-badge-delete-btn:hover {
+    color: var(--af-error);
+    background-color: rgb(220 53 69 / 0.1);
+}
+
+.admin-form .fi-fo-tags-input input.fi-input {
+    background-color: transparent;
+    min-height: 38px;
+}
+
+/* ── Submit bar ─────────────────────────────────────────────────────── */
+
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-sc-actions {
+    padding-block: 0.25rem 1.5rem;
+}
+
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-sc-actions .fi-ac {
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
+    .fi-sc-actions
+    .fi-ac
+    .fi-btn {
+    min-width: 160px;
+    height: 46px;
+    padding-inline: 1.5rem;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
+    .fi-sc-actions
+    .fi-ac
+    .fi-btn[type='submit'] {
+    background-color: var(--af-primary);
+    border-color: var(--af-primary);
+    color: #fff;
+    box-shadow: 0 8px 18px -10px rgb(30 115 232 / 0.9);
+}
+
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
+    .fi-sc-actions
+    .fi-ac
+    .fi-btn[type='submit']:hover {
+    background-color: var(--af-primary-hover);
+    border-color: var(--af-primary-hover);
+    color: #fff;
+}
+
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
+    .fi-sc-actions
+    .fi-ac
+    .fi-btn[type='submit']:focus-visible {
+    outline: none;
+    box-shadow: var(--af-focus-ring);
+}
+
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
+    .fi-sc-actions
+    .fi-ac
+    .fi-btn:not([type='submit']) {
+    background-color: var(--af-card);
+    border-color: var(--af-border);
+    color: var(--af-navy);
+}
+
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
+    .fi-sc-actions
+    .fi-ac
+    .fi-btn:not([type='submit']):hover {
+    background-color: #f1f5f9;
+    border-color: #c4ccd8;
+    color: var(--af-navy);
+}
