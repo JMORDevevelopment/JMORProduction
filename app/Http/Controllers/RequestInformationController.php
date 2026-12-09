@@ -78,7 +78,9 @@ class RequestInformationController extends Controller
 
         $this->sendNotification($requestInfo);
 
-        return redirect()->route('request-information');
+        return redirect()
+            ->route('request-information')
+            ->with('request_success', 'Thank you. Your request has been received and our team will contact you shortly.');
     }
 
     private function sendNotification(RequestInformation $requestInfo): void

@@ -425,7 +425,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label for="lead-phone">Phone</label>
-                                <input id="lead-phone" type="tel" inputmode="tel" name="phone" value="{{ old('phone') }}" required maxlength="20"
+                                <input id="lead-phone" type="tel" inputmode="tel" name="phone" value="{{ old('phone') }}" required maxlength="30"
                                        pattern="[0-9\s\-\+\(\)]+(?:\s*(?:x|ext\.?|#)\s*\d{1,6})?"
                                        title="Enter a valid phone number, for example (973) 555-1212.">
                             </div>

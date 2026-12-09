@@ -18,8 +18,11 @@
 <script src="{{ asset('assets/plugins/image-puzzle-slider-captcha/disk/longbow.slidercaptcha.min.js') }}"></script>
 <script>
     if ($('#captcha').length) {
+        var captchaWidth = Math.floor($('#captcha').parent().innerWidth());
+        captchaWidth = Math.min(280, Math.max(160, captchaWidth || 280));
         var captcha = sliderCaptcha({
             id: 'captcha',
+            width: captchaWidth,
             crossOrigin: true,
             headers: { 'Access-Control-Allow-Origin': 'https://imgs.blazor.zone' },
             onSuccess: function() {
@@ -95,6 +98,50 @@
     };
     if ($('#captchab').length && !$('#captchab').closest('.ts-step').is('[hidden]')) {
         window.jmorInitTalkShowCaptcha();
+    }
+
+    function applyInputFilters() {
+        document.querySelectorAll('[data-input-filter]').forEach(function (input) {
+            var filter = input.getAttribute('data-input-filter');
+
+            input.addEventListener('input', function () {
+                var value = this.value;
+                var start = this.selectionStart || value.length;
+                var cleaned = value;
+
+                if (filter === 'phone') {
+                    cleaned = value.replace(/[^0-9+\-()\sxX#]/g, '');
+                } else if (filter === 'zip') {
+                    cleaned = value.replace(/[^a-zA-Z0-9\s\-]/g, '').slice(0, 10);
+                }
+
+                if (cleaned !== value) {
+                    var removed = value.length - cleaned.length;
+                    this.value = cleaned;
+                    this.setSelectionRange(
+                        Math.max(0, start - removed),
+                        Math.max(0, start - removed)
+                    );
+                }
+
+                this.setCustomValidity('');
+            });
+
+            if (filter === 'phone') {
+                input.addEventListener('blur', function () {
+                    var label = this.id === 'fax' ? 'fax number' : 'phone number';
+                    this.setCustomValidity(this.value !== '' && !/\d/.test(this.value)
+                        ? 'Enter a ' + label + ' with at least one digit.'
+                        : '');
+                });
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyInputFilters);
+    } else {
+        applyInputFilters();
     }
 </script>
 
