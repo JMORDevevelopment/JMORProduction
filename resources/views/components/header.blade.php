@@ -111,6 +111,14 @@
 
     <div class="collapse jm-header__mobile d-lg-none" id="navbarNavDropdown">
         <div class="container">
+            <form action="{{ route('search') }}" method="post" autocomplete="off"
+                class="jm-header__mobile-search" role="search">
+                @csrf
+                <label for="mobile-site-search" class="visually-hidden">Search the site</label>
+                <input type="text" id="mobile-site-search" name="search" placeholder="Search the site">
+                <button type="submit" aria-label="Search"><i class="fa fa-search" aria-hidden="true"></i></button>
+            </form>
+
             <ul class="navbar-nav">
                 @foreach ($navigation as $item)
                     @include('partials.navigation', ['item' => $item, 'depth' => 0])
