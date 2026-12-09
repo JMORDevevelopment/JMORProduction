@@ -14,24 +14,33 @@ class DashboardStatsOverview extends StatsOverviewWidget
 
     protected int|string|array $columnSpan = 'full';
 
+    /**
+     * Two cards per row on desktop, stacked on mobile.
+     */
+    protected int|array|null $columns = ['@lg' => 2];
+
     protected function getStats(): array
     {
         return [
             Stat::make('Total Orders', Order::count())
+                ->description('All orders placed')
                 ->icon('heroicon-o-briefcase')
-                ->color('primary'),
+                ->extraAttributes(['class' => 'jmo-stat jmo-stat--amber']),
 
             Stat::make('New Orders', Order::where('status', 1)->count())
+                ->description('Waiting to be processed')
                 ->icon('heroicon-o-arrow-trending-up')
-                ->color('success'),
+                ->extraAttributes(['class' => 'jmo-stat jmo-stat--green']),
 
             Stat::make('Total Users', User::count())
+                ->description('Registered customers')
                 ->icon('heroicon-o-users')
-                ->color('warning'),
+                ->extraAttributes(['class' => 'jmo-stat jmo-stat--cyan']),
 
             Stat::make('Gift Cards', CouponCheckout::where('status', 1)->count())
+                ->description('Active gift cards')
                 ->icon('heroicon-o-gift')
-                ->color('danger'),
+                ->extraAttributes(['class' => 'jmo-stat jmo-stat--orange']),
         ];
     }
 }
