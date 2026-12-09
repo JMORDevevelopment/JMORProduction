@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\BlogResource\Pages\CreateBlog;
 use App\Filament\Admin\Resources\BlogResource\Pages\EditBlog;
 use App\Filament\Admin\Resources\BlogResource\Pages\ListBlogs;
@@ -12,6 +13,8 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -39,55 +42,73 @@ class BlogResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
-                TextInput::make('name')
-                    ->label('Title')
-                    ->required()
-                    ->maxLength(255)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', 'blog/'.Str::slug($state));
-                    }),
+                AdminFormLayout::make(
+                    main: [
+                        AdminFormLayout::card('Content', [
+                            TextInput::make('link')
+                                ->label('Slug')
+                                ->required()
+                                ->maxLength(255)
+                                ->unique(ignoreRecord: true)
+                                ->dehydrated(),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                            TextInput::make('name')
+                                ->label('Title')
+                                ->required()
+                                ->maxLength(255)
+                                ->live(onBlur: true)
+                                ->afterStateUpdated(function ($set, $state) {
+                                    $set('link', 'blog/'.Str::slug($state));
+                                }),
 
-                Textarea::make('description')
-                    ->required()
-                    ->label('Content')
-                    ->rows(10),
+                            FileUpload::make('image')
+                                ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                                ->label('Image')
+                                ->directory('uploads/blog')
+                                ->disk('public_direct')
+                                ->image()
+                                ->imageEditor()
+                                ->columnSpanFull(),
 
-                FileUpload::make('image')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Thumbnail')
-                    ->directory('uploads/blog')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                            RichEditor::make('description')
+                                ->label('Content')
+                                ->required(),
+                        ]),
 
-                DateTimePicker::make('published')
-                    ->label('Published')
-                    ->default(now()),
+                        AdminFormLayout::card('SEO Settings', [
+                            TextInput::make('meta_title')
+                                ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                                ->label('Meta Title')
+                                ->maxLength(255),
 
-                TextInput::make('meta_title')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Meta Title')
-                    ->maxLength(255),
+                            Textarea::make('meta_description')
+                                ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                                ->label('Meta Description')
+                                ->rows(3),
 
-                TextInput::make('meta_keywords')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Meta Keywords')
-                    ->maxLength(255),
-
-                Textarea::make('meta_description')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Meta Description')
-                    ->rows(3),
+                            TagsInput::make('meta_keywords')
+                                ->dehydrateStateUsing(fn ($state): string => is_array($state)
+                                    ? implode(', ', $state)
+                                    : (string) ($state ?? ''))
+                                ->mutateStateForValidationUsing(fn ($state): string => is_array($state)
+                                    ? implode(', ', $state)
+                                    : (string) ($state ?? ''))
+                                ->separator(', ')
+                                ->splitKeys([','])
+                                ->label('Meta Keywords')
+                                ->rule('max:255'),
+                        ]),
+                    ],
+                    side: [
+                        AdminFormLayout::card('Publish', [
+                            DateTimePicker::make('published')
+                                ->label('Publish At')
+                                ->default(now()),
+                        ]),
+                    ],
+                ),
             ]);
     }
 
