@@ -1,0 +1,242 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * JMOR admin shell theme.
+ *
+ * Everything in this file is global-shell or dashboard scoped. Resource
+ * pages (tables, forms, filters) are intentionally left alone and simply
+ * inherit the new colour tokens from the panel provider.
+ */
+
+:root {
+    --jmo-topbar-from: #2b7de9;
+    --jmo-topbar-to: #1b2340;
+    --jmo-brand: #1e73e8;
+    --jmo-page-bg: #eceff4;
+}
+
+/* ── Shell ─────────────────────────────────────────────────────────── */
+
+.fi-body {
+    background-color: var(--jmo-page-bg);
+}
+
+.fi-topbar {
+    background-image: linear-gradient(90deg, var(--jmo-topbar-from) 0%, var(--jmo-topbar-to) 100%);
+    border-bottom: none;
+    box-shadow: 0 4px 18px -8px rgb(15 23 42 / 0.45);
+}
+
+/* Keep every topbar control readable on the gradient. */
+.fi-topbar .fi-icon-btn,
+.fi-topbar .fi-topbar-item-btn,
+.fi-topbar .fi-dropdown-trigger .fi-avatar {
+    color: #fff;
+}
+
+.fi-topbar .fi-icon-btn:hover,
+.fi-topbar .fi-topbar-item-btn:hover {
+    background-color: rgb(255 255 255 / 0.16);
+}
+
+/* Global search sits on the gradient too. */
+.fi-topbar .fi-input-wrp {
+    background-color: rgb(255 255 255 / 0.14);
+    border-color: rgb(255 255 255 / 0.25);
+    box-shadow: none;
+}
+
+.fi-topbar .fi-input-wrp input,
+.fi-topbar .fi-input-wrp .fi-input,
+.fi-topbar .fi-input-wrp svg {
+    color: #fff;
+}
+
+.fi-topbar .fi-input-wrp input::placeholder {
+    color: rgb(255 255 255 / 0.75);
+}
+
+/* "Back to Website" pill rendered through a panel render hook. */
+.jmo-back-to-site {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-inline: 0.5rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 9999px;
+    background-color: rgb(255 255 255 / 0.16);
+    color: #fff !important;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 150ms ease;
+}
+
+.jmo-back-to-site:hover {
+    background-color: rgb(255 255 255 / 0.28);
+}
+
+.jmo-back-to-site svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media (max-width: 640px) {
+    .jmo-back-to-site span {
+        display: none;
+    }
+}
+
+/* ── Brand block ──────────────────────────────────────────────────── */
+
+.fi-sidebar-header {
+    background-image: linear-gradient(135deg, var(--jmo-brand) 0%, #1558b0 100%);
+    box-shadow: 0 4px 14px -8px rgb(15 23 42 / 0.55);
+}
+
+.fi-sidebar-header .fi-logo,
+.fi-sidebar-header a {
+    color: #fff;
+}
+
+.fi-sidebar-header img {
+    filter: brightness(0) invert(1);
+}
+
+/* ── Sidebar ──────────────────────────────────────────────────────── */
+
+.fi-sidebar {
+    background-color: #fff;
+    border-inline-end: 1px solid #e2e8f0;
+}
+
+.fi-sidebar-item-btn {
+    border-radius: 0.625rem;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.fi-sidebar-item-btn:hover {
+    background-color: #f1f5fb;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: color-mix(in srgb, var(--jmo-brand) 12%, white);
+    box-shadow: inset 3px 0 0 var(--jmo-brand);
+    color: var(--jmo-brand);
+    font-weight: 600;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon {
+    color: var(--jmo-brand);
+}
+
+.fi-sidebar-group-label {
+    color: #64748b;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* ── Page chrome (shell only) ─────────────────────────────────────── */
+
+.fi-header-heading {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.fi-header-subheading {
+    color: #64748b;
+}
+
+/* ── Login screen ─────────────────────────────────────────────────── */
+
+.fi-simple-layout {
+    background-image: radial-gradient(circle at 15% 15%, #dbeafe 0%, var(--jmo-page-bg) 55%);
+}
+
+.fi-simple-main {
+    border-radius: 1rem;
+    box-shadow: 0 24px 60px -30px rgb(15 23 42 / 0.35);
+}
+
+/* ── Dashboard stat cards only ────────────────────────────────────── */
+
+.jmo-stat {
+    position: relative;
+    overflow: hidden;
+    border: none;
+    border-radius: 1rem;
+    color: #fff;
+    box-shadow: 0 14px 30px -20px rgb(15 23 42 / 0.65);
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-value {
+    order: 1;
+    color: #fff;
+    font-size: 2.125rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-label-ctn {
+    order: 2;
+    color: rgb(255 255 255 / 0.92);
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-label {
+    color: rgb(255 255 255 / 0.92);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-description {
+    color: rgb(255 255 255 / 0.82);
+    font-size: 0.75rem;
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-description svg {
+    color: #fff;
+}
+
+/* Large faded icon on the right, like the reference dashboard. */
+.jmo-stat .fi-wi-stats-overview-stat-label-ctn > svg {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    width: 3.25rem;
+    height: 3.25rem;
+    color: #fff;
+    opacity: 0.22;
+}
+
+/*
+ * Darkened from the bright cyan/green/amber/orange accents so white text
+ * clears WCAG AA (4.5:1) on every part of the gradient.
+ */
+.jmo-stat--cyan {
+    background-image: linear-gradient(135deg, #0e7e9c 0%, #095e75 100%);
+}
+
+.jmo-stat--green {
+    background-image: linear-gradient(135deg, #12805a 0%, #0a5c3f 100%);
+}
+
+.jmo-stat--amber {
+    background-image: linear-gradient(135deg, #a65d0a 0%, #7a4307 100%);
+}
+
+.jmo-stat--orange {
+    background-image: linear-gradient(135deg, #b4440a 0%, #8a3306 100%);
+}
