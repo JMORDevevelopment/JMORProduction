@@ -30,10 +30,12 @@ function batch5Blog(string $name, string $slug, string $published): Blog
 }
 
 test('the homepage shows only the newest three blog posts with an explore more link', function () {
-    batch5Blog('Oldest Article', 'oldest-article', '2020-01-01 00:00:00');
-    batch5Blog('Third Article', 'third-article', '2021-01-01 00:00:00');
-    batch5Blog('Second Article', 'second-article', '2022-01-01 00:00:00');
-    batch5Blog('Newest Article', 'newest-article', '2023-01-01 00:00:00');
+    // Dates sit after the ISSUE 006 restored archive (Sept 2023) so the
+    // fixtures remain the newest posts in the feed.
+    batch5Blog('Oldest Article', 'oldest-article', '2024-01-01 00:00:00');
+    batch5Blog('Third Article', 'third-article', '2024-02-01 00:00:00');
+    batch5Blog('Second Article', 'second-article', '2024-03-01 00:00:00');
+    batch5Blog('Newest Article', 'newest-article', '2024-04-01 00:00:00');
 
     $this->get(route('home'))
         ->assertSuccessful()
@@ -44,8 +46,28 @@ test('the homepage shows only the newest three blog posts with an explore more l
         ->assertSee('Explore More', false);
 });
 
+test('the homepage blog excerpts decode html entities and collapse whitespace', function () {
+    Blog::create([
+        'name' => 'Disaster Recovery Article',
+        'link' => 'blog/disaster-recovery-article',
+        'description' => '<!DOCTYPE html><html><head></head><body><p>&nbsp;</p><p>Why Every New Jersey Home and Business Needs a Disaster Recovery Plan.</p></body></html>',
+        'image' => '',
+        'published' => '2023-12-31 00:00:00',
+        'meta_title' => '',
+        'meta_keywords' => '',
+        'meta_description' => '',
+    ]);
+
+    $this->get(route('home'))
+        ->assertSuccessful()
+        ->assertSee('Disaster Recovery Article')
+        ->assertDontSee('&amp;nbsp;', false)
+        ->assertDontSee('&nbsp;', false)
+        ->assertSee('Why Every New Jersey Home and Business Needs a Disaster Recovery Plan.');
+});
+
 test('the homepage blog feed skips posts scheduled in the future', function () {
-    batch5Blog('Published Article', 'published-article', '2023-01-01 00:00:00');
+    batch5Blog('Published Article', 'published-article', '2024-01-01 00:00:00');
     batch5Blog('Scheduled Article', 'scheduled-article', now()->addYear()->toDateTimeString());
 
     $this->get(route('home'))

@@ -18,8 +18,11 @@
 <script src="{{ asset('assets/plugins/image-puzzle-slider-captcha/disk/longbow.slidercaptcha.min.js') }}"></script>
 <script>
     if ($('#captcha').length) {
+        var captchaWidth = Math.floor($('#captcha').parent().innerWidth());
+        captchaWidth = Math.min(280, Math.max(160, captchaWidth || 280));
         var captcha = sliderCaptcha({
             id: 'captcha',
+            width: captchaWidth,
             crossOrigin: true,
             headers: { 'Access-Control-Allow-Origin': 'https://imgs.blazor.zone' },
             onSuccess: function() {
@@ -55,13 +58,14 @@
         if (typeof sliderCaptcha === 'undefined') {
             return;
         }
-        var $box = $('#captchab');
-        if (!$box.is(':visible') || $box.width() === 0) {
-            return;
-        }
+        // The plugin has a fixed 280px default. Fit it to the card so the
+        // slider cannot travel past the container on narrow screens.
+        var captchaWidth = Math.floor($('#captchab').parent().innerWidth());
+        captchaWidth = Math.min(280, Math.max(160, captchaWidth || 280));
         window.__jmorTsCaptchaReady = true;
         window.captchab = sliderCaptcha({
             id: 'captchab',
+            width: captchaWidth,
             crossOrigin: true,
             headers: { 'Access-Control-Allow-Origin': 'https://imgs.blazor.zone' },
             onSuccess: function() {
@@ -92,11 +96,53 @@
             $('#ts_submit_hint').show();
         };
     };
-    if ($('#captchab').length) {
-        if ($('#captchab').is(':visible') && $('#captchab').width() > 0) {
-            window.jmorInitTalkShowCaptcha();
-        }
+    if ($('#captchab').length && !$('#captchab').closest('.ts-step').is('[hidden]')) {
+        window.jmorInitTalkShowCaptcha();
+    }
+
+    function applyInputFilters() {
+        document.querySelectorAll('[data-input-filter]').forEach(function (input) {
+            var filter = input.getAttribute('data-input-filter');
+
+            input.addEventListener('input', function () {
+                var value = this.value;
+                var start = this.selectionStart || value.length;
+                var cleaned = value;
+
+                if (filter === 'phone') {
+                    cleaned = value.replace(/[^0-9+\-()\sxX#]/g, '');
+                } else if (filter === 'zip') {
+                    cleaned = value.replace(/[^a-zA-Z0-9\s\-]/g, '').slice(0, 10);
+                }
+
+                if (cleaned !== value) {
+                    var removed = value.length - cleaned.length;
+                    this.value = cleaned;
+                    this.setSelectionRange(
+                        Math.max(0, start - removed),
+                        Math.max(0, start - removed)
+                    );
+                }
+
+                this.setCustomValidity('');
+            });
+
+            if (filter === 'phone') {
+                input.addEventListener('blur', function () {
+                    var label = this.id === 'fax' ? 'fax number' : 'phone number';
+                    this.setCustomValidity(this.value !== '' && !/\d/.test(this.value)
+                        ? 'Enter a ' + label + ' with at least one digit.'
+                        : '');
+                });
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyInputFilters);
+    } else {
+        applyInputFilters();
     }
 </script>
 
-@endpush
+@endprepend

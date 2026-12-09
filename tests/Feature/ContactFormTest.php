@@ -83,6 +83,8 @@ test('request information form creates a record with the session captcha answer'
         'company' => 'Acme',
         'email' => 'jane@example.com',
         'phone' => '555-1234',
+        'fax' => '(973) 555-1212',
+        'zip' => '07417',
         'service_intersted' => 'Managed IT',
         'message' => 'Please send details',
         'firstNumber' => 5,
@@ -90,11 +92,48 @@ test('request information form creates a record with the session captcha answer'
         'protection_question' => $captcha[0] + $captcha[1],
     ]);
 
-    $response->assertRedirect();
+    $response->assertRedirect(route('request-information'))
+        ->assertSessionHas('request_success');
     $this->assertDatabaseHas('request_information', [
         'first_name' => 'Jane',
         'email' => 'jane@example.com',
+        'fax' => '(973) 555-1212',
+        'zip' => '07417',
     ]);
+
+    $this->get(route('request-information'))
+        ->assertSuccessful()
+        ->assertSee('Request received')
+        ->assertSee('Your request has been received');
+});
+
+test('request information filters and rejects invalid contact details', function () {
+    $this->get(route('request-information'))
+        ->assertSuccessful()
+        ->assertSee('data-input-filter="phone"', false)
+        ->assertSee('data-input-filter="zip"', false)
+        ->assertSee('maxlength="10"', false);
+
+    $captcha = session('captcha_numbers');
+    $payload = [
+        'first_name' => 'Jane',
+        'last_name' => 'Doe',
+        'company' => 'Acme',
+        'email' => 'jane@example.com',
+        'phone' => '555-1234',
+        'service_intersted' => 'Managed IT',
+        'message' => 'Please send details',
+        'protection_question' => $captcha[0] + $captcha[1],
+    ];
+
+    $this->post(route('request-information.validate'), array_merge($payload, ['phone' => '555-ABCD']))
+        ->assertSessionHasErrors('phone');
+
+    $this->post(route('request-information.validate'), array_merge($payload, ['fax' => 'fax-123']))
+        ->assertSessionHasErrors('fax');
+
+    $this->post(route('request-information.validate'), array_merge($payload, ['zip' => '!!!']))
+        ->assertSessionHasErrors('zip');
 });
 
 test('contact page wires the talk show tile to the interview application form', function () {
@@ -202,6 +241,8 @@ function interviewPayload(array $overrides = []): array
         'work_name' => ['The Tonight Show'],
         'work_detail' => ['Guest appearance'],
         'weblink' => ['https://example.com/show'],
+        'work_from' => ['2020-01'],
+        'work_to' => ['2022-06'],
         'interview' => 'I want to talk about edge computing',
         'signature' => 'Jane Doe',
         'agreement_accepted' => '1',
@@ -288,4 +329,276 @@ test('the add work endpoint returns an html block with escaped values', function
     expect($payload['html'])->toContain('ts-work-card');
     expect($payload['html'])->toContain('&lt;b&gt;My Show&lt;/b&gt;');
     expect($payload['html'])->not->toContain('<b>My Show</b>');
+});
+
+test('the talk show form exposes required from and to month fields', function () {
+    $html = $this->get(route('contact'))->assertSuccessful()->getContent();
+
+    expect($html)
+        ->toContain('id="work_from"')
+        ->toContain('id="work_to"')
+        ->toContain('data-ts-date')
+        ->toContain('data-ts-date-month')
+        ->toContain('data-ts-date-year')
+        ->not->toContain('type="month"');
+});
+
+test('the add work endpoint includes from and to fields in the card', function () {
+    $response = $this->post(route('contact.load_restaurants'), [
+        'id' => 3,
+        'work_name' => 'My Show',
+        'work_detail' => 'A detail',
+        'work_web' => '',
+        'work_from' => '2020-01',
+        'work_to' => '2022-06',
+    ]);
+
+    $html = $response->json('html');
+
+    expect($html)
+        ->toContain('name="work_from[]"')
+        ->toContain('name="work_to[]"')
+        ->toContain('value="2020-01"')
+        ->toContain('value="2022-06"');
+});
+
+test('a talk show submission requires experience dates', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+    $payload = interviewPayload([
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]);
+    unset($payload['work_from'], $payload['work_to']);
+
+    $response = $this->post(route('contact.interview'), $payload);
+
+    $response->assertSessionHasErrors(['work_from', 'work_to']);
+    $this->assertDatabaseMissing('talk_show', ['email' => 'jane@example.com']);
+});
+
+test('a talk show submission requires dates for every entry', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $response = $this->post(route('contact.interview'), interviewPayload([
+        'work_name' => ['The Tonight Show', 'Senior Network Engineer'],
+        'work_detail' => ['Guest appearance', 'Managed the network'],
+        'weblink' => ['https://example.com/show', ''],
+        'work_from' => ['2020-01'],
+        'work_to' => ['2022-06'],
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $response->assertSessionHasErrors(['work_from', 'work_to']);
+    $this->assertDatabaseMissing('talk_show', ['email' => 'jane@example.com']);
+});
+
+test('a talk show submission stores experience from and to months', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $response = $this->post(route('contact.interview'), interviewPayload([
+        'work_from' => ['2020-01'],
+        'work_to' => ['2022-06'],
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $response->assertRedirect(route('contact'));
+    $this->assertDatabaseHas('talk_show', [
+        'email' => 'jane@example.com',
+        'work_from' => '2020-01',
+        'work_to' => '2022-06',
+    ]);
+});
+
+test('a talk show submission accepts a show and a teaching role as separate entries', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $response = $this->post(route('contact.interview'), interviewPayload([
+        'work_name' => ['The Tonight Show', 'Lincoln High School'],
+        'work_detail' => ['Guest appearance', 'Taught computer science'],
+        'weblink' => ['https://example.com/show', ''],
+        'work_from' => ['2020-01', '2015-09'],
+        'work_to' => ['2022-06', '2019-06'],
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $response->assertRedirect(route('contact'));
+    $this->assertDatabaseHas('talk_show', [
+        'email' => 'jane@example.com',
+        'work_name' => 'The Tonight Show,Lincoln High School',
+        'work_from' => '2020-01,2015-09',
+        'work_to' => '2022-06,2019-06',
+    ]);
+});
+
+test('a talk show submission adds https to a bare web link', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $response = $this->post(route('contact.interview'), interviewPayload([
+        'weblink' => ['jmor.com'],
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $response->assertRedirect(route('contact'));
+    $this->assertDatabaseHas('talk_show', [
+        'email' => 'jane@example.com',
+        'weblink' => 'https://jmor.com',
+    ]);
+});
+
+test('a talk show submission rejects malformed experience months', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $response = $this->post(route('contact.interview'), interviewPayload([
+        'work_from' => ['not-a-month'],
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $response->assertSessionHasErrors('work_from.0');
+});
+
+test('all phone inputs declare a client side pattern', function () {
+    $assertPattern = function (string $html, string $id) {
+        expect(preg_match('/id="'.preg_quote($id, '/').'"(?:(?!>).)*pattern=/s', $html))->toBe(1);
+    };
+
+    $contact = $this->get(route('contact'))->assertSuccessful()->getContent();
+    $assertPattern($contact, 'phone');
+    $assertPattern($contact, 'phoneb');
+    $assertPattern($contact, 'phone_intl');
+
+    $home = $this->get(route('home'))->assertSuccessful()->getContent();
+    $assertPattern($home, 'lead-phone');
+
+    $media = $this->get(route('media-inquiries'))->assertSuccessful()->getContent();
+    $assertPattern($media, 'phone');
+
+    $requestInfo = $this->get(route('request-information'))->assertSuccessful()->getContent();
+    $assertPattern($requestInfo, 'phone');
+});
+
+test('request information rejects a phone number containing letters', function () {
+    $response = $this->post(route('request-information.validate'), [
+        'first_name' => 'Jane',
+        'last_name' => 'Doe',
+        'company' => 'Acme',
+        'email' => 'jane@example.com',
+        'phone' => 'call me maybe',
+        'service_intersted' => 'Managed IT',
+        'message' => 'Please send details',
+    ]);
+
+    $response->assertSessionHasErrors('phone');
+    $this->assertDatabaseMissing('request_information', ['email' => 'jane@example.com']);
+});
+
+test('a talk show submission rejects experience dates in the future', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $response = $this->post(route('contact.interview'), interviewPayload([
+        'work_from' => [now()->addMonth()->format('Y-m')],
+        'work_to' => [now()->addMonths(2)->format('Y-m')],
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $response->assertSessionHasErrors(['work_from.0', 'work_to.0']);
+    $this->assertDatabaseMissing('talk_show', ['email' => 'jane@example.com']);
+});
+
+test('an electronic signature does not have to match the applicant name', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $response = $this->post(route('contact.interview'), interviewPayload([
+        'signature' => 'asdasd',
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $response->assertRedirect(route('contact'));
+    $this->assertDatabaseHas('talk_show', [
+        'email' => 'jane@example.com',
+        'signature' => 'asdasd',
+    ]);
+});
+
+test('an electronic signature is stored with normalized whitespace', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $response = $this->post(route('contact.interview'), interviewPayload([
+        'signature' => '  jane   DOE  ',
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $response->assertRedirect(route('contact'));
+    $this->assertDatabaseHas('talk_show', [
+        'email' => 'jane@example.com',
+        'signature' => 'jane DOE',
+    ]);
+});
+
+test('names and electronic signatures reject numbers and symbols', function (string $field, string $value) {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $response = $this->post(route('contact.interview'), interviewPayload([
+        $field => $value,
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $response->assertSessionHasErrors($field);
+    $this->assertDatabaseMissing('talk_show', ['email' => 'jane@example.com']);
+})->with([
+    'first name with a number' => ['name', 'Jane2'],
+    'first name with a symbol' => ['name', 'Jane@Doe'],
+    'first name without a letter' => ['name', '---'],
+    'last name with a number' => ['last_name', 'Doe3'],
+    'last name with a symbol' => ['last_name', 'Doe!'],
+    'last name without a letter' => ['last_name', "''"],
+    'signature with a number' => ['signature', 'Jane Doe1'],
+    'signature with a symbol' => ['signature', 'Jane Doe!'],
+    'signature without a letter' => ['signature', '...'],
+]);
+
+test('names and signatures allow letters from any language and permitted punctuation', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $response = $this->post(route('contact.interview'), interviewPayload([
+        'name' => 'José',
+        'last_name' => 'O’Neill-Smith Jr.',
+        'signature' => 'josé O’Neill-Smith Jr.',
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $response->assertRedirect(route('contact'));
+    $this->assertDatabaseHas('talk_show', [
+        'name' => 'José',
+        'last_name' => 'O’Neill-Smith Jr.',
+        'signature' => 'josé O’Neill-Smith Jr.',
+    ]);
+});
+
+test('a failed submission repopulates experience from and to months', function () {
+    $this->get(route('contact'));
+    $captcha = session('captcha_numbers');
+
+    $this->post(route('contact.interview'), interviewPayload([
+        'work_from' => ['2020-01'],
+        'work_to' => ['2022-06'],
+        'interview' => '',
+        'protection_question' => $captcha[0] + $captcha[1],
+    ]));
+
+    $html = $this->get(route('contact'))->assertSuccessful()->getContent();
+
+    expect($html)
+        ->toContain('name="work_from[]"')
+        ->toContain('value="2020-01"')
+        ->toContain('value="2022-06"');
 });

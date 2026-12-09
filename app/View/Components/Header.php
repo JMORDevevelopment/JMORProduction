@@ -17,7 +17,7 @@ class Header extends Component
     {
         return view('components.header', [
             'topSettings' => Setting::orderBy('id')->get(),
-            'navigation' => Menu::tree(),
+            'navigation' => Menu::navigationTree(),
             'languages' => Language::where('name', '!=', 'macedonian')->orderBy('sort_order')->get(),
         ]);
     }

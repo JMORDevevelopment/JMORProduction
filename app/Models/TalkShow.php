@@ -29,6 +29,8 @@ class TalkShow extends Model
         'work_name',
         'work_detail',
         'weblink',
+        'work_from',
+        'work_to',
         'interview',
         'signature',
         'signed_pdf_path',

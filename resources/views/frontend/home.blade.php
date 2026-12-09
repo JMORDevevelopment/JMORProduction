@@ -8,7 +8,10 @@
                 <div class="col-lg-6">
                     <div class="jm-hero__badge">{{ now()->year - 1993 }}+ years &middot; New Jersey</div>
                     <h1>Engineering technology to grow your business.</h1>
-                    <p class="jm-hero__copy">The JMOR Connection keeps your systems up, secure and current — computer, network and IT support delivered right the first time.</p>
+                    <p class="jm-hero__copy">
+                        <strong>The JMOR Connection keeps your systems up, secure, and current.</strong>
+                        Computer, network, and IT support &mdash; delivered right the first time.
+                    </p>
 
                     <div class="jm-hero__actions">
                         <a href="{{ route('contact') }}" class="jm-btn jm-btn--orange jm-btn--lg"
@@ -16,13 +19,6 @@
                         <a href="{{ route('packages') }}" class="jm-btn jm-btn--outline jm-btn--lg"
                             data-conversion="hero_plans">See service plans</a>
                     </div>
-
-                    @if (!empty($phoneTel))
-                        <a href="tel:{{ $phoneTel }}" class="jm-hero__call"
-                            data-conversion="hero_call">
-                            <i class="fa fa-phone" aria-hidden="true"></i> Call {{ $phone }}
-                        </a>
-                    @endif
 
                     <div class="jm-hero__stats">
                         <div><strong>{{ now()->year - 1993 }}+</strong><span>Years in business</span></div>
@@ -50,6 +46,51 @@
                         Ask about our credentials &rarr;
                     </a>
                 </div>
+        </div>
+    </section>
+
+    <section class="jm-blog-feed">
+        <div class="container">
+            <div class="jm-section-head">
+                <div>
+                    <div class="jm-eyebrow">JMOR blog</div>
+                    <h2>Latest from the blog</h2>
+                    <p>Practical advice on keeping your technology secure, current and working.</p>
+                </div>
+                <a href="{{ route('blog') }}" class="jm-btn jm-btn--outline-blue">Explore More &rarr;</a>
+            </div>
+
+            <div class="row g-4">
+                @forelse ($latestBlogPosts as $post)
+                    @php
+                        $postUrl = route('blog.detail', \Illuminate\Support\Str::after($post->link, 'blog/'));
+                    @endphp
+                    <div class="col-md-4">
+                        <article class="jm-card jm-blog-card">
+                            <a href="{{ $postUrl }}" class="jm-blog-card__img" tabindex="-1" aria-hidden="true">
+                                @if (!empty($post->image))
+                                    <img src="{{ asset($post->image) }}" alt="" loading="lazy">
+                                @endif
+                            </a>
+                            <div class="jm-blog-card__body">
+                                <div class="jm-blog-card__meta">
+                                    {{ \Illuminate\Support\Carbon::parse($post->published)->format('M j, Y') }}
+                                </div>
+                                <h3>{{ $post->name }}</h3>
+                                @php
+                                    $excerpt = html_entity_decode(strip_tags($post->description), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                @endphp
+                                <p>{{ \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($excerpt), 110) }}</p>
+                                <a href="{{ $postUrl }}" class="jm-link-arrow">Read article &rarr;</a>
+                            </div>
+                        </article>
+                    </div>
+                @empty
+                    <div class="col-12 text-center">
+                        <p>New articles are on the way — visit the blog for the full archive.</p>
+                    </div>
+                @endforelse
+            </div>
         </div>
     </section>
 
@@ -359,12 +400,6 @@
                         <li><i class="fa fa-check" aria-hidden="true"></i> No obligation, no long-term contract</li>
                         <li><i class="fa fa-check" aria-hidden="true"></i> Serving New Jersey homes and businesses since 1993</li>
                     </ul>
-                    @if (!empty($phoneTel))
-                        <a href="tel:{{ $phoneTel }}" class="jm-btn jm-btn--outline-blue"
-                            data-conversion="lead_call">
-                            <i class="fa fa-phone" aria-hidden="true"></i>&nbsp; {{ $phone }}
-                        </a>
-                    @endif
                 </div>
 
                 <div class="col-lg-7">
@@ -390,7 +425,9 @@
                             </div>
                             <div class="col-md-6">
                                 <label for="lead-phone">Phone</label>
-                                <input id="lead-phone" type="tel" name="phone" value="{{ old('phone') }}" required maxlength="20">
+                                <input id="lead-phone" type="tel" inputmode="tel" name="phone" value="{{ old('phone') }}" required maxlength="30"
+                                       pattern="[0-9\s\-\+\(\)]+(?:\s*(?:x|ext\.?|#)\s*\d{1,6})?"
+                                       title="Enter a valid phone number, for example (973) 555-1212.">
                             </div>
                             <div class="col-md-6">
                                 <label for="lead-protection">
@@ -408,48 +445,6 @@
                         </div>
                     </form>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="jm-blog-feed">
-        <div class="container">
-            <div class="jm-section-head">
-                <div>
-                    <div class="jm-eyebrow">JMOR blog</div>
-                    <h2>Latest from the blog</h2>
-                    <p>Practical advice on keeping your technology secure, current and working.</p>
-                </div>
-                <a href="{{ route('blog') }}" class="jm-btn jm-btn--outline-blue">Explore More &rarr;</a>
-            </div>
-
-            <div class="row g-4">
-                @forelse ($latestBlogPosts as $post)
-                    @php
-                        $postUrl = route('blog.detail', \Illuminate\Support\Str::after($post->link, 'blog/'));
-                    @endphp
-                    <div class="col-md-4">
-                        <article class="jm-card jm-blog-card">
-                            <a href="{{ $postUrl }}" class="jm-blog-card__img" tabindex="-1" aria-hidden="true">
-                                @if (!empty($post->image))
-                                    <img src="{{ asset($post->image) }}" alt="" loading="lazy">
-                                @endif
-                            </a>
-                            <div class="jm-blog-card__body">
-                                <div class="jm-blog-card__meta">
-                                    {{ \Illuminate\Support\Carbon::parse($post->published)->format('M j, Y') }}
-                                </div>
-                                <h3>{{ $post->name }}</h3>
-                                <p>{{ \Illuminate\Support\Str::limit(strip_tags($post->description), 110) }}</p>
-                                <a href="{{ $postUrl }}" class="jm-link-arrow">Read article &rarr;</a>
-                            </div>
-                        </article>
-                    </div>
-                @empty
-                    <div class="col-12 text-center">
-                        <p>New articles are on the way — visit the blog for the full archive.</p>
-                    </div>
-                @endforelse
             </div>
         </div>
     </section>
@@ -537,6 +532,8 @@
             </div>
         </div>
     </section>
+
+    @include('partials.before_footer')
 
 @endsection
 

@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Restores the content pages whose public routes previously showed the
@@ -13,6 +14,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('pages')) {
+            return;
+        }
+
         foreach (self::pages() as $page) {
             $existing = DB::table('pages')->where('link', $page['link'])->first();
 

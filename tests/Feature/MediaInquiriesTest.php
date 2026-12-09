@@ -108,6 +108,22 @@ it('creates a media inquiry with valid data', function () {
     ]);
 });
 
+it('rejects a phone number containing letters', function () {
+    $response = $this->post(route('media-inquiries.validate'), [
+        'media' => 'CNN',
+        'contact' => 'John Doe',
+        'email' => 'john@cnn.com',
+        'phone' => 'call me maybe',
+        'story_concept' => 'Tech innovation',
+        'press_deadline' => '2026-08-30',
+        'story_details' => 'A story about tech.',
+        'best_contact' => 'Monday 9am',
+    ]);
+
+    $response->assertSessionHasErrors('phone');
+    $this->assertDatabaseMissing('media_inquiries', ['email' => 'john@cnn.com']);
+});
+
 it('preserves old input on validation failure', function () {
     $response = $this->post(route('media-inquiries.validate'), [
         'media' => '',

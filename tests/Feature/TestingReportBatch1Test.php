@@ -31,15 +31,16 @@ test('tenure claims use the dynamic founding year', function () {
 test('the pre footer call to action reads correctly', function () {
     $this->get(route('sitemap'))
         ->assertOk()
-        ->assertSee('We listen to our clients')
+        ->assertSee('Tech tips with a side of fun')
+        ->assertSee('We won&rsquo;t sell you shoes', false)
         ->assertDontSee('We to listen');
 });
 
 test('the coming soon page shows the full corporate name in the browser title', function () {
-    // Use a route that still renders the Coming Soon view: the IT service
-    // providers slug was restored to real content by the content migration,
-    // and the shared test database is not reset between tests.
-    $this->get(route('solutions'))
+    // Use a route that still renders the Coming Soon view: solutions was
+    // restored to real content by the primary navigation migration, and the
+    // shared test database is not reset between tests.
+    $this->get(route('social'))
         ->assertOk()
         ->assertSee('<title>Coming Soon - The JMOR Connection, Inc.</title>', false);
 });
