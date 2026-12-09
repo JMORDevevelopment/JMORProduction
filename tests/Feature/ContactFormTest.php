@@ -83,6 +83,8 @@ test('request information form creates a record with the session captcha answer'
         'company' => 'Acme',
         'email' => 'jane@example.com',
         'phone' => '555-1234',
+        'fax' => '(973) 555-1212',
+        'zip' => '07417',
         'service_intersted' => 'Managed IT',
         'message' => 'Please send details',
         'firstNumber' => 5,
@@ -90,11 +92,48 @@ test('request information form creates a record with the session captcha answer'
         'protection_question' => $captcha[0] + $captcha[1],
     ]);
 
-    $response->assertRedirect();
+    $response->assertRedirect(route('request-information'))
+        ->assertSessionHas('request_success');
     $this->assertDatabaseHas('request_information', [
         'first_name' => 'Jane',
         'email' => 'jane@example.com',
+        'fax' => '(973) 555-1212',
+        'zip' => '07417',
     ]);
+
+    $this->get(route('request-information'))
+        ->assertSuccessful()
+        ->assertSee('Request received')
+        ->assertSee('Your request has been received');
+});
+
+test('request information filters and rejects invalid contact details', function () {
+    $this->get(route('request-information'))
+        ->assertSuccessful()
+        ->assertSee('data-input-filter="phone"', false)
+        ->assertSee('data-input-filter="zip"', false)
+        ->assertSee('maxlength="10"', false);
+
+    $captcha = session('captcha_numbers');
+    $payload = [
+        'first_name' => 'Jane',
+        'last_name' => 'Doe',
+        'company' => 'Acme',
+        'email' => 'jane@example.com',
+        'phone' => '555-1234',
+        'service_intersted' => 'Managed IT',
+        'message' => 'Please send details',
+        'protection_question' => $captcha[0] + $captcha[1],
+    ];
+
+    $this->post(route('request-information.validate'), array_merge($payload, ['phone' => '555-ABCD']))
+        ->assertSessionHasErrors('phone');
+
+    $this->post(route('request-information.validate'), array_merge($payload, ['fax' => 'fax-123']))
+        ->assertSessionHasErrors('fax');
+
+    $this->post(route('request-information.validate'), array_merge($payload, ['zip' => '!!!']))
+        ->assertSessionHasErrors('zip');
 });
 
 test('contact page wires the talk show tile to the interview application form', function () {
