@@ -2,6 +2,7 @@
 
 use App\Models\Menu;
 use App\Models\Page;
+use App\Models\Testimonial;
 
 function seedMenuTree(): void
 {
@@ -77,6 +78,20 @@ function seedContentPages(): void
     ]);
 }
 
+function desktopNavHtmlFor(string $html): string
+{
+    preg_match('/<nav class="jm-header__nav[\s\S]*?<\/nav>/', $html, $nav);
+
+    return $nav[0] ?? '';
+}
+
+function headerHtmlFor(string $html): string
+{
+    preg_match('/<header[\s\S]*?<\/header>/', $html, $header);
+
+    return $header[0] ?? '';
+}
+
 beforeEach(function () {
     seedMenuTree();
     seedContentPages();
@@ -100,6 +115,92 @@ test('menu urls that do not match the current route fall back to path urls', fun
     $this->get(route('testimonials'))
         ->assertSuccessful()
         ->assertSee(url('about-us'), false);
+});
+
+test('navigation hides links whose page is empty', function () {
+    Page::create([
+        'link' => 'empty-page',
+        'name' => 'Empty Page',
+        'priority' => 3,
+        'slider_status' => 0,
+        'menu_location' => 0,
+        'description' => '<p>&nbsp;</p>',
+        'image' => '',
+        'meta_title' => 'Empty Page',
+        'meta_keywords' => '',
+        'meta_description' => '',
+        'menu_status' => 0,
+    ]);
+
+    Menu::create([
+        'parent_id' => 0,
+        'title' => 'Empty Page',
+        'url' => 'empty-page',
+        'position' => 3,
+        'group_id' => 1,
+        'menu_type' => 'Pages',
+        'page_id' => 0,
+    ]);
+
+    $html = $this->get(route('about-us'))->assertSuccessful()->getContent();
+
+    expect(desktopNavHtmlFor($html))->not->toContain('Empty Page');
+});
+
+test('navigation hides links to coming soon routes', function () {
+    Menu::create([
+        'parent_id' => 0,
+        'title' => 'Store Placeholder',
+        'url' => 'the-jmor-store',
+        'position' => 4,
+        'group_id' => 1,
+        'menu_type' => '',
+        'page_id' => 0,
+    ]);
+
+    $html = $this->get(route('about-us'))->assertSuccessful()->getContent();
+
+    expect(desktopNavHtmlFor($html))->not->toContain('Store Placeholder');
+});
+
+test('navigation hides an empty url without children', function () {
+    Menu::create([
+        'parent_id' => 0,
+        'title' => 'Broken Link',
+        'url' => '',
+        'position' => 5,
+        'group_id' => 1,
+        'menu_type' => '',
+        'page_id' => 0,
+    ]);
+
+    $html = $this->get(route('about-us'))->assertSuccessful()->getContent();
+
+    expect(desktopNavHtmlFor($html))->not->toContain('Broken Link');
+});
+
+test('navigation hides testimonials when none are published', function () {
+    Testimonial::query()->delete();
+
+    $html = $this->get(route('testimonials'))->assertSuccessful()->getContent();
+
+    expect(headerHtmlFor($html))->not->toContain('href="'.route('testimonials').'"');
+});
+
+test('navigation keeps testimonials when a published testimonial exists', function () {
+    Testimonial::create([
+        'display_name' => 'Jane D.',
+        'service_used' => 'Managed IT',
+        'message' => 'Great service.',
+        'status' => 1,
+        'consent_to_publish' => true,
+        'verified_at' => now(),
+        'published' => now(),
+    ]);
+
+    $html = $this->get(route('testimonials'))->assertSuccessful()->getContent();
+
+    expect(headerHtmlFor($html))->toContain('href="'.route('testimonials').'"');
 });
 
 test('top level headings with children open dropdowns without navigating', function () {

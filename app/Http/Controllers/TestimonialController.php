@@ -14,9 +14,7 @@ class TestimonialController extends Controller
         return view('frontend.testimonials', array_merge(
             $this->contentPages->listingViewData('Testimonials'),
             [
-                'testimonials' => Testimonial::where('status', 1)
-                    ->where('consent_to_publish', true)
-                    ->whereNotNull('verified_at')
+                'testimonials' => Testimonial::published()
                     ->orderByDesc('published')
                     ->orderByDesc('id')
                     ->get(),
