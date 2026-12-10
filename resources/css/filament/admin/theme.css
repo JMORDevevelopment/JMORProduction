@@ -317,6 +317,34 @@
 }
 
 /*
+ * Filament only reveals the "Showing x to y of z" summary and the numbered page
+ * links once its own container query passes 56rem (896px). The footer is 734px
+ * wide on a 1024px viewport, so the summary and the page numbers stayed hidden
+ * there and only the per-page select and "Next" showed. From 1024px up the
+ * footer carries the full set, and the three groups size to their content
+ * instead of splitting into 1fr/auto/1fr, which would wrap the summary.
+ */
+@media (min-width: 64rem) {
+    .fi-ta .fi-pagination {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .fi-ta .fi-pagination-overview {
+        display: inline;
+        white-space: nowrap;
+    }
+
+    .fi-ta .fi-pagination-items {
+        display: flex;
+    }
+
+    .fi-ta .fi-pagination-previous-btn,
+    .fi-ta .fi-pagination-next-btn {
+        display: none;
+    }
+}
+
+/*
  * Filter fields match the create/edit controls: 44px tall, one light hairline
  * and the shared blue focus ring. The rules live here rather than in forms.css
  * because filters render outside the `.admin-form` wrapper.
