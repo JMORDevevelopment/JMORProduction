@@ -275,6 +275,53 @@
     width: 2.5rem;
 }
 
+/*
+ * A table that still cannot fit (the Menu Items list is ~400px over at 1024px)
+ * scrolls sideways inside its card. The select-all checkbox and the row actions
+ * are pinned so the two controls you reach for most never slide out of view,
+ * and they carry their own background so the columns underneath do not show
+ * through them.
+ */
+.fi-ta-table .fi-ta-selection-cell,
+.fi-ta-table td:has(> .fi-ta-actions) {
+    position: sticky;
+    z-index: 1;
+    background-color: var(--af-card);
+}
+
+.fi-ta-table .fi-ta-selection-cell {
+    left: 0;
+}
+
+/* The actions column sits one column over whenever a selection column exists. */
+.fi-ta-table tr:has(> .fi-ta-selection-cell) > td:has(> .fi-ta-actions) {
+    left: 2.5rem;
+}
+
+.fi-ta-table tr:not(:has(> .fi-ta-selection-cell)) > td:has(> .fi-ta-actions) {
+    left: 0;
+}
+
+/* Header pins take the header tint rather than the card tint. */
+.fi-ta-table thead > tr > .fi-ta-selection-cell,
+.fi-ta-table thead > tr > .fi-ta-actions-header-cell {
+    position: sticky;
+    z-index: 2;
+    background-color: var(--af-table-head);
+}
+
+.fi-ta-table thead > tr > .fi-ta-selection-cell {
+    left: 0;
+}
+
+.fi-ta-table thead > tr:has(> .fi-ta-selection-cell) > .fi-ta-actions-header-cell {
+    left: 2.5rem;
+}
+
+.fi-ta-table thead > tr:not(:has(> .fi-ta-selection-cell)) > .fi-ta-actions-header-cell {
+    left: 0;
+}
+
 .fi-ta-table tbody .fi-ta-row:hover > td {
     background-color: var(--af-row-hover);
 }
