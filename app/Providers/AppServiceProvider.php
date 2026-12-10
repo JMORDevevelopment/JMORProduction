@@ -3,12 +3,15 @@
 namespace App\Providers;
 
 use App\Auth\MD5EloquentUserProvider;
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Models\Admin;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Resources\Pages\CreateRecord;
+use Filament\Resources\Pages\EditRecord;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureFileUploads();
         $this->configureAdminTables();
         $this->configureRowActions();
+        $this->configureAdminFormActions();
     }
 
     /**
@@ -98,6 +102,24 @@ class AppServiceProvider extends ServiceProvider
         ActionGroup::configureUsing(function (ActionGroup $group): void {
             $group->size('sm');
         });
+    }
+
+    /**
+     * Save / Cancel bar on every admin Create & Edit page: centre-aligned
+     * and sticky once it scrolls out of view. Both are Filament's own
+     * documented page-level options (`BasePage::formActionsAlignment()`
+     * and `BasePage::stickyFormActions()`); only resource create/edit
+     * pages read them back.
+     */
+    private function configureAdminFormActions(): void
+    {
+        $alignment = AdminFormLayout::formActionsAlignment();
+        $sticky = AdminFormLayout::formActionsAreSticky();
+
+        CreateRecord::formActionsAlignment($alignment);
+        CreateRecord::stickyFormActions($sticky);
+        EditRecord::formActionsAlignment($alignment);
+        EditRecord::stickyFormActions($sticky);
     }
 
     /**

@@ -14,7 +14,10 @@
  *    App\Filament\Admin\Forms\AdminFormLayout, which also applies inside
  *    modal forms for consistent field styling.
  *
- * Breakpoints: two columns from 1280px up, single column below. The
+ * Breakpoints: one column by default, three columns from `lg` (1024px)
+ * where the main group spans two of them and the side group the third.
+ * The column count and the spans come from AdminFormLayout (Filament's
+ * own `columns()` / `columnSpan()`), not from a media query here. The
  * Publish card keeps its DOM position (last) when stacked.
  */
 
@@ -69,22 +72,23 @@
     font-weight: 500;
 }
 
-/* ── Two-column layout (main ~70% / side ~30%) ──────────────────────── */
+/* ── Two-column layout (1 column by default, 3 from lg) ─────────────── */
 
+/*
+ * Column count and spans are declared on the schema by
+ * AdminFormLayout::make(): `columns(['default' => 1, 'lg' => 3])` on the
+ * shell and `columnSpan()` on each group. Filament renders that as
+ * `--cols-*` / `--col-span-*` custom properties plus the `lg:fi-grid-cols`
+ * and `lg:fi-grid-col-span` classes, so this file only owns the gap and
+ * the sticky behaviour of the side column.
+ */
 .admin-form > .fi-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     gap: var(--af-gap);
     align-items: stretch;
 }
 
-@media (min-width: 1280px) {
-    .fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
-        .admin-form
-        > .fi-grid {
-        grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-    }
-
+@media (min-width: 1024px) {
     /* Give the side column room to scroll against so it can stick. */
     .admin-form > .fi-grid > .fi-grid-col {
         display: flex;
@@ -367,13 +371,37 @@
 
 /* ── Submit bar ─────────────────────────────────────────────────────── */
 
+/*
+ * Filament's sticky action bar (`BasePage::stickyFormActions()`) fixes
+ * `.fi-ac` to the bottom of the viewport once the real bar scrolls out
+ * of view, so the page needs clearance for it at the end of the form.
+ */
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) {
+    padding-bottom: 5rem;
+}
+
 .fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-sc-actions {
     padding-block: 0.25rem 1.5rem;
 }
 
+/*
+ * Centre alignment comes from the documented
+ * `BasePage::formActionsAlignment(Alignment::Center)` option instead of
+ * a hard-coded `justify-content` here.
+ */
 .fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-sc-actions .fi-ac {
-    justify-content: center;
     gap: 0.75rem;
+}
+
+/* Re-skin Filament's fixed bar with the shared tokens. */
+.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
+    .fi-sc-actions.fi-sticky
+    .fi-ac {
+    background-color: var(--af-card);
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-radius-card);
+    box-shadow: var(--af-shadow);
+    padding: 0.85rem 1.5rem;
 }
 
 .fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
