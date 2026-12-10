@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Auth\MD5EloquentUserProvider;
 use App\Models\Admin;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\FileUpload;
@@ -30,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         $this->registerAdminAuthorization();
         $this->configureFileUploads();
         $this->configureAdminTables();
+        $this->configureRowActions();
     }
 
     /**
@@ -82,6 +84,19 @@ class AppServiceProvider extends ServiceProvider
                 ->deferFilters(false)
                 ->defaultPaginationPageOption(25)
                 ->paginationPageOptions([10, 25, 50, 100]);
+        });
+    }
+
+    /**
+     * Row actions render as a single "Actions" dropdown on every list page.
+     * The small size keeps the trigger a 32px control instead of the default
+     * medium button, which is what keeps a single-line row inside the 52-64px
+     * band.
+     */
+    private function configureRowActions(): void
+    {
+        ActionGroup::configureUsing(function (ActionGroup $group): void {
+            $group->size('sm');
         });
     }
 
