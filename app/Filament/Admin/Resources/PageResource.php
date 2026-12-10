@@ -21,7 +21,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -161,8 +160,6 @@ class PageResource extends Resource
             ])
             ->reorderable('priority')
             ->defaultSort('id', 'desc')
-            ->filtersLayout(FiltersLayout::AboveContent)
-            ->filtersFormColumns(4)
             ->filters([
                 SelectFilter::make('menu_status')
                     ->label('Menu Status')
