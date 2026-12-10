@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\BrandGuidelineResource\Pages\CreateBrandGuideli
 use App\Filament\Admin\Resources\BrandGuidelineResource\Pages\EditBrandGuideline;
 use App\Filament\Admin\Resources\BrandGuidelineResource\Pages\ListBrandGuidelines;
 use App\Models\BrandGuideline;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -112,7 +113,7 @@ class BrandGuidelineResource extends Resource
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
@@ -121,8 +122,13 @@ class BrandGuidelineResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

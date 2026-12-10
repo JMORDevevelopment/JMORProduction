@@ -9,6 +9,7 @@ use App\Mail\TalkShowRevision;
 use App\Models\TalkShow;
 use App\Models\TalkShowTemplate;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -148,77 +149,82 @@ class TalkShowGuestResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                Action::make('accept')
-                    ->label('Accept')
-                    ->icon('heroicon-o-check')
-                    ->color('success')
-                    ->requiresConfirmation()
-                    ->visible(fn (TalkShow $record): bool => (int) $record->status !== 1)
-                    ->action(function (TalkShow $record): void {
-                        $record->update(['status' => 1]);
+                ActionGroup::make([
+                    EditAction::make(),
+                    Action::make('accept')
+                        ->label('Accept')
+                        ->icon('heroicon-o-check')
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->visible(fn (TalkShow $record): bool => (int) $record->status !== 1)
+                        ->action(function (TalkShow $record): void {
+                            $record->update(['status' => 1]);
 
-                        try {
-                            Mail::to($record->email)->send(new TalkShowAcceptance($record));
-                        } catch (\Throwable $e) {
-                            Log::error('Failed to send talk show acceptance email: '.$e->getMessage());
-                        }
-
-                        Notification::make()
-                            ->title('Applicant accepted')
-                            ->success()
-                            ->send();
-                    }),
-                Action::make('reopen')
-                    ->label('Mark Pending')
-                    ->icon('heroicon-o-arrow-uturn-left')
-                    ->color('gray')
-                    ->visible(fn (TalkShow $record): bool => (int) $record->status === 1)
-                    ->action(function (TalkShow $record): void {
-                        $record->update(['status' => 0]);
-
-                        Notification::make()
-                            ->title('Applicant marked as pending')
-                            ->success()
-                            ->send();
-                    }),
-                Action::make('revision')
-                    ->label('Send Revision')
-                    ->icon('heroicon-o-paper-airplane')
-                    ->color('info')
-                    ->form([
-                        Select::make('template_id')
-                            ->label('Template')
-                            ->options(fn (): array => TalkShowTemplate::query()->pluck('name', 'id')->all())
-                            ->live()
-                            ->afterStateUpdated(function ($set, $state): void {
-                                $set('content', TalkShowTemplate::query()->find($state)?->content ?? '');
-                            }),
-                        Textarea::make('content')
-                            ->label('Message')
-                            ->required()
-                            ->rows(8),
-                    ])
-                    ->action(function (array $data, TalkShow $record): void {
-                        try {
-                            Mail::to($record->email)->send(new TalkShowRevision($record, $data['content']));
-                        } catch (\Throwable $e) {
-                            Log::error('Failed to send talk show revision email: '.$e->getMessage());
+                            try {
+                                Mail::to($record->email)->send(new TalkShowAcceptance($record));
+                            } catch (\Throwable $e) {
+                                Log::error('Failed to send talk show acceptance email: '.$e->getMessage());
+                            }
 
                             Notification::make()
-                                ->title('Could not send the message')
-                                ->danger()
+                                ->title('Applicant accepted')
+                                ->success()
                                 ->send();
+                        }),
+                    Action::make('reopen')
+                        ->label('Mark Pending')
+                        ->icon('heroicon-o-arrow-uturn-left')
+                        ->color('gray')
+                        ->visible(fn (TalkShow $record): bool => (int) $record->status === 1)
+                        ->action(function (TalkShow $record): void {
+                            $record->update(['status' => 0]);
 
-                            return;
-                        }
+                            Notification::make()
+                                ->title('Applicant marked as pending')
+                                ->success()
+                                ->send();
+                        }),
+                    Action::make('revision')
+                        ->label('Send Revision')
+                        ->icon('heroicon-o-paper-airplane')
+                        ->color('info')
+                        ->form([
+                            Select::make('template_id')
+                                ->label('Template')
+                                ->options(fn (): array => TalkShowTemplate::query()->pluck('name', 'id')->all())
+                                ->live()
+                                ->afterStateUpdated(function ($set, $state): void {
+                                    $set('content', TalkShowTemplate::query()->find($state)?->content ?? '');
+                                }),
+                            Textarea::make('content')
+                                ->label('Message')
+                                ->required()
+                                ->rows(8),
+                        ])
+                        ->action(function (array $data, TalkShow $record): void {
+                            try {
+                                Mail::to($record->email)->send(new TalkShowRevision($record, $data['content']));
+                            } catch (\Throwable $e) {
+                                Log::error('Failed to send talk show revision email: '.$e->getMessage());
 
-                        Notification::make()
-                            ->title('Message sent to '.$record->email)
-                            ->success()
-                            ->send();
-                    }),
-                DeleteAction::make(),
+                                Notification::make()
+                                    ->title('Could not send the message')
+                                    ->danger()
+                                    ->send();
+
+                                return;
+                            }
+
+                            Notification::make()
+                                ->title('Message sent to '.$record->email)
+                                ->success()
+                                ->send();
+                        }),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

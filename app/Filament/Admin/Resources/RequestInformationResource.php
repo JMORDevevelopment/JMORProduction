@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\RequestInformationResource\Pages\CreateRequestI
 use App\Filament\Admin\Resources\RequestInformationResource\Pages\EditRequestInformation;
 use App\Filament\Admin\Resources\RequestInformationResource\Pages\ListRequestInformations;
 use App\Models\RequestInformation;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -140,8 +141,13 @@ class RequestInformationResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

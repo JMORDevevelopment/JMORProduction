@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\TestimonialResource\Pages\EditTestimonial;
 use App\Filament\Admin\Resources\TestimonialResource\Pages\ListTestimonials;
 use App\Models\Testimonial;
 use App\Models\User;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -135,13 +136,13 @@ class TestimonialResource extends Resource
 
                 TextColumn::make('verified_at')
                     ->label('Verified')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->placeholder('Not verified')
                     ->sortable(),
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
@@ -150,8 +151,13 @@ class TestimonialResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

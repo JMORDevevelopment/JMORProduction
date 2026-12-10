@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\LanguageResource\Pages\CreateLanguage;
 use App\Filament\Admin\Resources\LanguageResource\Pages\EditLanguage;
 use App\Filament\Admin\Resources\LanguageResource\Pages\ListLanguages;
 use App\Models\Language;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -75,8 +76,13 @@ class LanguageResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ]);
     }
 

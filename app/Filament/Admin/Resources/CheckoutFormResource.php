@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\CheckoutFormResource\Pages\EditCheckoutForm;
 use App\Filament\Admin\Resources\CheckoutFormResource\Pages\ListCheckoutForms;
 use App\Models\CheckoutMeta;
 use App\Models\Package;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -156,12 +157,17 @@ class CheckoutFormResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make()
-                    ->after(function (CheckoutMeta $record): void {
-                        $record->formFields()->delete();
-                        $record->systemFields()->delete();
-                    }),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make()
+                        ->after(function (CheckoutMeta $record): void {
+                            $record->formFields()->delete();
+                            $record->systemFields()->delete();
+                        }),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

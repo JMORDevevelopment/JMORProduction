@@ -9,6 +9,7 @@ use App\Filament\Admin\Resources\PackageResource\RelationManagers\ServerPricesRe
 use App\Filament\Admin\Resources\PackageResource\RelationManagers\SystemPricesRelationManager;
 use App\Models\Category;
 use App\Models\Package;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -198,8 +199,13 @@ class PackageResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([
