@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\NewsResource\Pages\CreateNews;
 use App\Filament\Admin\Resources\NewsResource\Pages\EditNews;
 use App\Filament\Admin\Resources\NewsResource\Pages\ListNews;
 use App\Models\News;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -126,7 +127,7 @@ class NewsResource extends Resource
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->sortable(),
             ])
             ->defaultSort('news_id', 'desc')
@@ -144,8 +145,13 @@ class NewsResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

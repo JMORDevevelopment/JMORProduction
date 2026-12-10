@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\CreateCategoryR
 use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\EditCategoryRadioShow;
 use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\ListCategoryRadioShows;
 use App\Models\CategoryRadioShow;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -124,7 +125,7 @@ class CategoryRadioShowResource extends Resource
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
@@ -141,8 +142,13 @@ class CategoryRadioShowResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\RecordingSessionResource\Pages\CreateRecordingS
 use App\Filament\Admin\Resources\RecordingSessionResource\Pages\EditRecordingSession;
 use App\Filament\Admin\Resources\RecordingSessionResource\Pages\ListRecordingSessions;
 use App\Models\RecordingSession;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -82,7 +83,7 @@ class RecordingSessionResource extends Resource
 
                 TextColumn::make('date_time')
                     ->label('Date')
-                    ->date()
+                    ->date('m/d/Y')
                     ->sortable(),
 
                 TextColumn::make('description')
@@ -99,8 +100,13 @@ class RecordingSessionResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

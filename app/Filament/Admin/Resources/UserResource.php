@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\UserResource\Pages\EditUser;
 use App\Filament\Admin\Resources\UserResource\Pages\ListUsers;
 use App\Models\User;
 use App\Models\UserGroup;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -106,7 +107,7 @@ class UserResource extends Resource
 
                 TextColumn::make('date_added')
                     ->label('Registered')
-                    ->date()
+                    ->date('m/d/Y')
                     ->sortable(),
             ])
             ->defaultSort('user_id', 'desc')
@@ -120,8 +121,13 @@ class UserResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([
