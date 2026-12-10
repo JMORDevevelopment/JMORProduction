@@ -13,6 +13,7 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -24,6 +25,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BlogResource extends Resource
@@ -104,7 +106,10 @@ class BlogResource extends Resource
                                 ->disk('public_direct')
                                 ->image()
                                 ->imagePreviewHeight('200px')
-                                ->imageEditor(),
+                                ->imageEditor()
+                                ->getUploadedFileUsing(
+                                    fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => self::uploadedFileWithEncodedUrl($component, $file, $storedFileNames),
+                                ),
                         ]),
 
                         AdminFormLayout::card('Publish', [
@@ -167,5 +172,27 @@ class BlogResource extends Resource
             'create' => CreateBlog::route('/create'),
             'edit' => EditBlog::route('/{record}/edit'),
         ];
+    }
+
+    /**
+     * Filament drops the URL of any stored file whose name contains a raw
+     * space, because `Str::sanitizeUrl()` returns null for it, and FilePond
+     * then renders `[object Object]` instead of the file name. The default
+     * behaviour is reused and only the failed URL is rebuilt with every
+     * path segment encoded.
+     */
+    private static function uploadedFileWithEncodedUrl(BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array
+    {
+        $uploadedFile = $component->getUploadedFile($file, $storedFileNames);
+
+        if ($uploadedFile === null || ($uploadedFile['url'] ?? null) !== null) {
+            return $uploadedFile;
+        }
+
+        $encodedPath = implode('/', array_map('rawurlencode', explode('/', $file)));
+
+        $uploadedFile['url'] = Str::sanitizeUrl(Storage::disk($component->getDiskName())->url($encodedPath));
+
+        return $uploadedFile;
     }
 }
