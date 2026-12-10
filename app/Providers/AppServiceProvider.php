@@ -8,6 +8,8 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->registerAdminAuthorization();
         $this->configureFileUploads();
+        $this->configureAdminTables();
     }
 
     /**
@@ -59,6 +62,25 @@ class AppServiceProvider extends ServiceProvider
             if ($action instanceof DeleteBulkAction) {
                 $action->authorize('deleteAny');
             }
+        });
+    }
+
+    /**
+     * Shared defaults for every admin table, so resources stay untouched.
+     *
+     * Filters sit above the content in a four-column grid and apply instantly,
+     * which is why the pale "Apply filters" button is gone: there is nothing to
+     * submit. Reset stays available from the filter card header.
+     */
+    private function configureAdminTables(): void
+    {
+        Table::configureUsing(function (Table $table): void {
+            $table
+                ->filtersLayout(FiltersLayout::AboveContent)
+                ->filtersFormColumns(4)
+                ->deferFilters(false)
+                ->defaultPaginationPageOption(25)
+                ->paginationPageOptions([10, 25, 50, 100]);
         });
     }
 

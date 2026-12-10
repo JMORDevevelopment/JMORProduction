@@ -17,7 +17,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -111,8 +110,6 @@ class UserResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('user_id', 'desc')
-            ->filtersLayout(FiltersLayout::AboveContent)
-            ->filtersFormColumns(4)
             ->filters([
                 SelectFilter::make('user_group_id')
                     ->label('Group')

@@ -22,7 +22,6 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
@@ -126,8 +125,6 @@ class GiftCardResource extends Resource
                     ->label('Active')
                     ->boolean(),
             ])
-            ->filtersLayout(FiltersLayout::AboveContent)
-            ->filtersFormColumns(4)
             ->filters([])
             ->headerActions([
                 CreateAction::make(),
