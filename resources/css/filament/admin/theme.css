@@ -280,13 +280,27 @@
     opacity: 0.6;
 }
 
-/* Filter fields match the create/edit controls. */
-.fi-ta-filters .fi-input-wrp,
-.fi-ta-filters .fi-select-input {
+/*
+ * Filter fields match the create/edit controls: 44px tall, one light hairline
+ * and the shared blue focus ring. The rules live here rather than in forms.css
+ * because filters render outside the `.admin-form` wrapper.
+ */
+.fi-ta-filters .fi-input-wrp {
+    min-height: var(--af-control-height);
+    background-color: var(--af-field-bg);
+    border: 1px solid var(--af-border);
     border-radius: var(--af-radius-control);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fi-ta-filters .fi-select-input {
+    min-height: calc(var(--af-control-height) - 2px);
+    border: 0;
+    background-color: transparent;
 }
 
 .fi-ta-filters .fi-input-wrp:focus-within {
+    border-color: var(--af-primary);
     box-shadow: var(--af-focus-ring);
 }
 
@@ -322,9 +336,19 @@
 
 /* Filters rendered above the table (the 11 resources that define filters). */
 .fi-ta-filters-above-content-ctn {
-    padding: 1.25rem 1.5rem 1.5rem;
+    padding: 0.5rem 1.25rem 0.75rem;
     border-bottom: 1px solid var(--af-border);
     background-color: var(--af-card);
+}
+
+/*
+ * Filament stacks the header and the filter grid with a 16px row gap; the
+ * header also carries its own bottom margin, so the two double up. The gap is
+ * the one to keep — it is what separates the rule under "Filters" from the
+ * fields — and it is tightened to bring the whole block inside 140px.
+ */
+.fi-ta .fi-ta-filters {
+    row-gap: 0.75rem;
 }
 
 /* Filter panel (only the 11 pages that define filters render one). */
@@ -336,8 +360,8 @@
 
 .fi-ta .fi-ta-filters-header {
     align-items: center;
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
+    margin-bottom: 0;
+    padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--af-border);
 }
 

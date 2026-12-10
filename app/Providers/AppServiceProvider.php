@@ -70,14 +70,14 @@ class AppServiceProvider extends ServiceProvider
      *
      * Filters sit above the content in a four-column grid and apply instantly,
      * which is why the pale "Apply filters" button is gone: there is nothing to
-     * submit. The collapsible layout keeps the card folded away behind a
-     * "Filters" trigger, and Reset stays available inside it.
+     * submit. `AboveContent` keeps them on screen instead of hiding them behind
+     * a funnel, and Reset stays available in the card header.
      */
     private function configureAdminTables(): void
     {
         Table::configureUsing(function (Table $table): void {
             $table
-                ->filtersLayout(FiltersLayout::AboveContentCollapsible)
+                ->filtersLayout(FiltersLayout::AboveContent)
                 ->filtersFormColumns(4)
                 ->deferFilters(false)
                 ->defaultPaginationPageOption(25)
