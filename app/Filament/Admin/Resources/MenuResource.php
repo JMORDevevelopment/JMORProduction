@@ -120,6 +120,8 @@ class MenuResource extends Resource
                     ->label('Title')
                     ->searchable()
                     ->sortable()
+                    ->limit(50)
+                    ->tooltip(fn (?string $state): ?string => $state)
                     ->wrap(),
 
                 TextColumn::make('url')
@@ -129,13 +131,11 @@ class MenuResource extends Resource
 
                 TextColumn::make('parent.title')
                     ->label('Parent')
-                    ->sortable()
-                    ->wrap(),
+                    ->sortable(),
 
                 TextColumn::make('group.title')
                     ->label('Group')
-                    ->sortable()
-                    ->wrap(),
+                    ->sortable(),
 
                 TextColumn::make('menu_type')
                     ->label('Type')
