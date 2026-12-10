@@ -263,6 +263,22 @@
     opacity: 0.6;
 }
 
+/* Filter fields match the create/edit controls. */
+.fi-ta-filters .fi-input-wrp,
+.fi-ta-filters .fi-select-input {
+    border-radius: var(--af-radius-control);
+}
+
+.fi-ta-filters .fi-input-wrp:focus-within {
+    box-shadow: var(--af-focus-ring);
+}
+
+/* Compact action buttons in the actions column. */
+.fi-ta-actions .fi-btn,
+.fi-ta-actions .fi-icon-btn {
+    border-radius: var(--af-radius-control);
+}
+
 /* Filters rendered above the table (the 11 resources that define filters). */
 .fi-ta-filters-above-content-ctn {
     padding: 1.25rem 1.5rem 1.5rem;
