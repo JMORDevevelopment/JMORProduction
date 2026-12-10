@@ -4,9 +4,12 @@ use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\BlogResource\Pages\CreateBlog;
 use App\Models\Admin;
 use App\Models\Blog;
+use Filament\Resources\Pages\CreateRecord;
+use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Alignment;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Livewire\Livewire;
 
@@ -161,6 +164,71 @@ test('admin form layout cards are sections carrying the shared card class', func
         ->and($card->getHeading())->toBe('SEO Settings');
 });
 
+// ─── Responsive grid ──────────────────────────────────────────────────
+
+test('admin form layout declares one column by default and three from lg', function () {
+    $layout = AdminFormLayout::make(
+        main: [AdminFormLayout::card('Content', [])],
+        side: [AdminFormLayout::card('Publish', [])],
+    );
+
+    expect($layout->getAllColumns())
+        ->toHaveKey('default', 1)
+        ->toHaveKey('lg', 3);
+});
+
+test('admin form layout spans the main group over two columns and the side group over one', function () {
+    $layout = AdminFormLayout::make(
+        main: [AdminFormLayout::card('Content', [])],
+        side: [AdminFormLayout::card('Publish', [])],
+    );
+
+    $columns = collect($layout->getDefaultChildComponents());
+
+    expect($columns[0]->getColumnSpan())
+        ->toHaveKey('default', 1)
+        ->toHaveKey('lg', 2)
+        ->and($columns[1]->getColumnSpan())
+        ->toHaveKey('default', 1)
+        ->toHaveKey('lg', 1);
+});
+
+test('admin form layout without a side column spans the main group across the whole row', function () {
+    $layout = AdminFormLayout::make(main: [AdminFormLayout::card('Content', [])]);
+
+    $columns = collect($layout->getDefaultChildComponents());
+
+    expect($columns[0]->getColumnSpan())->toHaveKey('default', 'full');
+});
+
+test('blog create page renders the responsive grid classes', function () {
+    $html = $this->get(route('filament.admin.resources.blogs.create'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('lg:fi-grid-cols')
+        ->toContain('--cols-lg: repeat(3, minmax(0, 1fr))')
+        ->toContain('lg:fi-grid-col-span');
+});
+
+// ─── Form actions ─────────────────────────────────────────────────────
+
+test('admin form action bar uses the documented alignment and sticky options', function () {
+    expect(AdminFormLayout::formActionsAlignment())->toBe(Alignment::Center)
+        ->and(AdminFormLayout::formActionsAreSticky())->toBeTrue()
+        ->and(CreateRecord::$formActionsAlignment)->toBe(Alignment::Center)
+        ->and(CreateRecord::$formActionsAreSticky)->toBeTrue()
+        ->and(EditRecord::$formActionsAlignment)->toBe(Alignment::Center)
+        ->and(EditRecord::$formActionsAreSticky)->toBeTrue();
+});
+
+test('blog create page renders a centred sticky action bar', function () {
+    $html = $this->get(route('filament.admin.resources.blogs.create'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('fi-align-center')
+        ->toContain('x-data="filamentActionsSchemaComponent()"');
+});
+
 // ─── Shared stylesheet ────────────────────────────────────────────────
 
 test('admin form stylesheet is imported by the admin theme', function () {
@@ -184,4 +252,13 @@ test('admin form stylesheet defines the design tokens in one place', function ()
     ] as $token) {
         expect($css)->toContain("{$token}:");
     }
+});
+
+test('admin form stylesheet leaves the column split to the schema', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
+
+    expect($css)
+        ->toContain('@media (min-width: 1024px)')
+        ->not->toContain('minmax(0, 7fr)')
+        ->not->toContain('justify-content: center');
 });
