@@ -299,6 +299,16 @@
     background-color: var(--primary-800);
 }
 
+/* Same problem for info: 600 is 3.49:1 with white, 700 is 5.00:1. */
+.fi-btn.fi-color-info:not(.fi-outlined) {
+    background-color: var(--info-700);
+    color: #fff;
+}
+
+.fi-btn.fi-color-info:not(.fi-outlined):hover {
+    background-color: var(--info-800);
+}
+
 /* Compact action buttons in the actions column. */
 .fi-ta-actions .fi-btn,
 .fi-ta-actions .fi-icon-btn {
