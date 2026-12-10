@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\PressReleaseResource\Pages\EditPressRelease;
 use App\Filament\Admin\Resources\PressReleaseResource\Pages\ListPressReleases;
 use App\Models\PressRelease;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -17,6 +18,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -114,6 +116,10 @@ class PressReleaseResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

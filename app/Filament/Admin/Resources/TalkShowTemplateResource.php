@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\TalkShowTemplateResource\Pages\EditTalkShowTemp
 use App\Filament\Admin\Resources\TalkShowTemplateResource\Pages\ListTalkShowTemplates;
 use App\Models\TalkShowTemplate;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -15,6 +16,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 /**
@@ -71,6 +73,10 @@ class TalkShowTemplateResource extends Resource
                     ->limit(80),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

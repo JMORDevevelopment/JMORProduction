@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\ContactUsResource\Pages\EditContactUs;
 use App\Filament\Admin\Resources\ContactUsResource\Pages\ListContactUs;
 use App\Models\ContactUs;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -17,6 +18,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class ContactUsResource extends Resource
@@ -156,6 +158,10 @@ class ContactUsResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

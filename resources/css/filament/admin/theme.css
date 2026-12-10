@@ -263,6 +263,13 @@
     opacity: 0.6;
 }
 
+/* Filters rendered above the table (the 11 resources that define filters). */
+.fi-ta-filters-above-content-ctn {
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-bottom: 1px solid var(--af-border);
+    background-color: var(--af-card);
+}
+
 /* Filter panel (only the 11 pages that define filters render one). */
 .fi-ta .fi-ta-filters-heading {
     color: var(--af-primary);

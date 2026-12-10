@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\EditCategoryRad
 use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\ListCategoryRadioShows;
 use App\Models\CategoryRadioShow;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -20,6 +21,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
@@ -126,6 +129,8 @@ class CategoryRadioShowResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
+            ->filtersLayout(FiltersLayout::AboveContent)
+            ->filtersFormColumns(4)
             ->filters([
                 SelectFilter::make('menu_status')
                     ->label('Menu Status')
@@ -134,6 +139,10 @@ class CategoryRadioShowResource extends Resource
                         0 => 'Hidden',
                     ]),
             ])
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

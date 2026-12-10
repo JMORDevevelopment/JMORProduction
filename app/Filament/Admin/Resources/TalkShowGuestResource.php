@@ -10,6 +10,7 @@ use App\Models\TalkShow;
 use App\Models\TalkShowTemplate;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -20,6 +21,8 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Log;
@@ -123,7 +126,7 @@ class TalkShowGuestResource extends Resource
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => (string) $state === '1' ? 'Accepted' : 'Pending')
-                    ->color(fn ($state): string => (string) $state === '1' ? 'success' : 'gray'),
+                    ->color(fn ($state): string => (string) $state === '1' ? 'success' : 'warning'),
 
                 TextColumn::make('date_time')
                     ->label('Submitted')
@@ -133,6 +136,8 @@ class TalkShowGuestResource extends Resource
                     ->label('IP'),
             ])
             ->defaultSort('id', 'desc')
+            ->filtersLayout(FiltersLayout::AboveContent)
+            ->filtersFormColumns(4)
             ->filters([
                 SelectFilter::make('status')
                     ->label('Status')
@@ -141,6 +146,10 @@ class TalkShowGuestResource extends Resource
                         1 => 'Accepted',
                     ]),
             ])
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 Action::make('accept')

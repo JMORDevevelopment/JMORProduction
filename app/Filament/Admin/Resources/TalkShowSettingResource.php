@@ -6,11 +6,13 @@ use App\Filament\Admin\Resources\TalkShowSettingResource\Pages\CreateTalkShowSet
 use App\Filament\Admin\Resources\TalkShowSettingResource\Pages\EditTalkShowSetting;
 use App\Filament\Admin\Resources\TalkShowSettingResource\Pages\ListTalkShowSettings;
 use App\Models\TalkShowSetting;
+use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 /**
@@ -69,6 +71,10 @@ class TalkShowSettingResource extends Resource
                     ->searchable(),
             ])
             ->defaultSort('id', 'asc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
             ]);
