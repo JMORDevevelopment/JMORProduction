@@ -13,6 +13,7 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
@@ -40,6 +41,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('assets/images/logo.png'))
             ->brandLogoHeight('3rem')
             ->font('Inter')
+            ->maxContentWidth(Width::Full)
             ->darkMode(false)
             ->globalSearch()
             ->colors([
