@@ -31,6 +31,11 @@
     --af-muted: #64748b;
     --af-field-bg: #f8fafc;
 
+    /* List-page surfaces, shared with the form styles above. */
+    --af-table-head: #f4f6fa;
+    --af-row-hover: #f8fafc;
+    --af-icon-muted: #94a3b8;
+
     --af-radius-card: 10px;
     --af-radius-control: 5px;
     --af-card-padding: 28px;
