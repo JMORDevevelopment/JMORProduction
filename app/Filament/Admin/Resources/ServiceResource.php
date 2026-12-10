@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\ServiceResource\Pages\CreateService;
 use App\Filament\Admin\Resources\ServiceResource\Pages\EditService;
 use App\Filament\Admin\Resources\ServiceResource\Pages\ListServices;
 use App\Models\Service;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -106,8 +107,13 @@ class ServiceResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

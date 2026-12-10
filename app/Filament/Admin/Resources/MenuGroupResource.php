@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\MenuGroupResource\Pages\EditMenuGroup;
 use App\Filament\Admin\Resources\MenuGroupResource\Pages\ListMenuGroups;
 use App\Models\Menu;
 use App\Models\MenuGroup;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -72,13 +73,18 @@ class MenuGroupResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                // CI blocks deleting group 1 and removes the group's menus.
-                DeleteAction::make()
-                    ->visible(fn (MenuGroup $record): bool => $record->getKey() !== 1)
-                    ->after(function (MenuGroup $record): void {
-                        Menu::where('group_id', $record->getKey())->delete();
-                    }),
+                ActionGroup::make([
+                    EditAction::make(),
+                    // CI blocks deleting group 1 and removes the group's menus.
+                    DeleteAction::make()
+                        ->visible(fn (MenuGroup $record): bool => $record->getKey() !== 1)
+                        ->after(function (MenuGroup $record): void {
+                            Menu::where('group_id', $record->getKey())->delete();
+                        }),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ]);
     }
 

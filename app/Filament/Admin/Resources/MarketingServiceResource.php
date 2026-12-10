@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\MarketingServiceResource\Pages\CreateMarketingS
 use App\Filament\Admin\Resources\MarketingServiceResource\Pages\EditMarketingService;
 use App\Filament\Admin\Resources\MarketingServiceResource\Pages\ListMarketingServices;
 use App\Models\MarketingService;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -99,8 +100,13 @@ class MarketingServiceResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

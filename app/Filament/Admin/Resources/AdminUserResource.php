@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\AdminUserResource\Pages\CreateAdminUser;
 use App\Filament\Admin\Resources\AdminUserResource\Pages\EditAdminUser;
 use App\Filament\Admin\Resources\AdminUserResource\Pages\ListAdminUsers;
 use App\Models\Admin;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -124,7 +125,7 @@ class AdminUserResource extends Resource
 
                 TextColumn::make('last_login')
                     ->label('Last Login')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->sortable(),
             ])
             ->defaultSort('admin_id', 'desc')
@@ -133,8 +134,13 @@ class AdminUserResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

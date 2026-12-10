@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\TransactionResource\Pages\ListTransactions;
 use App\Filament\Admin\Resources\TransactionResource\Pages\ViewTransaction;
 use App\Models\Transaction;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -88,7 +89,7 @@ class TransactionResource extends Resource
                     ->searchable(),
                 TextColumn::make('published')
                     ->label('Date')
-                    ->date('m-d-Y')
+                    ->date('m/d/Y')
                     ->sortable(),
                 TextColumn::make('amount')
                     ->label('Amount')
@@ -114,8 +115,13 @@ class TransactionResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                ViewAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([
@@ -134,7 +140,7 @@ class TransactionResource extends Resource
                             ->label('Invoice #'),
                         TextEntry::make('published')
                             ->label('Date')
-                            ->date('m-d-Y'),
+                            ->date('m/d/Y'),
                         TextEntry::make('user.full_name')
                             ->label('Customer Name'),
                     ])->columns(3),
@@ -164,7 +170,7 @@ class TransactionResource extends Resource
                             ->label('Transaction #'),
                         TextEntry::make('published')
                             ->label('Date')
-                            ->date('Y-m-d'),
+                            ->date('m/d/Y'),
                         TextEntry::make('order.status')
                             ->label('Status')
                             ->formatStateUsing(fn ($state): string => match ((int) $state) {

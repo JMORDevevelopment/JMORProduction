@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\GiftCardResource\Pages\CreateGiftCard;
 use App\Filament\Admin\Resources\GiftCardResource\Pages\EditGiftCard;
 use App\Filament\Admin\Resources\GiftCardResource\Pages\ListGiftCards;
 use App\Models\GiftCard;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -131,9 +132,14 @@ class GiftCardResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                ViewAction::make(),
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

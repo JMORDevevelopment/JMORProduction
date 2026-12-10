@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\BlogResource\Pages\CreateBlog;
 use App\Filament\Admin\Resources\BlogResource\Pages\EditBlog;
 use App\Filament\Admin\Resources\BlogResource\Pages\ListBlogs;
 use App\Models\Blog;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -133,7 +134,7 @@ class BlogResource extends Resource
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
@@ -142,8 +143,13 @@ class BlogResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

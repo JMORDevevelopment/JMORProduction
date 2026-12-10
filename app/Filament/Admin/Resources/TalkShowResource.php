@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\TalkShowResource\Pages\ListTalkShows;
 use App\Models\TalkShow;
 use App\Models\TalkShowSetting;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
@@ -141,15 +142,20 @@ class TalkShowResource extends Resource
             ->defaultSort('id', 'desc')
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                Action::make('downloadSignedPdf')
-                    ->label('Signed PDF')
-                    ->icon('heroicon-o-arrow-down-tray')
-                    ->color('gray')
-                    ->url(fn ($record): ?string => filled($record->signed_pdf_path)
-                        ? route('admin.talk_show.signed_pdf', $record)
-                        : null)
-                    ->visible(fn ($record): bool => filled($record->signed_pdf_path)),
+                ActionGroup::make([
+                    EditAction::make(),
+                    Action::make('downloadSignedPdf')
+                        ->label('Signed PDF')
+                        ->icon('heroicon-o-arrow-down-tray')
+                        ->color('gray')
+                        ->url(fn ($record): ?string => filled($record->signed_pdf_path)
+                            ? route('admin.talk_show.signed_pdf', $record)
+                            : null)
+                        ->visible(fn ($record): bool => filled($record->signed_pdf_path)),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->headerActions([
                 CreateAction::make(),
