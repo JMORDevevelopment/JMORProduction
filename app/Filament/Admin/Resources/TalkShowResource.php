@@ -8,6 +8,7 @@ use App\Models\TalkShow;
 use App\Models\TalkShowSetting;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
@@ -18,6 +19,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Storage;
 
@@ -137,6 +139,7 @@ class TalkShowResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 Action::make('downloadSignedPdf')
@@ -149,6 +152,7 @@ class TalkShowResource extends Resource
                     ->visible(fn ($record): bool => filled($record->signed_pdf_path)),
             ])
             ->headerActions([
+                CreateAction::make(),
                 Action::make('uploadAgreement')
                     ->label('Upload Guest Agreement')
                     ->icon('heroicon-o-document-arrow-up')

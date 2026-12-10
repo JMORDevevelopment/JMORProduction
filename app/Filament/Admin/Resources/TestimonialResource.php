@@ -8,6 +8,7 @@ use App\Filament\Admin\Resources\TestimonialResource\Pages\ListTestimonials;
 use App\Models\Testimonial;
 use App\Models\User;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -19,6 +20,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class TestimonialResource extends Resource
@@ -129,7 +131,7 @@ class TestimonialResource extends Resource
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => (string) $state === '0' ? 'Pending' : 'Approved')
-                    ->color(fn ($state): string => (string) $state === '0' ? 'danger' : 'success'),
+                    ->color(fn ($state): string => (string) $state === '0' ? 'warning' : 'success'),
 
                 TextColumn::make('verified_at')
                     ->label('Verified')
@@ -143,6 +145,10 @@ class TestimonialResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

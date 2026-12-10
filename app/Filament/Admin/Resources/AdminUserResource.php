@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\AdminUserResource\Pages\EditAdminUser;
 use App\Filament\Admin\Resources\AdminUserResource\Pages\ListAdminUsers;
 use App\Models\Admin;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -15,6 +16,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Spatie\Permission\Models\Role;
 
@@ -126,6 +128,10 @@ class AdminUserResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('admin_id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

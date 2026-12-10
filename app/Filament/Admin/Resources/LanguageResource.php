@@ -6,12 +6,14 @@ use App\Filament\Admin\Resources\LanguageResource\Pages\CreateLanguage;
 use App\Filament\Admin\Resources\LanguageResource\Pages\EditLanguage;
 use App\Filament\Admin\Resources\LanguageResource\Pages\ListLanguages;
 use App\Models\Language;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class LanguageResource extends Resource
@@ -68,6 +70,10 @@ class LanguageResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('language_id', 'asc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

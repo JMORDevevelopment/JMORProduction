@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\HomeTabResource\Pages\EditHomeTab;
 use App\Filament\Admin\Resources\HomeTabResource\Pages\ListHomeTabs;
 use App\Models\HomeTab;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class HomeTabResource extends Resource
@@ -101,6 +103,10 @@ class HomeTabResource extends Resource
                     ])->filter()->implode(', ')),
             ])
             ->defaultSort('tab_id', 'asc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

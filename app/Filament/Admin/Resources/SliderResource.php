@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\SliderResource\Pages\EditSlider;
 use App\Filament\Admin\Resources\SliderResource\Pages\ListSliders;
 use App\Models\Slider;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class SliderResource extends Resource
@@ -95,6 +97,10 @@ class SliderResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('priority', 'asc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),
