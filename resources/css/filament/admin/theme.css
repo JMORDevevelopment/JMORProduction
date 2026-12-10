@@ -234,9 +234,45 @@
     vertical-align: middle;
 }
 
+/*
+ * `.fi-ta-text` carries its own 16px block padding on top of the cell's, which
+ * stacked to 28px per side and pushed every row to 105px. The cell keeps the
+ * 12px vertical rhythm the spec asks for; the inner element only adds enough
+ * to land a single-line row at 61px.
+ */
+.fi-ta-table tbody .fi-ta-text {
+    padding-block: 0.375rem;
+}
+
 /* Long values wrap inside the card instead of forcing it wider. */
 .fi-ta-cell-content {
     overflow-wrap: anywhere;
+}
+
+/*
+ * Title columns get a floor so the auto layout cannot squeeze them to a
+ * 144px sliver while the nowrap URL column takes the room.
+ */
+.fi-ta-cell-title {
+    min-width: 16rem;
+}
+
+/*
+ * One 80+ character link made the URL column 338px wide and pushed the table
+ * into a horizontal scrollbar at 1440px. The value is already shortened by
+ * ->limit(40) with a tooltip for the full text; this caps how much of that
+ * string the column is allowed to occupy.
+ */
+.fi-ta-table .fi-ta-cell-url .fi-ta-text {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Keep the select-all gutter, but stop it from eating 36px of the row. */
+.fi-ta-table .fi-ta-selection-cell {
+    padding-inline-start: 0.75rem;
+    width: 2.5rem;
 }
 
 .fi-ta-table tbody .fi-ta-row:hover > td {
