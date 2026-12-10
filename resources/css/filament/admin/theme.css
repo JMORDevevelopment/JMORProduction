@@ -229,9 +229,14 @@
 
 /* Rows: comfortable padding, hairline separators, subtle hover. */
 .fi-ta-table tbody .fi-ta-row > td {
-    padding-block: 0.875rem;
+    padding-block: 0.75rem;
     border-bottom: 1px solid var(--af-border);
-    vertical-align: top;
+    vertical-align: middle;
+}
+
+/* Long values wrap inside the card instead of forcing it wider. */
+.fi-ta-cell-content {
+    overflow-wrap: anywhere;
 }
 
 .fi-ta-table tbody .fi-ta-row:hover > td {
@@ -278,6 +283,20 @@
 
 .fi-ta-filters .fi-input-wrp:focus-within {
     box-shadow: var(--af-focus-ring);
+}
+
+/*
+ * Solid primary buttons use Filament's 600 shade, which is only 4.04:1 with
+ * white text. The 700 shade measures 5.71:1 and clears WCAG AA; hover deepens
+ * to 800 rather than lightening back below the threshold.
+ */
+.fi-btn.fi-color-primary:not(.fi-outlined) {
+    background-color: var(--primary-700);
+    color: #fff;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):hover {
+    background-color: var(--primary-800);
 }
 
 /* Compact action buttons in the actions column. */
