@@ -8,6 +8,7 @@ use App\Filament\Admin\Resources\MenuResource\Pages\ListMenus;
 use App\Models\Menu;
 use App\Models\MenuGroup;
 use Closure;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -118,19 +119,23 @@ class MenuResource extends Resource
                 TextColumn::make('title')
                     ->label('Title')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->wrap(),
 
                 TextColumn::make('url')
                     ->label('URL')
-                    ->limit(50),
+                    ->limit(40)
+                    ->tooltip(fn (?string $state): ?string => $state),
 
                 TextColumn::make('parent.title')
                     ->label('Parent')
-                    ->sortable(),
+                    ->sortable()
+                    ->wrap(),
 
                 TextColumn::make('group.title')
                     ->label('Group')
-                    ->sortable(),
+                    ->sortable()
+                    ->wrap(),
 
                 TextColumn::make('menu_type')
                     ->label('Type')
@@ -157,8 +162,13 @@ class MenuResource extends Resource
             ])
             ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([
