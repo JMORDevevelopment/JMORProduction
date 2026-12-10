@@ -31,6 +31,32 @@
     box-shadow: 0 4px 18px -8px rgb(15 23 42 / 0.45);
 }
 
+/*
+ * Two problems on the gradient: the wordmark is dark navy (invisible against
+ * the #1b2340 end) and the red swoosh would vanish if the PNG were inverted to
+ * white. A small white plate keeps the real mark legible across the whole bar.
+ */
+.fi-topbar .fi-logo {
+    color: #fff;
+}
+
+/* Filament puts `fi-logo` on the <img> itself, so target it directly. */
+.fi-topbar img.fi-logo,
+.fi-topbar .fi-logo:not(img) img {
+    box-sizing: content-box;
+    background-color: #fff;
+    border-radius: 6px;
+    padding: 2px 8px;
+    box-shadow: 0 1px 3px rgb(15 23 42 / 0.35);
+}
+
+/* Keep the wordmark from crowding the bar's controls on phones. */
+@media (width < 40rem) {
+    .fi-topbar img.fi-logo {
+        height: 2rem !important;
+    }
+}
+
 /* Keep every topbar control readable on the gradient. */
 .fi-topbar .fi-icon-btn,
 .fi-topbar .fi-topbar-item-btn,
@@ -118,6 +144,7 @@
     border-radius: 0.625rem;
     transition: background-color 150ms ease, color 150ms ease;
 }
+
 
 .fi-sidebar-item-btn:hover {
     background-color: #f1f5fb;

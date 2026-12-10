@@ -38,6 +38,7 @@ class AdminPanelProvider extends PanelProvider
             ->login(Login::class)
             ->brandName('JMOR Connection')
             ->brandLogo(asset('assets/images/logo.png'))
+            ->brandLogoHeight('3rem')
             ->font('Inter')
             ->darkMode(false)
             ->globalSearch()
