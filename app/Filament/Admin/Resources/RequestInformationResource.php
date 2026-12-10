@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\RequestInformationResource\Pages\EditRequestInf
 use App\Filament\Admin\Resources\RequestInformationResource\Pages\ListRequestInformations;
 use App\Models\RequestInformation;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class RequestInformationResource extends Resource
@@ -133,6 +135,10 @@ class RequestInformationResource extends Resource
                     ->color(fn ($state): string => (string) $state === '0' ? 'danger' : 'info'),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

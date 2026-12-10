@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\MediaInquiryResource\Pages\EditMediaInquiry;
 use App\Filament\Admin\Resources\MediaInquiryResource\Pages\ListMediaInquiries;
 use App\Models\MediaInquiry;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -17,6 +18,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class MediaInquiryResource extends Resource
@@ -120,6 +122,10 @@ class MediaInquiryResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

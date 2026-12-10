@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\UserGroupResource\Pages\EditUserGroup;
 use App\Filament\Admin\Resources\UserGroupResource\Pages\ListUserGroups;
 use App\Models\UserGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -14,6 +15,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class UserGroupResource extends Resource
@@ -61,6 +63,10 @@ class UserGroupResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('user_group_id', 'asc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

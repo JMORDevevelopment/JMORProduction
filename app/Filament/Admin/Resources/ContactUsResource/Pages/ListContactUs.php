@@ -4,7 +4,6 @@ namespace App\Filament\Admin\Resources\ContactUsResource\Pages;
 
 use App\Filament\Admin\Resources\ContactUsResource;
 use App\Models\ContactUs;
-use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,13 +11,6 @@ use Illuminate\Database\Eloquent\Builder;
 class ListContactUs extends ListRecords
 {
     protected static string $resource = ContactUsResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            Actions\CreateAction::make(),
-        ];
-    }
 
     /**
      * Distinct admin sections for each workflow (testing report issue 055).
