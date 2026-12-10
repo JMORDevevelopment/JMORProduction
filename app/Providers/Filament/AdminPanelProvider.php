@@ -75,6 +75,7 @@ class AdminPanelProvider extends PanelProvider
                 fn () => view('filament.admin.topbar.back-to-site'),
             )
             ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('250px')
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\Filament\Admin\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\Filament\Admin\Pages')
             ->pages([

@@ -140,9 +140,27 @@
     border-inline-end: 1px solid #e2e8f0;
 }
 
+/*
+ * Sidebar width comes from the panel's `->sidebarWidth('250px')`, which Filament
+ * exposes as the single `--sidebar-width` variable used by the sidebar, the
+ * brand block, the content offset and the collapsed state.
+ */
 .fi-sidebar-item-btn {
+    min-height: 2.75rem;
     border-radius: 0.625rem;
     transition: background-color 150ms ease, color 150ms ease;
+}
+
+/* Fixed-width icon column so every label starts at the same x position. */
+.fi-sidebar-item-icon {
+    flex: 0 0 auto;
+    width: 1.25rem;
+}
+
+/* Labels truncate with an ellipsis rather than overflowing the 250px rail. */
+.fi-sidebar-item-label {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
 }
 
 
@@ -162,6 +180,7 @@
 }
 
 .fi-sidebar-group-label {
+    padding-inline: 0.75rem;
     color: #64748b;
     font-size: 0.6875rem;
     font-weight: 700;
