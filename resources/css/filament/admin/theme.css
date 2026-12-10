@@ -25,6 +25,13 @@
     background-color: var(--jmo-page-bg);
 }
 
+/* Slightly tighter gutters than Filament's 2rem so wide tables keep their room. */
+@media (min-width: 64rem) {
+    .fi-main {
+        padding-inline: 1.25rem;
+    }
+}
+
 .fi-topbar {
     background-image: linear-gradient(90deg, var(--jmo-topbar-from) 0%, var(--jmo-topbar-to) 100%);
     border-bottom: none;
@@ -336,8 +343,9 @@
 /* ── Page chrome (shell only) ─────────────────────────────────────── */
 
 .fi-header-heading {
+    color: #1b2340;
     font-size: 1.75rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.02em;
 }
 
