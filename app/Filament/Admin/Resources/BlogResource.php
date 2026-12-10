@@ -66,15 +66,6 @@ class BlogResource extends Resource
                                     $set('link', 'blog/'.Str::slug($state));
                                 }),
 
-                            FileUpload::make('image')
-                                ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                                ->label('Image')
-                                ->directory('uploads/blog')
-                                ->disk('public_direct')
-                                ->image()
-                                ->imageEditor()
-                                ->columnSpanFull(),
-
                             RichEditor::make('description')
                                 ->label('Content')
                                 ->required(),
@@ -105,6 +96,17 @@ class BlogResource extends Resource
                         ]),
                     ],
                     side: [
+                        AdminFormLayout::card('Image', [
+                            FileUpload::make('image')
+                                ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                                ->label('Image')
+                                ->directory('uploads/blog')
+                                ->disk('public_direct')
+                                ->image()
+                                ->imagePreviewHeight('200px')
+                                ->imageEditor(),
+                        ]),
+
                         AdminFormLayout::card('Publish', [
                             DateTimePicker::make('published')
                                 ->label('Publish At')

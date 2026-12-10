@@ -276,6 +276,23 @@
     border-radius: 8px;
 }
 
+/*
+ * The side column is the narrow one, so the upload preview is capped at
+ * the 200px reference width and must never grow wider than the column.
+ * The field keeps its own replace / remove / edit controls.
+ */
+.admin-form__side .fi-fo-file-upload .filepond--image-preview-wrapper,
+.admin-form__side .fi-fo-file-upload .filepond--media-preview-wrapper {
+    width: 100%;
+    max-width: 200px;
+}
+
+.admin-form__side .fi-fo-file-upload .filepond--image-preview,
+.admin-form__side .fi-fo-file-upload .filepond--media-preview {
+    max-width: 100%;
+    object-fit: contain;
+}
+
 .admin-form .fi-fo-file-upload .filepond--file-info-main {
     color: var(--af-navy);
     font-weight: 500;
