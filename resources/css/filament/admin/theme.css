@@ -189,7 +189,7 @@
 .fi-sidebar-group-label {
     padding-inline: 0.75rem;
     color: #64748b;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -255,6 +255,11 @@
 
 .fi-ta .fi-input-wrp:focus-within {
     box-shadow: var(--af-focus-ring);
+}
+
+/* Toolbar search matches the 44px filter controls. */
+.fi-ta .fi-ta-header-toolbar .fi-input-wrp {
+    min-height: 2.75rem;
 }
 
 /* Pagination: rounded, brand-blue active page, muted disabled pages. */
