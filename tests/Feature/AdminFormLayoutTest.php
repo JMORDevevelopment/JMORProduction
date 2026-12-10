@@ -70,8 +70,9 @@ function blogFormCards(): array
 
 test('blog form groups its fields into the shared cards', function () {
     expect(blogFormCards())->toBe([
-        'Content' => ['link', 'name', 'image', 'description'],
+        'Content' => ['link', 'name', 'description'],
         'SEO Settings' => ['meta_title', 'meta_description', 'meta_keywords'],
+        'Image' => ['image'],
         'Publish' => ['published'],
     ]);
 });
@@ -84,6 +85,18 @@ test('blog form uses the shared two column layout', function () {
     expect($columns)->toHaveCount(2)
         ->and($columns[0]->getExtraAttributes())->toHaveKey('class', 'admin-form__main')
         ->and($columns[1]->getExtraAttributes())->toHaveKey('class', 'admin-form__side');
+});
+
+test('blog form keeps the image card ahead of the publish card in the right column', function () {
+    $layout = blogFormLayout(Livewire::test(CreateBlog::class)->instance()->getSchema('form'));
+
+    $side = collect($layout->getDefaultChildComponents())[1];
+
+    $headings = collect($side->getDefaultChildComponents())
+        ->map(fn ($card) => $card->getHeading())
+        ->all();
+
+    expect($headings)->toBe(['Image', 'Publish']);
 });
 
 // ─── Blog create / edit pages ─────────────────────────────────────────
