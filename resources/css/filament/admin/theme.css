@@ -263,6 +263,43 @@
     opacity: 0.6;
 }
 
+/* Filter panel (only the 11 pages that define filters render one). */
+.fi-ta .fi-ta-filters-heading {
+    color: var(--af-primary);
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.fi-ta .fi-ta-filters-header {
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--af-border);
+}
+
+.fi-ta .fi-ta-filters .fi-fo-field-label-content {
+    color: var(--af-navy);
+    font-weight: 600;
+}
+
+.fi-ta .fi-ta-filters-actions-ctn {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--af-border);
+}
+
+/* One pill shape for every status badge in the panel. */
+.fi-badge {
+    border-radius: 999px;
+    padding-inline: 0.625rem;
+}
+
+/* Row action and column manager menus match the card language. */
+.fi-ta .fi-dropdown-panel {
+    border-radius: var(--af-radius-card);
+    box-shadow: var(--af-shadow);
+}
+
 /* Empty state reads as a deliberate message rather than a bare line. */
 .fi-ta-empty-state-heading {
     color: var(--af-navy);
