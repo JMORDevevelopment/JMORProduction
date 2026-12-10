@@ -50,6 +50,7 @@ return [
         'public_direct' => [
             'driver' => 'local',
             'root' => public_path(),
+            'url' => '/',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
