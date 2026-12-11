@@ -19,6 +19,9 @@
  * The column count and the spans come from AdminFormLayout (Filament's
  * own `columns()` / `columnSpan()`), not from a media query here. The
  * Publish card keeps its DOM position (last) when stacked.
+ *
+ * Nothing floats: the side column and the Save / Cancel row are static,
+ * so no part of the form can overlap another part at any width.
  */
 
 /* ── Design tokens (single source of truth) ─────────────────────────── */
@@ -45,7 +48,6 @@
     --af-card-padding: 28px;
     --af-gap: 24px;
     --af-control-height: 44px;
-    --af-topbar-height: 4rem;
 
     --af-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 14px 30px -20px rgb(15 23 42 / 0.4);
     --af-focus-ring: 0 0 0 3px rgb(30 115 232 / 0.2);
@@ -90,7 +92,11 @@
 }
 
 @media (min-width: 1024px) {
-    /* Give the side column room to scroll against so it can stick. */
+    /*
+     * Both columns are static stacks: the side column keeps its natural
+     * height instead of sticking (or scrolling independently), so a tall
+     * Media + Schedule column never overlaps the fields beside it.
+     */
     .admin-form > .fi-grid > .fi-grid-col {
         display: flex;
         flex-direction: column;
@@ -102,11 +108,6 @@
         flex: 1 1 auto;
         flex-direction: column;
         min-width: 0;
-    }
-
-    .admin-form__side {
-        position: sticky;
-        top: calc(var(--af-topbar-height) + 1.5rem);
     }
 }
 
@@ -378,16 +379,14 @@
 /* ── Submit bar ─────────────────────────────────────────────────────── */
 
 /*
- * Filament's sticky action bar (`BasePage::stickyFormActions()`) fixes
- * `.fi-ac` to the bottom of the viewport once the real bar scrolls out
- * of view, so the page needs clearance for it at the end of the form.
+ * The Save / Cancel bar is a normal row at the end of the form
+ * (`AdminFormLayout::formActionsAreSticky()` returns false), so it is
+ * neither fixed nor sticky and never covers a field. It keeps 24px of
+ * air above and below the buttons and needs no page-bottom clearance.
  */
-.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) {
-    padding-bottom: 5rem;
-}
-
 .fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-sc-actions {
-    padding-block: 0.25rem 1.5rem;
+    padding-block: 1.5rem;
+    background-color: transparent;
 }
 
 /*
@@ -397,17 +396,6 @@
  */
 .fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-sc-actions .fi-ac {
     gap: 0.75rem;
-}
-
-/* Re-skin Filament's fixed bar with the shared tokens. */
-.fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)
-    .fi-sc-actions.fi-sticky
-    .fi-ac {
-    background-color: var(--af-card);
-    border: 1px solid var(--af-border);
-    border-radius: var(--af-radius-card);
-    box-shadow: var(--af-shadow);
-    padding: 0.85rem 1.5rem;
 }
 
 .fi-page:is(.fi-resource-create-record-page, .fi-resource-edit-record-page)

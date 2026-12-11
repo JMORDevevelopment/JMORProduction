@@ -361,21 +361,21 @@ test('blog create page renders the responsive grid classes', function () {
 
 // ─── Form actions ─────────────────────────────────────────────────────
 
-test('admin form action bar uses the documented alignment and sticky options', function () {
+test('admin form action bar uses the documented centre alignment and is not sticky', function () {
     expect(AdminFormLayout::formActionsAlignment())->toBe(Alignment::Center)
-        ->and(AdminFormLayout::formActionsAreSticky())->toBeTrue()
+        ->and(AdminFormLayout::formActionsAreSticky())->toBeFalse()
         ->and(CreateRecord::$formActionsAlignment)->toBe(Alignment::Center)
-        ->and(CreateRecord::$formActionsAreSticky)->toBeTrue()
+        ->and(CreateRecord::$formActionsAreSticky)->toBeFalse()
         ->and(EditRecord::$formActionsAlignment)->toBe(Alignment::Center)
-        ->and(EditRecord::$formActionsAreSticky)->toBeTrue();
+        ->and(EditRecord::$formActionsAreSticky)->toBeFalse();
 });
 
-test('blog create page renders a centred sticky action bar', function () {
+test('blog create page renders a centred static action row', function () {
     $html = $this->get(route('filament.admin.resources.blogs.create'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('fi-align-center')
-        ->toContain('x-data="filamentActionsSchemaComponent()"');
+        ->not->toContain('filamentActionsSchemaComponent');
 });
 
 // ─── Shared stylesheet ────────────────────────────────────────────────
@@ -401,6 +401,19 @@ test('admin form stylesheet defines the design tokens in one place', function ()
     ] as $token) {
         expect($css)->toContain("{$token}:");
     }
+});
+
+test('admin form stylesheet keeps the action row static at the end of the form', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
+
+    expect($css)
+        ->not->toContain('padding-bottom: 5rem')
+        ->not->toContain('.fi-sc-actions.fi-sticky')
+        ->not->toContain('position: sticky');
+
+    $block = adminFormStylesheetBlock($css, '.fi-sc-actions');
+
+    expect($block)->toContain('padding-block: 1.5rem');
 });
 
 test('admin form stylesheet leaves the column split to the schema', function () {

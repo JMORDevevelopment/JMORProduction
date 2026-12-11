@@ -36,7 +36,7 @@ final class AdminFormLayout
 {
     /**
      * @param  array<int, Component>  $main  cards stacked in the two-of-three column
-     * @param  array<int, Component>  $side  cards in the one-of-three sticky column
+     * @param  array<int, Component>  $side  static cards in the one-of-three column
      */
     public static function make(array $main, array $side = []): Group
     {
@@ -150,9 +150,12 @@ final class AdminFormLayout
     /**
      * Whether the Save / Cancel bar floats over the page once it scrolls
      * out of view, via Filament's own `BasePage::stickyFormActions()`.
+     *
+     * It does not: the bar is a normal row at the end of the form, so it
+     * can never cover a field.
      */
     public static function formActionsAreSticky(): bool
     {
-        return true;
+        return false;
     }
 }
