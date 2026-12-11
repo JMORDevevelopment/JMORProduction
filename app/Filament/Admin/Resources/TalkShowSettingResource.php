@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\TalkShowSettingResource\Pages\CreateTalkShowSetting;
 use App\Filament\Admin\Resources\TalkShowSettingResource\Pages\EditTalkShowSetting;
 use App\Filament\Admin\Resources\TalkShowSettingResource\Pages\ListTalkShowSettings;
@@ -44,13 +45,15 @@ class TalkShowSettingResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('price')
-                    ->label('Price')
-                    ->required(),
+                AdminFormLayout::auto([
+                    TextInput::make('price')
+                        ->label('Price')
+                        ->required(),
 
-                TextInput::make('question')
-                    ->label('Question')
-                    ->required(),
+                    TextInput::make('question')
+                        ->label('Question')
+                        ->required(),
+                ]),
             ]);
     }
 

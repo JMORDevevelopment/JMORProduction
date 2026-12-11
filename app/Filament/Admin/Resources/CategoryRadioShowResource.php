@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\CreateCategoryRadioShow;
 use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\EditCategoryRadioShow;
 use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\ListCategoryRadioShows;
@@ -47,54 +48,55 @@ class CategoryRadioShowResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('title')
-                    ->label('Title')
-                    ->required()
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', Str::slug($state));
-                    }),
+                AdminFormLayout::auto([
+                    TextInput::make('title')
+                        ->label('Title')
+                        ->required()
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function ($set, $state) {
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('sub_title')
-                    ->required()
-                    ->label('Subtitle')
-                    ->maxLength(255),
+                    TextInput::make('sub_title')
+                        ->required()
+                        ->label('Subtitle')
+                        ->maxLength(255),
 
-                Textarea::make('description')
-                    ->required()
-                    ->label('Description')
-                    ->rows(5),
+                    Textarea::make('description')
+                        ->required()
+                        ->label('Description')
+                        ->rows(5),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated(),
 
-                Select::make('parent_id')
-                    ->label('Parent Category')
-                    ->relationship('parent', 'title')
-                    ->searchable()
-                    ->preload()
-                    ->placeholder('None (Top Level)'),
+                    Select::make('parent_id')
+                        ->label('Parent Category')
+                        ->relationship('parent', 'title')
+                        ->searchable()
+                        ->preload()
+                        ->placeholder('None (Top Level)'),
 
-                Toggle::make('menu_status')
-                    ->label('Show in Menu')
-                    ->default(true),
+                    Toggle::make('menu_status')
+                        ->label('Show in Menu')
+                        ->default(true),
 
-                FileUpload::make('image')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Image')
-                    ->directory('uploads/category_radio_show')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                    FileUpload::make('image')
+                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                        ->label('Image')
+                        ->directory('uploads/category_radio_show')
+                        ->disk('public_direct')
+                        ->image()
+                        ->columnSpanFull(),
 
-                DateTimePicker::make('published')
-                    ->label('Published')
-                    ->default(now()),
+                    DateTimePicker::make('published')
+                        ->label('Published')
+                        ->default(now()),
+                ]),
             ]);
     }
 

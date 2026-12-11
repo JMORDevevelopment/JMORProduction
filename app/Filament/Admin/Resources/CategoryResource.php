@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\CategoryResource\Pages\CreateCategory;
 use App\Filament\Admin\Resources\CategoryResource\Pages\EditCategory;
 use App\Filament\Admin\Resources\CategoryResource\Pages\ListCategories;
@@ -43,35 +44,37 @@ class CategoryResource extends Resource
     {
         return $form
             ->schema([
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required()
-                    ->maxLength(30)
-                    ->trim(),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required()
+                        ->maxLength(30)
+                        ->trim(),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->trim()
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated()
-                    ->afterStateUpdated(function (mixed $operation, ?string $state, Set $set): void {
-                        if ($operation !== 'create') {
-                            return;
-                        }
-                        $set('link', Str::slug($state));
-                    }),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->trim()
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated()
+                        ->afterStateUpdated(function (mixed $operation, ?string $state, Set $set): void {
+                            if ($operation !== 'create') {
+                                return;
+                            }
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('priority')
-                    ->label('Priority')
-                    ->numeric()
-                    ->minValue(0)
-                    ->default(0),
+                    TextInput::make('priority')
+                        ->label('Priority')
+                        ->numeric()
+                        ->minValue(0)
+                        ->default(0),
 
-                Toggle::make('menu_status')
-                    ->label('Show in Menu')
-                    ->default(false),
+                    Toggle::make('menu_status')
+                        ->label('Show in Menu')
+                        ->default(false),
+                ]),
             ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\TalkShowResource\Pages\EditTalkShow;
 use App\Filament\Admin\Resources\TalkShowResource\Pages\ListTalkShows;
 use App\Models\TalkShow;
@@ -48,51 +49,53 @@ class TalkShowResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('First Name')
-                    ->disabled(),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('First Name')
+                        ->disabled(),
 
-                TextInput::make('last_name')
-                    ->label('Last Name')
-                    ->disabled(),
+                    TextInput::make('last_name')
+                        ->label('Last Name')
+                        ->disabled(),
 
-                TextInput::make('company_name')
-                    ->label('Company')
-                    ->disabled(),
+                    TextInput::make('company_name')
+                        ->label('Company')
+                        ->disabled(),
 
-                TextInput::make('email')
-                    ->label('Email')
-                    ->disabled(),
+                    TextInput::make('email')
+                        ->label('Email')
+                        ->disabled(),
 
-                TextInput::make('phone')
-                    ->label('Phone')
-                    ->disabled(),
+                    TextInput::make('phone')
+                        ->label('Phone')
+                        ->disabled(),
 
-                Textarea::make('bio')
-                    ->label('Bio')
-                    ->rows(4)
-                    ->disabled(),
+                    Textarea::make('bio')
+                        ->label('Bio')
+                        ->rows(4)
+                        ->disabled(),
 
-                Textarea::make('interview')
-                    ->label('Interview Pitch Concept')
-                    ->rows(4)
-                    ->disabled(),
+                    Textarea::make('interview')
+                        ->label('Interview Pitch Concept')
+                        ->rows(4)
+                        ->disabled(),
 
-                TextInput::make('signature')
-                    ->label('Electronic Signature')
-                    ->disabled(),
+                    TextInput::make('signature')
+                        ->label('Electronic Signature')
+                        ->disabled(),
 
-                TextInput::make('signed_pdf_path')
-                    ->label('Signed PDF')
-                    ->disabled()
-                    ->formatStateUsing(fn (?string $state): string => filled($state) ? 'Stored' : 'Not generated'),
+                    TextInput::make('signed_pdf_path')
+                        ->label('Signed PDF')
+                        ->disabled()
+                        ->formatStateUsing(fn (?string $state): string => filled($state) ? 'Stored' : 'Not generated'),
 
-                Select::make('status')
-                    ->label('Status')
-                    ->options(TalkShow::statusOptions())
-                    ->default(TalkShow::STATUS_SUBMITTED)
-                    ->required()
-                    ->live(),
+                    Select::make('status')
+                        ->label('Status')
+                        ->options(TalkShow::statusOptions())
+                        ->default(TalkShow::STATUS_SUBMITTED)
+                        ->required()
+                        ->live(),
+                ]),
             ]);
     }
 

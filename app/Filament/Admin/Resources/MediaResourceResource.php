@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\MediaResourceResource\Pages\CreateMediaResource;
 use App\Filament\Admin\Resources\MediaResourceResource\Pages\EditMediaResource;
 use App\Filament\Admin\Resources\MediaResourceResource\Pages\ListMediaResources;
@@ -43,54 +44,55 @@ class MediaResourceResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Title')
-                    ->required()
-                    ->maxLength(255)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', Str::slug($state));
-                    }),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Title')
+                        ->required()
+                        ->maxLength(255)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function ($set, $state) {
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated(),
 
-                Textarea::make('description')
-                    ->required()
-                    ->label('Content')
-                    ->rows(10),
+                    Textarea::make('description')
+                        ->required()
+                        ->label('Content')
+                        ->rows(10),
 
-                FileUpload::make('image')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Thumbnail')
-                    ->directory('uploads/media-resources')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                    FileUpload::make('image')
+                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                        ->label('Thumbnail')
+                        ->directory('uploads/media-resources')
+                        ->disk('public_direct')
+                        ->image()
+                        ->columnSpanFull(),
 
-                DateTimePicker::make('published')
-                    ->label('Published')
-                    ->default(now()),
+                    DateTimePicker::make('published')
+                        ->label('Published')
+                        ->default(now()),
 
-                TextInput::make('meta_title')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Meta Title')
-                    ->maxLength(255),
+                    TextInput::make('meta_title')
+                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                        ->label('Meta Title')
+                        ->maxLength(255),
 
-                TextInput::make('meta_keywords')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Meta Keywords')
-                    ->maxLength(255),
+                    TextInput::make('meta_keywords')
+                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                        ->label('Meta Keywords')
+                        ->maxLength(255),
 
-                Textarea::make('meta_description')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Meta Description')
-                    ->rows(3),
+                    Textarea::make('meta_description')
+                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                        ->label('Meta Description')
+                        ->rows(3),
+                ]),
             ]);
     }
 
