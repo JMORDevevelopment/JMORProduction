@@ -404,6 +404,14 @@ test('admin form stylesheet is imported by the admin theme', function () {
     expect($theme)->toContain("@import './forms.css';");
 });
 
+test('admin list actions dropdown is lifted above the sticky cells of later rows', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/theme.css'));
+
+    expect($css)
+        ->toContain('.fi-ta-table tbody .fi-ta-row:has(.fi-ta-actions [aria-expanded="true"]) > td:has(> .fi-ta-actions)')
+        ->toContain('z-index: 3;');
+});
+
 test('admin form stylesheet defines the design tokens in one place', function () {
     $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
 
