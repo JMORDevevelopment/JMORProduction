@@ -199,26 +199,32 @@
     line-height: 1.6;
 }
 
-.admin-form .fi-fo-textarea-wrp {
-    border: 1px solid var(--af-border);
-    border-radius: var(--af-radius-control);
-    background-color: var(--af-field-bg);
+/*
+ * The field wrapper also contains the label, so it must stay unpainted —
+ * otherwise the label sits flush inside a grey strip. The control itself
+ * already carries the input skin through `.admin-form .fi-input-wrp`.
+ */
+.admin-form .fi-fo-textarea-wrp,
+.admin-form .fi-fo-tags-input-wrp {
+    border: 0;
+    background-color: transparent;
+    overflow: visible;
+}
+
+.admin-form .fi-fo-textarea,
+.admin-form .fi-fo-tags-input {
     overflow: hidden;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.admin-form .fi-fo-textarea-wrp:focus-within {
-    background-color: var(--af-card);
-    border-color: var(--af-primary);
-    box-shadow: var(--af-focus-ring);
-}
-
-.admin-form .fi-fo-textarea-wrp.fi-invalid,
-.admin-form .fi-fo-textarea-wrp:has(.fi-fo-field-wrp-error-message) {
+.admin-form .fi-fo-textarea-wrp.fi-invalid .fi-fo-textarea,
+.admin-form .fi-fo-textarea-wrp:has(.fi-fo-field-wrp-error-message) .fi-fo-textarea,
+.admin-form .fi-fo-tags-input-wrp.fi-invalid .fi-fo-tags-input,
+.admin-form .fi-fo-tags-input-wrp:has(.fi-fo-field-wrp-error-message) .fi-fo-tags-input {
     border-color: var(--af-error);
 }
 
-.admin-form .fi-fo-textarea-wrp:has(.fi-fo-field-wrp-error-message):focus-within {
+.admin-form .fi-fo-textarea-wrp:has(.fi-fo-field-wrp-error-message) .fi-fo-textarea:focus-within,
+.admin-form .fi-fo-tags-input-wrp:has(.fi-fo-field-wrp-error-message) .fi-fo-tags-input:focus-within {
     box-shadow: var(--af-error-ring);
 }
 
@@ -335,24 +341,6 @@
 }
 
 /* ── Meta keywords (tags) ───────────────────────────────────────────── */
-
-.admin-form .fi-fo-tags-input-wrp {
-    border: 1px solid var(--af-border);
-    border-radius: var(--af-radius-control);
-    background-color: var(--af-field-bg);
-    overflow: hidden;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.admin-form .fi-fo-tags-input-wrp:focus-within {
-    background-color: var(--af-card);
-    border-color: var(--af-primary);
-    box-shadow: var(--af-focus-ring);
-}
-
-.admin-form .fi-fo-tags-input-wrp:has(.fi-fo-field-wrp-error-message) {
-    border-color: var(--af-error);
-}
 
 .admin-form .fi-fo-tags-input .fi-fo-tags-input-tags-ctn {
     border-top: 1px dashed var(--af-border);

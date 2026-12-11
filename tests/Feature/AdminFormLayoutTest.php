@@ -44,6 +44,22 @@ function blogFormLayout(Schema $schema): Group
 }
 
 /**
+ * Declarations of the first stylesheet rule whose selector contains the fragment.
+ */
+function adminFormStylesheetBlock(string $css, string $selectorFragment): string
+{
+    foreach (explode('}', $css) as $block) {
+        $parts = explode('{', $block, 2);
+
+        if (count($parts) === 2 && str_contains($parts[0], $selectorFragment)) {
+            return $parts[1];
+        }
+    }
+
+    return '';
+}
+
+/**
  * Field names keyed by the card (section heading) they are grouped under.
  *
  * @return array<string, list<string>>
@@ -274,4 +290,33 @@ test('admin form stylesheet leaves the column split to the schema', function () 
         ->toContain('@media (min-width: 1024px)')
         ->not->toContain('minmax(0, 7fr)')
         ->not->toContain('justify-content: center');
+});
+
+test('admin form stylesheet keeps field labels blue, bold and outside the control box', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
+
+    $labelBlock = adminFormStylesheetBlock($css, '.admin-form .fi-fo-field-label-content');
+
+    expect($labelBlock)
+        ->toContain('color: var(--af-primary)')
+        ->toContain('font-weight: 600');
+});
+
+test('admin form stylesheet never paints the field wrapper that holds the label', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
+
+    $wrapperBlocks = collect(explode('}', $css))
+        ->map(fn (string $block) => explode('{', $block, 2))
+        ->filter(fn (array $parts) => count($parts) === 2)
+        ->filter(fn (array $parts) => str_contains($parts[0], '.fi-fo-textarea-wrp')
+            || str_contains($parts[0], '.fi-fo-tags-input-wrp'))
+        ->values();
+
+    expect($wrapperBlocks)->not->toBeEmpty();
+
+    foreach ($wrapperBlocks as $block) {
+        expect($block[1])
+            ->not->toContain('background-color: var(--af-field-bg)')
+            ->not->toContain('border: 1px solid var(--af-border)');
+    }
 });
