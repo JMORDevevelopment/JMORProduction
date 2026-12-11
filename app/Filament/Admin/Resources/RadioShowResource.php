@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\RadioShowResource\Pages\CreateRadioShow;
 use App\Filament\Admin\Resources\RadioShowResource\Pages\EditRadioShow;
 use App\Filament\Admin\Resources\RadioShowResource\Pages\ListRadioShows;
 use App\Models\RadioShow;
+use App\Support\MetaKeywords;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -16,6 +17,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -63,10 +65,9 @@ class RadioShowResource extends Resource
                         ->unique(ignoreRecord: true)
                         ->dehydrated(),
 
-                    Textarea::make('description')
+                    RichEditor::make('description')
                         ->required()
-                        ->label('Description')
-                        ->rows(10),
+                        ->label('Description'),
 
                     Select::make('category_id')
                         ->label('Category')
@@ -94,7 +95,7 @@ class RadioShowResource extends Resource
                         ->label('Meta Title')
                         ->required(),
 
-                    TextInput::make('meta_keywords')
+                    MetaKeywords::field()
                         ->label('Meta Keywords')
                         ->required(),
 

@@ -8,6 +8,7 @@ use App\Filament\Admin\Resources\PageResource\Pages\EditPage;
 use App\Filament\Admin\Resources\PageResource\Pages\ListPages;
 use App\Models\Menu;
 use App\Models\Page;
+use App\Support\MetaKeywords;
 use Closure;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -16,6 +17,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -102,10 +104,9 @@ class PageResource extends Resource
                         ->numeric()
                         ->default(0),
 
-                    Textarea::make('description')
+                    RichEditor::make('description')
                         ->required()
-                        ->label('Content')
-                        ->rows(10),
+                        ->label('Content'),
 
                     FileUpload::make('image')
                         ->dehydrateStateUsing(fn ($state) => $state ?? '')
@@ -121,10 +122,9 @@ class PageResource extends Resource
                         ->label('Meta Title')
                         ->maxLength(255),
 
-                    TextInput::make('meta_keywords')
-                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                    MetaKeywords::field()
                         ->label('Meta Keywords')
-                        ->maxLength(255),
+                        ->rule('max:255'),
 
                     Textarea::make('meta_description')
                         ->dehydrateStateUsing(fn ($state) => $state ?? '')

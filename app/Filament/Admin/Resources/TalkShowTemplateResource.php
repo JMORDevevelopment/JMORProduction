@@ -13,7 +13,7 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -52,10 +52,9 @@ class TalkShowTemplateResource extends Resource
                         ->label('Name')
                         ->required(),
 
-                    Textarea::make('content')
+                    RichEditor::make('content')
                         ->label('Content')
-                        ->required()
-                        ->rows(12),
+                        ->required(),
                 ]),
             ]);
     }

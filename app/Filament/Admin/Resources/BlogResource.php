@@ -17,7 +17,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -83,16 +82,7 @@ class BlogResource extends Resource
                                 ->label('Meta Description')
                                 ->rows(3),
 
-                            TagsInput::make('meta_keywords')
-                                ->afterStateHydrated(function (TagsInput $component): void {
-                                    $component->hydrateTags();
-
-                                    $component->state(MetaKeywords::split($component->getState()));
-                                })
-                                ->dehydrateStateUsing(fn ($state): string => MetaKeywords::join($state))
-                                ->mutateStateForValidationUsing(fn ($state): string => MetaKeywords::join($state))
-                                ->separator(',')
-                                ->splitKeys([','])
+                            MetaKeywords::field()
                                 ->label('Meta Keywords')
                                 ->rule('max:255'),
                         ]),
