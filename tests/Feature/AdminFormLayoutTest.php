@@ -407,3 +407,53 @@ test('blog edit page keeps a confirmed delete action behind the delete permissio
     expect(Gate::forUser($this->admin)->allows('Delete:Blog'))->toBeTrue()
         ->and(Gate::forUser($limited)->denies('Delete:Blog'))->toBeTrue();
 });
+
+// ─── Create / edit surfaces ───────────────────────────────────────────
+
+test('admin form stylesheet gives create and edit cards a white surface with a soft shadow', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
+
+    expect(preg_match('/--af-card:\s*(#[0-9a-f]{6})/i', $css, $card))->toBe(1)
+        ->and(strtolower($card[1]))->toBe('#ffffff');
+
+    expect(preg_match('/--af-shadow:\s*([^;]+);/', $css, $shadow))->toBe(1)
+        ->and($shadow[1])->not->toContain('none');
+
+    $block = adminFormStylesheetBlock($css, '.admin-form .fi-section');
+
+    expect($block)
+        ->toContain('background-color: var(--af-card)')
+        ->toContain('box-shadow: var(--af-shadow)');
+});
+
+test('admin form stylesheet paints the create and edit page heading navy', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
+
+    expect(preg_match('/--af-navy:\s*(#[0-9a-f]{6})/i', $css, $navy))->toBe(1)
+        ->and(strtolower($navy[1]))->toBe('#1b2340');
+
+    $block = adminFormStylesheetBlock($css, '.fi-header-heading');
+
+    expect($block)->toContain('color: var(--af-navy)');
+});
+
+test('admin form stylesheet centres a solid blue submit button beside a secondary cancel button', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
+
+    expect(preg_match('/--af-primary:\s*(#[0-9a-f]{6})/i', $css, $primary))->toBe(1)
+        ->and(strtolower($primary[1]))->toBe('#1e73e8');
+
+    $submit = adminFormStylesheetBlock($css, ".fi-btn[type='submit']");
+
+    expect($submit)
+        ->toContain('background-color: var(--af-primary)')
+        ->toContain('color: #fff');
+
+    $cancel = adminFormStylesheetBlock($css, ".fi-btn:not([type='submit'])");
+
+    expect($cancel)
+        ->toContain('background-color: var(--af-card)')
+        ->toContain('color: var(--af-navy)');
+
+    expect(AdminFormLayout::formActionsAlignment())->toBe(Alignment::Center);
+});
