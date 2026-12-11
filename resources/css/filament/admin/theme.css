@@ -293,6 +293,18 @@
     left: 0;
 }
 
+/*
+ * A sticky cell is its own stacking context (z-index 1), so the actions
+ * dropdown inside it was painted below the sticky cells of every row after
+ * it, and only the sliver outside their 114px column could be clicked.
+ * Lifting the sticky cell that owns the open menu above its siblings keeps
+ * the column pinned while the panel sits above all rows and the header.
+ * Order: table cells < sticky cells (1) < header (2) < open dropdown (3).
+ */
+.fi-ta-table tbody .fi-ta-row:has(.fi-ta-actions [aria-expanded="true"]) > td:has(> .fi-ta-actions) {
+    z-index: 3;
+}
+
 /* The actions column sits one column over whenever a selection column exists. */
 .fi-ta-table tr:has(> .fi-ta-selection-cell) > td:has(> .fi-ta-actions) {
     left: 2.5rem;
