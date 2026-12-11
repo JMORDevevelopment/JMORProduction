@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\ServiceResource\Pages\CreateService;
 use App\Filament\Admin\Resources\ServiceResource\Pages\EditService;
 use App\Filament\Admin\Resources\ServiceResource\Pages\ListServices;
@@ -42,45 +43,46 @@ class ServiceResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('title')
-                    ->label('Title')
-                    ->required()
-                    ->maxLength(100)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', Str::slug($state));
-                    }),
+                AdminFormLayout::auto([
+                    TextInput::make('title')
+                        ->label('Title')
+                        ->required()
+                        ->maxLength(100)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function ($set, $state) {
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated(),
 
-                Textarea::make('description')
-                    ->label('Content')
-                    ->rows(10),
+                    Textarea::make('description')
+                        ->label('Content')
+                        ->rows(10),
 
-                FileUpload::make('image')
-                    ->label('Thumbnail')
-                    ->directory('uploads/service')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                    FileUpload::make('image')
+                        ->label('Thumbnail')
+                        ->directory('uploads/service')
+                        ->disk('public_direct')
+                        ->image()
+                        ->columnSpanFull(),
 
-                TextInput::make('meta_title')
-                    ->label('Meta Title')
-                    ->maxLength(100),
+                    TextInput::make('meta_title')
+                        ->label('Meta Title')
+                        ->maxLength(100),
 
-                TextInput::make('keywords')
-                    ->label('Meta Keywords')
-                    ->maxLength(100),
+                    TextInput::make('keywords')
+                        ->label('Meta Keywords')
+                        ->maxLength(100),
 
-                Textarea::make('meta_description')
-                    ->label('Meta Description')
-                    ->rows(3),
+                    Textarea::make('meta_description')
+                        ->label('Meta Description')
+                        ->rows(3),
+                ]),
             ]);
     }
 

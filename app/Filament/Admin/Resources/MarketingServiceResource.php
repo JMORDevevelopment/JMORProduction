@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\MarketingServiceResource\Pages\CreateMarketingService;
 use App\Filament\Admin\Resources\MarketingServiceResource\Pages\EditMarketingService;
 use App\Filament\Admin\Resources\MarketingServiceResource\Pages\ListMarketingServices;
@@ -46,23 +47,25 @@ class MarketingServiceResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('product_code')
-                    ->label('Product Code')
-                    ->required(),
+                AdminFormLayout::auto([
+                    TextInput::make('product_code')
+                        ->label('Product Code')
+                        ->required(),
 
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required(),
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required(),
 
-                TextInput::make('description')
-                    ->label('Description')
-                    ->required(),
+                    TextInput::make('description')
+                        ->label('Description')
+                        ->required(),
 
-                TextInput::make('question')
-                    ->label('Question'),
+                    TextInput::make('question')
+                        ->label('Question'),
 
-                TextInput::make('price')
-                    ->label('Price'),
+                    TextInput::make('price')
+                        ->label('Price'),
+                ]),
             ]);
     }
 

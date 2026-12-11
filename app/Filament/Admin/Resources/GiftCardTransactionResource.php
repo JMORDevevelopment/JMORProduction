@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\GiftCardTransactionResource\Pages\ListGiftCardTransactions;
 use App\Filament\Admin\Resources\GiftCardTransactionResource\Pages\ViewGiftCardTransaction;
 use App\Models\CouponCheckout;
@@ -47,7 +48,11 @@ class GiftCardTransactionResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([]);
+        return $schema->components([
+            AdminFormLayout::auto([
+
+            ]),
+        ]);
     }
 
     public static function table(Table $table): Table

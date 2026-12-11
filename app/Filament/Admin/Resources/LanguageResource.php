@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\LanguageResource\Pages\CreateLanguage;
 use App\Filament\Admin\Resources\LanguageResource\Pages\EditLanguage;
 use App\Filament\Admin\Resources\LanguageResource\Pages\ListLanguages;
@@ -41,14 +42,16 @@ class LanguageResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required()
-                    ->maxLength(255),
-                TextInput::make('code')
-                    ->label('Code')
-                    ->required()
-                    ->maxLength(5),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required()
+                        ->maxLength(255),
+                    TextInput::make('code')
+                        ->label('Code')
+                        ->required()
+                        ->maxLength(5),
+                ]),
             ]);
     }
 
