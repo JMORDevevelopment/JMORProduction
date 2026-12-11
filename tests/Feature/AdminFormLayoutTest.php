@@ -66,6 +66,24 @@ function adminFormStylesheetBlock(string $css, string $selectorFragment): string
 }
 
 /**
+ * Declarations of the stylesheet rule whose whole selector is the given one.
+ */
+function adminFormStylesheetExactBlock(string $css, string $selector): string
+{
+    $css = (string) preg_replace('/\/\*.*?\*\//s', '', $css);
+
+    foreach (explode('}', $css) as $block) {
+        $parts = explode('{', $block, 2);
+
+        if (count($parts) === 2 && trim(preg_replace('/\s+/', ' ', $parts[0])) === $selector) {
+            return $parts[1];
+        }
+    }
+
+    return '';
+}
+
+/**
  * WCAG 2.x contrast ratio between two `#rrggbb` colours.
  */
 function adminFormContrastRatio(string $foreground, string $background): float
@@ -414,6 +432,30 @@ test('admin form stylesheet keeps the action row static at the end of the form',
     $block = adminFormStylesheetBlock($css, '.fi-sc-actions');
 
     expect($block)->toContain('padding-block: 1.5rem');
+});
+
+test('admin form stylesheet caps long text fields and scrolls them internally', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
+
+    $textarea = adminFormStylesheetExactBlock($css, '.admin-form .fi-fo-textarea textarea');
+
+    expect($textarea)
+        ->toContain('max-height: 24rem')
+        ->toContain('overflow-y: auto')
+        ->toContain('resize: vertical');
+
+    $editor = adminFormStylesheetExactBlock($css, '.admin-form .fi-fo-rich-editor .fi-fo-rich-editor-content');
+
+    expect($editor)
+        ->toContain('min-height: 18rem')
+        ->toContain('max-height: 22rem')
+        ->toContain('overflow-y: auto');
+});
+
+test('long text areas default to ten rows without overriding explicit row counts', function () {
+    expect(Textarea::make('description')->getRows())->toBe(10)
+        ->and(Textarea::make('description')->shouldAutosize())->toBeFalse()
+        ->and(Textarea::make('meta_description')->rows(3)->getRows())->toBe(3);
 });
 
 test('admin form stylesheet leaves the column split to the schema', function () {
