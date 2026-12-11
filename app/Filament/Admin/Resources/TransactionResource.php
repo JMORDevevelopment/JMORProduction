@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\TransactionResource\Pages\ListTransactions;
 use App\Filament\Admin\Resources\TransactionResource\Pages\ViewTransaction;
 use App\Models\Transaction;
@@ -49,24 +50,26 @@ class TransactionResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Transaction Details')
-                    ->schema([
-                        TextInput::make('order_id')
-                            ->label('Order ID')
-                            ->disabled(),
-                        TextInput::make('transaction_id')
-                            ->label('Transaction ID')
-                            ->disabled(),
-                        TextInput::make('checkout_type')
-                            ->label('Checkout Type')
-                            ->disabled(),
-                        TextInput::make('amount')
-                            ->label('Amount')
-                            ->disabled(),
-                        TextInput::make('auth_code')
-                            ->label('Auth Code')
-                            ->disabled(),
-                    ])->columns(2),
+                AdminFormLayout::auto([
+                    Section::make('Transaction Details')
+                        ->schema([
+                            TextInput::make('order_id')
+                                ->label('Order ID')
+                                ->disabled(),
+                            TextInput::make('transaction_id')
+                                ->label('Transaction ID')
+                                ->disabled(),
+                            TextInput::make('checkout_type')
+                                ->label('Checkout Type')
+                                ->disabled(),
+                            TextInput::make('amount')
+                                ->label('Amount')
+                                ->disabled(),
+                            TextInput::make('auth_code')
+                                ->label('Auth Code')
+                                ->disabled(),
+                        ])->columns(2),
+                ]),
             ]);
     }
 

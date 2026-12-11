@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\TalkShowTemplateResource\Pages\CreateTalkShowTemplate;
 use App\Filament\Admin\Resources\TalkShowTemplateResource\Pages\EditTalkShowTemplate;
 use App\Filament\Admin\Resources\TalkShowTemplateResource\Pages\ListTalkShowTemplates;
@@ -46,14 +47,16 @@ class TalkShowTemplateResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required(),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required(),
 
-                Textarea::make('content')
-                    ->label('Content')
-                    ->required()
-                    ->rows(12),
+                    Textarea::make('content')
+                        ->label('Content')
+                        ->required()
+                        ->rows(12),
+                ]),
             ]);
     }
 

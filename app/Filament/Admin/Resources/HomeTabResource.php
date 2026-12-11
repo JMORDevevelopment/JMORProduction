@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\HomeTabResource\Pages\CreateHomeTab;
 use App\Filament\Admin\Resources\HomeTabResource\Pages\EditHomeTab;
 use App\Filament\Admin\Resources\HomeTabResource\Pages\ListHomeTabs;
@@ -41,47 +42,49 @@ class HomeTabResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('tab_title')
-                    ->label('Tab Title')
-                    ->required()
-                    ->maxLength(100),
+                AdminFormLayout::auto([
+                    TextInput::make('tab_title')
+                        ->label('Tab Title')
+                        ->required()
+                        ->maxLength(100),
 
-                Textarea::make('tab_description')
-                    ->label('Tab Description')
-                    ->rows(3),
+                    Textarea::make('tab_description')
+                        ->label('Tab Description')
+                        ->rows(3),
 
-                Repeater::make('tab_list')
-                    ->label('Features List')
-                    ->schema([
-                        TextInput::make('item')
-                            ->label('Feature')
-                            ->required(),
-                    ])
-                    ->addActionLabel('Add Feature')
-                    ->defaultItems(0)
-                    ->columnSpanFull(),
+                    Repeater::make('tab_list')
+                        ->label('Features List')
+                        ->schema([
+                            TextInput::make('item')
+                                ->label('Feature')
+                                ->required(),
+                        ])
+                        ->addActionLabel('Add Feature')
+                        ->defaultItems(0)
+                        ->columnSpanFull(),
 
-                Repeater::make('benefits')
-                    ->label('Benefits')
-                    ->schema([
-                        TextInput::make('item')
-                            ->label('Benefit')
-                            ->required(),
-                    ])
-                    ->addActionLabel('Add Benefit')
-                    ->defaultItems(0)
-                    ->columnSpanFull(),
+                    Repeater::make('benefits')
+                        ->label('Benefits')
+                        ->schema([
+                            TextInput::make('item')
+                                ->label('Benefit')
+                                ->required(),
+                        ])
+                        ->addActionLabel('Add Benefit')
+                        ->defaultItems(0)
+                        ->columnSpanFull(),
 
-                Repeater::make('cost')
-                    ->label('Pricing')
-                    ->schema([
-                        TextInput::make('item')
-                            ->label('Price')
-                            ->required(),
-                    ])
-                    ->addActionLabel('Add Price')
-                    ->defaultItems(0)
-                    ->columnSpanFull(),
+                    Repeater::make('cost')
+                        ->label('Pricing')
+                        ->schema([
+                            TextInput::make('item')
+                                ->label('Price')
+                                ->required(),
+                        ])
+                        ->addActionLabel('Add Price')
+                        ->defaultItems(0)
+                        ->columnSpanFull(),
+                ]),
             ]);
     }
 

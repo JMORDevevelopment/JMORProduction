@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\MediaInquiryResource\Pages\CreateMediaInquiry;
 use App\Filament\Admin\Resources\MediaInquiryResource\Pages\EditMediaInquiry;
 use App\Filament\Admin\Resources\MediaInquiryResource\Pages\ListMediaInquiries;
@@ -46,47 +47,49 @@ class MediaInquiryResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('media')
-                    ->label('Media')
-                    ->required()
-                    ->maxLength(100),
+                AdminFormLayout::auto([
+                    TextInput::make('media')
+                        ->label('Media')
+                        ->required()
+                        ->maxLength(100),
 
-                TextInput::make('contact')
-                    ->label('Contact')
-                    ->maxLength(60),
+                    TextInput::make('contact')
+                        ->label('Contact')
+                        ->maxLength(60),
 
-                TextInput::make('email')
-                    ->label('Email')
-                    ->email()
-                    ->maxLength(50),
+                    TextInput::make('email')
+                        ->label('Email')
+                        ->email()
+                        ->maxLength(50),
 
-                TextInput::make('phone')
-                    ->label('Phone')
-                    ->maxLength(60),
+                    TextInput::make('phone')
+                        ->label('Phone')
+                        ->maxLength(60),
 
-                TextInput::make('story_concept')
-                    ->label('Story Concept')
-                    ->maxLength(100),
+                    TextInput::make('story_concept')
+                        ->label('Story Concept')
+                        ->maxLength(100),
 
-                DatePicker::make('press_deadline')
-                    ->label('Press Deadline'),
+                    DatePicker::make('press_deadline')
+                        ->label('Press Deadline'),
 
-                Textarea::make('story_details')
-                    ->label('Story Details')
-                    ->rows(5),
+                    Textarea::make('story_details')
+                        ->label('Story Details')
+                        ->rows(5),
 
-                Textarea::make('best_contact')
-                    ->label('Best Contact')
-                    ->rows(3),
+                    Textarea::make('best_contact')
+                        ->label('Best Contact')
+                        ->rows(3),
 
-                Select::make('media_status')
-                    ->label('Status')
-                    ->options([
-                        '0' => 'New',
-                        '1' => 'Preview',
-                    ])
-                    ->default('0')
-                    ->required(),
+                    Select::make('media_status')
+                        ->label('Status')
+                        ->options([
+                            '0' => 'New',
+                            '1' => 'Preview',
+                        ])
+                        ->default('0')
+                        ->required(),
+                ]),
             ]);
     }
 

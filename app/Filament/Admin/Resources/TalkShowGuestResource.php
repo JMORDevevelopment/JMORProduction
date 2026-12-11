@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\TalkShowGuestResource\Pages\EditTalkShowGuest;
 use App\Filament\Admin\Resources\TalkShowGuestResource\Pages\ListTalkShowGuests;
 use App\Mail\TalkShowAcceptance;
@@ -57,46 +58,48 @@ class TalkShowGuestResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('First Name')
-                    ->required(),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('First Name')
+                        ->required(),
 
-                TextInput::make('last_name')
-                    ->label('Last Name'),
+                    TextInput::make('last_name')
+                        ->label('Last Name'),
 
-                TextInput::make('company_name')
-                    ->label('Company Name'),
+                    TextInput::make('company_name')
+                        ->label('Company Name'),
 
-                TextInput::make('phone')
-                    ->label('Phone'),
+                    TextInput::make('phone')
+                        ->label('Phone'),
 
-                TextInput::make('email')
-                    ->label('Email')
-                    ->email()
-                    ->required(),
+                    TextInput::make('email')
+                        ->label('Email')
+                        ->email()
+                        ->required(),
 
-                Select::make('status')
-                    ->label('Status')
-                    ->options([
-                        0 => 'Pending',
-                        1 => 'Accepted',
-                    ])
-                    ->default(0),
+                    Select::make('status')
+                        ->label('Status')
+                        ->options([
+                            0 => 'Pending',
+                            1 => 'Accepted',
+                        ])
+                        ->default(0),
 
-                TextInput::make('interview')
-                    ->label('Interview Pitch'),
+                    TextInput::make('interview')
+                        ->label('Interview Pitch'),
 
-                Textarea::make('bio')
-                    ->label('Bio')
-                    ->rows(6),
+                    Textarea::make('bio')
+                        ->label('Bio')
+                        ->rows(6),
 
-                TextInput::make('ip')
-                    ->label('IP')
-                    ->disabled(),
+                    TextInput::make('ip')
+                        ->label('IP')
+                        ->disabled(),
 
-                TextInput::make('date_time')
-                    ->label('Submitted')
-                    ->disabled(),
+                    TextInput::make('date_time')
+                        ->label('Submitted')
+                        ->disabled(),
+                ]),
             ]);
     }
 

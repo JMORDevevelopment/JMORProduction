@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\RequestInformationResource\Pages\CreateRequestInformation;
 use App\Filament\Admin\Resources\RequestInformationResource\Pages\EditRequestInformation;
 use App\Filament\Admin\Resources\RequestInformationResource\Pages\ListRequestInformations;
@@ -45,63 +46,65 @@ class RequestInformationResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('first_name')
-                    ->label('First Name')
-                    ->maxLength(80),
+                AdminFormLayout::auto([
+                    TextInput::make('first_name')
+                        ->label('First Name')
+                        ->maxLength(80),
 
-                TextInput::make('last_name')
-                    ->label('Last Name')
-                    ->maxLength(80),
+                    TextInput::make('last_name')
+                        ->label('Last Name')
+                        ->maxLength(80),
 
-                TextInput::make('company')
-                    ->label('Company')
-                    ->maxLength(100),
+                    TextInput::make('company')
+                        ->label('Company')
+                        ->maxLength(100),
 
-                TextInput::make('email')
-                    ->label('Email')
-                    ->email()
-                    ->maxLength(80),
+                    TextInput::make('email')
+                        ->label('Email')
+                        ->email()
+                        ->maxLength(80),
 
-                TextInput::make('phone')
-                    ->label('Phone')
-                    ->maxLength(50),
+                    TextInput::make('phone')
+                        ->label('Phone')
+                        ->maxLength(50),
 
-                TextInput::make('fax')
-                    ->label('Fax'),
+                    TextInput::make('fax')
+                        ->label('Fax'),
 
-                TextInput::make('address')
-                    ->label('Address'),
+                    TextInput::make('address')
+                        ->label('Address'),
 
-                TextInput::make('suite')
-                    ->label('Suite'),
+                    TextInput::make('suite')
+                        ->label('Suite'),
 
-                TextInput::make('city')
-                    ->label('City'),
+                    TextInput::make('city')
+                        ->label('City'),
 
-                TextInput::make('state')
-                    ->label('State')
-                    ->maxLength(80),
+                    TextInput::make('state')
+                        ->label('State')
+                        ->maxLength(80),
 
-                TextInput::make('zip')
-                    ->label('Zip')
-                    ->maxLength(80),
+                    TextInput::make('zip')
+                        ->label('Zip')
+                        ->maxLength(80),
 
-                TextInput::make('service_intersted')
-                    ->label('Service Interested')
-                    ->maxLength(100),
+                    TextInput::make('service_intersted')
+                        ->label('Service Interested')
+                        ->maxLength(100),
 
-                Textarea::make('message')
-                    ->label('Message')
-                    ->rows(5),
+                    Textarea::make('message')
+                        ->label('Message')
+                        ->rows(5),
 
-                Select::make('status')
-                    ->label('Status')
-                    ->options([
-                        0 => 'New',
-                        1 => 'Preview',
-                    ])
-                    ->default(0)
-                    ->required(),
+                    Select::make('status')
+                        ->label('Status')
+                        ->options([
+                            0 => 'New',
+                            1 => 'Preview',
+                        ])
+                        ->default(0)
+                        ->required(),
+                ]),
             ]);
     }
 

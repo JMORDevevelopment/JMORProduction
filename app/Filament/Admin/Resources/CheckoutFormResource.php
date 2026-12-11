@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\CheckoutFormResource\Pages\CreateCheckoutForm;
 use App\Filament\Admin\Resources\CheckoutFormResource\Pages\EditCheckoutForm;
 use App\Filament\Admin\Resources\CheckoutFormResource\Pages\ListCheckoutForms;
@@ -46,91 +47,93 @@ class CheckoutFormResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('form_name')
-                    ->label('Name')
-                    ->required()
-                    ->maxLength(100),
+                AdminFormLayout::auto([
+                    TextInput::make('form_name')
+                        ->label('Name')
+                        ->required()
+                        ->maxLength(100),
 
-                Select::make('package_id')
-                    ->label('Package')
-                    ->options(fn (): array => Package::orderBy('name')->pluck('name', 'id')->all())
-                    ->required(),
+                    Select::make('package_id')
+                        ->label('Package')
+                        ->options(fn (): array => Package::orderBy('name')->pluck('name', 'id')->all())
+                        ->required(),
 
-                Repeater::make('formFields')
-                    ->label('Customer Fields')
-                    ->relationship()
-                    ->schema([
-                        TextInput::make('label')
-                            ->label('Label')
-                            ->required()
-                            ->maxLength(100),
+                    Repeater::make('formFields')
+                        ->label('Customer Fields')
+                        ->relationship()
+                        ->schema([
+                            TextInput::make('label')
+                                ->label('Label')
+                                ->required()
+                                ->maxLength(100),
 
-                        TextInput::make('name')
-                            ->label('Name')
-                            ->required()
-                            ->maxLength(100),
+                            TextInput::make('name')
+                                ->label('Name')
+                                ->required()
+                                ->maxLength(100),
 
-                        Select::make('types')
-                            ->label('Type')
-                            ->options([
-                                1 => 'Input',
-                                2 => 'Description Box',
-                            ])
-                            ->required(),
+                            Select::make('types')
+                                ->label('Type')
+                                ->options([
+                                    1 => 'Input',
+                                    2 => 'Description Box',
+                                ])
+                                ->required(),
 
-                        Select::make('required')
-                            ->label('Required')
-                            ->options([
-                                1 => 'Required',
-                                2 => 'No Required',
-                            ])
-                            ->required(),
+                            Select::make('required')
+                                ->label('Required')
+                                ->options([
+                                    1 => 'Required',
+                                    2 => 'No Required',
+                                ])
+                                ->required(),
 
-                        TextInput::make('placeholder')
-                            ->label('Placeholder')
-                            ->maxLength(100),
-                    ])
-                    ->defaultItems(1)
-                    ->collapsible()
-                    ->itemLabel(fn (array $state): ?string => $state['label'] ?? null),
+                            TextInput::make('placeholder')
+                                ->label('Placeholder')
+                                ->maxLength(100),
+                        ])
+                        ->defaultItems(1)
+                        ->collapsible()
+                        ->itemLabel(fn (array $state): ?string => $state['label'] ?? null),
 
-                Repeater::make('systemFields')
-                    ->label('System Information Fields')
-                    ->relationship()
-                    ->schema([
-                        TextInput::make('s_label')
-                            ->label('Label')
-                            ->required()
-                            ->maxLength(100),
+                    Repeater::make('systemFields')
+                        ->label('System Information Fields')
+                        ->relationship()
+                        ->schema([
+                            TextInput::make('s_label')
+                                ->label('Label')
+                                ->required()
+                                ->maxLength(100),
 
-                        TextInput::make('s_name')
-                            ->label('Name')
-                            ->required()
-                            ->maxLength(100),
+                            TextInput::make('s_name')
+                                ->label('Name')
+                                ->required()
+                                ->maxLength(100),
 
-                        Select::make('s_types')
-                            ->label('Type')
-                            ->options([
-                                1 => 'Input',
-                                2 => 'Description Box',
-                            ])
-                            ->required(),
+                            Select::make('s_types')
+                                ->label('Type')
+                                ->options([
+                                    1 => 'Input',
+                                    2 => 'Description Box',
+                                ])
+                                ->required(),
 
-                        Select::make('s_required')
-                            ->label('Required')
-                            ->options([
-                                1 => 'Required',
-                                2 => 'No Required',
-                            ])
-                            ->required(),
+                            Select::make('s_required')
+                                ->label('Required')
+                                ->options([
+                                    1 => 'Required',
+                                    2 => 'No Required',
+                                ])
+                                ->required(),
 
-                        TextInput::make('s_placeholder')
-                            ->label('Placeholder')
-                            ->maxLength(100),
-                    ])
-                    ->defaultItems(1)
-                    ->collapsible()
-                    ->itemLabel(fn (array $state): ?string => $state['s_label'] ?? null),
+                            TextInput::make('s_placeholder')
+                                ->label('Placeholder')
+                                ->maxLength(100),
+                        ])
+                        ->defaultItems(1)
+                        ->collapsible()
+                        ->itemLabel(fn (array $state): ?string => $state['s_label'] ?? null),
+                ]),
             ]);
     }
 

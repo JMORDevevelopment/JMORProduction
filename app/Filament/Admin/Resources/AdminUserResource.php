@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\AdminUserResource\Pages\CreateAdminUser;
 use App\Filament\Admin\Resources\AdminUserResource\Pages\EditAdminUser;
 use App\Filament\Admin\Resources\AdminUserResource\Pages\ListAdminUsers;
@@ -45,54 +46,56 @@ class AdminUserResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('firstname')
-                    ->label('First Name')
-                    ->required()
-                    ->maxLength(30),
+                AdminFormLayout::auto([
+                    TextInput::make('firstname')
+                        ->label('First Name')
+                        ->required()
+                        ->maxLength(30),
 
-                TextInput::make('lastname')
-                    ->label('Last Name')
-                    ->required()
-                    ->maxLength(50),
+                    TextInput::make('lastname')
+                        ->label('Last Name')
+                        ->required()
+                        ->maxLength(50),
 
-                TextInput::make('email')
-                    ->label('Email')
-                    ->required()
-                    ->email()
-                    ->maxLength(30)
-                    ->unique(ignoreRecord: true),
+                    TextInput::make('email')
+                        ->label('Email')
+                        ->required()
+                        ->email()
+                        ->maxLength(30)
+                        ->unique(ignoreRecord: true),
 
-                TextInput::make('password')
-                    ->label('Password')
-                    ->password()
-                    ->revealable()
-                    ->required(fn (string $operation): bool => $operation === 'create')
-                    ->nullable(fn (string $operation): bool => $operation === 'edit')
-                    ->minLength(8)
-                    ->maxLength(255)
-                    ->helperText('Leave blank on edit to keep the current password.')
-                    ->dehydrateStateUsing(fn ($state): ?string => filled($state) ? bcrypt($state) : null),
+                    TextInput::make('password')
+                        ->label('Password')
+                        ->password()
+                        ->revealable()
+                        ->required(fn (string $operation): bool => $operation === 'create')
+                        ->nullable(fn (string $operation): bool => $operation === 'edit')
+                        ->minLength(8)
+                        ->maxLength(255)
+                        ->helperText('Leave blank on edit to keep the current password.')
+                        ->dehydrateStateUsing(fn ($state): ?string => filled($state) ? bcrypt($state) : null),
 
-                Select::make('role')
-                    ->label('Role')
-                    ->options(fn (): array => Role::where('guard_name', 'admin')
-                        ->pluck('name', 'name')
-                        ->all())
-                    ->default(fn (): string => config('filament-shield.super_admin.name'))
-                    ->formatStateUsing(fn ($state, $record): ?string => $record?->roles()->first()?->name
-                        ?? ($record !== null && $record->isAdmin() ? config('filament-shield.super_admin.name') : null)
-                        ?? $state)
-                    ->helperText('The super_admin role has unrestricted access. All other roles get exactly the permissions you grant them under Roles.')
-                    ->required(),
+                    Select::make('role')
+                        ->label('Role')
+                        ->options(fn (): array => Role::where('guard_name', 'admin')
+                            ->pluck('name', 'name')
+                            ->all())
+                        ->default(fn (): string => config('filament-shield.super_admin.name'))
+                        ->formatStateUsing(fn ($state, $record): ?string => $record?->roles()->first()?->name
+                            ?? ($record !== null && $record->isAdmin() ? config('filament-shield.super_admin.name') : null)
+                            ?? $state)
+                        ->helperText('The super_admin role has unrestricted access. All other roles get exactly the permissions you grant them under Roles.')
+                        ->required(),
 
-                Select::make('status')
-                    ->label('Status')
-                    ->options([
-                        1 => 'Public',
-                        0 => 'Banned',
-                    ])
-                    ->default(1)
-                    ->required(),
+                    Select::make('status')
+                        ->label('Status')
+                        ->options([
+                            1 => 'Public',
+                            0 => 'Banned',
+                        ])
+                        ->default(1)
+                        ->required(),
+                ]),
             ]);
     }
 

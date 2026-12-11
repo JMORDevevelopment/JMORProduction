@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\UserGroupResource\Pages\CreateUserGroup;
 use App\Filament\Admin\Resources\UserGroupResource\Pages\EditUserGroup;
 use App\Filament\Admin\Resources\UserGroupResource\Pages\ListUserGroups;
@@ -43,10 +44,12 @@ class UserGroupResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required()
-                    ->maxLength(64),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required()
+                        ->maxLength(64),
+                ]),
             ]);
     }
 

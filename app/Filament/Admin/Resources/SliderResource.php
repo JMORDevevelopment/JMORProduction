@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\SliderResource\Pages\CreateSlider;
 use App\Filament\Admin\Resources\SliderResource\Pages\EditSlider;
 use App\Filament\Admin\Resources\SliderResource\Pages\ListSliders;
@@ -41,36 +42,37 @@ class SliderResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('slider_name')
-                    ->label('Title')
-                    ->required()
-                    ->maxLength(100),
+                AdminFormLayout::auto([
+                    TextInput::make('slider_name')
+                        ->label('Title')
+                        ->required()
+                        ->maxLength(100),
 
-                Textarea::make('slider_desc')
-                    ->label('Description')
-                    ->rows(5),
+                    Textarea::make('slider_desc')
+                        ->label('Description')
+                        ->rows(5),
 
-                TextInput::make('slider_link')
-                    ->label('Link URL')
-                    ->required()
-                    ->url()->rule('url:http,https')
-                    ->maxLength(255)
-                    ->placeholder('https://example.com/page'),
+                    TextInput::make('slider_link')
+                        ->label('Link URL')
+                        ->required()
+                        ->url()->rule('url:http,https')
+                        ->maxLength(255)
+                        ->placeholder('https://example.com/page'),
 
-                FileUpload::make('slider_image')
-                    ->label('Image')
-                    ->directory('uploads/slider')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                    FileUpload::make('slider_image')
+                        ->label('Image')
+                        ->directory('uploads/slider')
+                        ->disk('public_direct')
+                        ->image()
+                        ->columnSpanFull(),
 
-                TextInput::make('priority')
-                    ->label('Priority')
-                    ->required()
-                    ->numeric()
-                    ->default(0)
-                    ->helperText('Lower numbers appear first'),
+                    TextInput::make('priority')
+                        ->label('Priority')
+                        ->required()
+                        ->numeric()
+                        ->default(0)
+                        ->helperText('Lower numbers appear first'),
+                ]),
             ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\GiftCardResource\Pages\CreateGiftCard;
 use App\Filament\Admin\Resources\GiftCardResource\Pages\EditGiftCard;
 use App\Filament\Admin\Resources\GiftCardResource\Pages\ListGiftCards;
@@ -46,56 +47,58 @@ class GiftCardResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Gift Card Details')
-                    ->schema([
-                        TextInput::make('name')
-                            ->label('Name')
-                            ->required()
-                            ->maxLength(255)
-                            ->trim(),
-                        TextInput::make('heading')
-                            ->label('Heading')
-                            ->required()
-                            ->maxLength(255)
-                            ->trim(),
-                        Textarea::make('description')
-                            ->label('Description')
-                            ->trim(),
-                        TextInput::make('price')
-                            ->label('Price')
-                            ->required()
-                            ->numeric()
-                            ->minValue(0)
-                            ->suffix('USD'),
-                        TextInput::make('upfront')
-                            ->label('Upfront Amount')
-                            ->required()
-                            ->numeric()
-                            ->minValue(0)
-                            ->suffix('USD'),
-                        TextInput::make('category')
-                            ->label('Category')
-                            ->maxLength(255)
-                            ->trim(),
-                        TextInput::make('coupon_number')
-                            ->label('Coupon Number')
-                            ->maxLength(255)
-                            ->trim()
-                            ->unique(ignoreRecord: true),
-                        Toggle::make('status')
-                            ->label('Active')
-                            ->default(false),
-                    ])->columns(2),
+                AdminFormLayout::auto([
+                    Section::make('Gift Card Details')
+                        ->schema([
+                            TextInput::make('name')
+                                ->label('Name')
+                                ->required()
+                                ->maxLength(255)
+                                ->trim(),
+                            TextInput::make('heading')
+                                ->label('Heading')
+                                ->required()
+                                ->maxLength(255)
+                                ->trim(),
+                            Textarea::make('description')
+                                ->label('Description')
+                                ->trim(),
+                            TextInput::make('price')
+                                ->label('Price')
+                                ->required()
+                                ->numeric()
+                                ->minValue(0)
+                                ->suffix('USD'),
+                            TextInput::make('upfront')
+                                ->label('Upfront Amount')
+                                ->required()
+                                ->numeric()
+                                ->minValue(0)
+                                ->suffix('USD'),
+                            TextInput::make('category')
+                                ->label('Category')
+                                ->maxLength(255)
+                                ->trim(),
+                            TextInput::make('coupon_number')
+                                ->label('Coupon Number')
+                                ->maxLength(255)
+                                ->trim()
+                                ->unique(ignoreRecord: true),
+                            Toggle::make('status')
+                                ->label('Active')
+                                ->default(false),
+                        ])->columns(2),
 
-                Section::make('Media')
-                    ->schema([
-                        FileUpload::make('image')
-                            ->label('Image')
-                            ->image()
-                            ->disk('public_direct')
-                            ->directory('uploads/gift_card')
-                            ->maxSize(5120),
-                    ]),
+                    Section::make('Media')
+                        ->schema([
+                            FileUpload::make('image')
+                                ->label('Image')
+                                ->image()
+                                ->disk('public_direct')
+                                ->directory('uploads/gift_card')
+                                ->maxSize(5120),
+                        ]),
+                ]),
             ]);
     }
 

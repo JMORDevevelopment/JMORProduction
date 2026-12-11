@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\RadioShowResource\Pages\CreateRadioShow;
 use App\Filament\Admin\Resources\RadioShowResource\Pages\EditRadioShow;
 use App\Filament\Admin\Resources\RadioShowResource\Pages\ListRadioShows;
@@ -46,61 +47,62 @@ class RadioShowResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Title')
-                    ->required()
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', Str::slug($state));
-                    }),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Title')
+                        ->required()
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function ($set, $state) {
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated(),
 
-                Textarea::make('description')
-                    ->required()
-                    ->label('Description')
-                    ->rows(10),
+                    Textarea::make('description')
+                        ->required()
+                        ->label('Description')
+                        ->rows(10),
 
-                Select::make('category_id')
-                    ->label('Category')
-                    ->relationship('category', 'title')
-                    ->searchable()
-                    ->preload()
-                    ->required(),
+                    Select::make('category_id')
+                        ->label('Category')
+                        ->relationship('category', 'title')
+                        ->searchable()
+                        ->preload()
+                        ->required(),
 
-                DatePicker::make('show_date')
-                    ->label('Show Date'),
+                    DatePicker::make('show_date')
+                        ->label('Show Date'),
 
-                FileUpload::make('image')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Image')
-                    ->directory('uploads/radio_show')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                    FileUpload::make('image')
+                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                        ->label('Image')
+                        ->directory('uploads/radio_show')
+                        ->disk('public_direct')
+                        ->image()
+                        ->columnSpanFull(),
 
-                DateTimePicker::make('published')
-                    ->label('Published')
-                    ->default(now()),
+                    DateTimePicker::make('published')
+                        ->label('Published')
+                        ->default(now()),
 
-                TextInput::make('meta_title')
-                    ->label('Meta Title')
-                    ->required(),
+                    TextInput::make('meta_title')
+                        ->label('Meta Title')
+                        ->required(),
 
-                TextInput::make('meta_keywords')
-                    ->label('Meta Keywords')
-                    ->required(),
+                    TextInput::make('meta_keywords')
+                        ->label('Meta Keywords')
+                        ->required(),
 
-                Textarea::make('meta_description')
-                    ->label('Meta Description')
-                    ->rows(3)
-                    ->required(),
+                    Textarea::make('meta_description')
+                        ->label('Meta Description')
+                        ->rows(3)
+                        ->required(),
+                ]),
             ]);
     }
 

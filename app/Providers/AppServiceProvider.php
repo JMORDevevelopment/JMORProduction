@@ -5,10 +5,12 @@ namespace App\Providers;
 use App\Auth\MD5EloquentUserProvider;
 use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Models\Admin;
+use App\Support\StoredFileUrl;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\FileUpload;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\EditRecord;
@@ -148,6 +150,9 @@ class AppServiceProvider extends ServiceProvider
         FileUpload::configureUsing(function (FileUpload $upload) use ($allowedImageMimes): void {
             $upload
                 ->maxSize(5120)
+                ->getUploadedFileUsing(
+                    fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => StoredFileUrl::resolve($component, $file, $storedFileNames),
+                )
                 ->rule(
                     "mimetypes:{$allowedImageMimes}",
                     function (FileUpload $component): bool {

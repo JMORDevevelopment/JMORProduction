@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\MenuGroupResource\Pages\CreateMenuGroup;
 use App\Filament\Admin\Resources\MenuGroupResource\Pages\EditMenuGroup;
 use App\Filament\Admin\Resources\MenuGroupResource\Pages\ListMenuGroups;
@@ -42,10 +43,12 @@ class MenuGroupResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('title')
-                    ->label('Title')
-                    ->required()
-                    ->maxLength(255),
+                AdminFormLayout::auto([
+                    TextInput::make('title')
+                        ->label('Title')
+                        ->required()
+                        ->maxLength(255),
+                ]),
             ]);
     }
 

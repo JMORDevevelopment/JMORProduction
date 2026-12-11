@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\NewsResource\Pages\CreateNews;
 use App\Filament\Admin\Resources\NewsResource\Pages\EditNews;
 use App\Filament\Admin\Resources\NewsResource\Pages\ListNews;
@@ -47,54 +48,55 @@ class NewsResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Title')
-                    ->required()
-                    ->maxLength(250)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', Str::slug($state));
-                    }),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Title')
+                        ->required()
+                        ->maxLength(250)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function ($set, $state) {
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated(),
 
-                Select::make('type')
-                    ->label('Type')
-                    ->options([
-                        'news' => 'News',
-                        'video' => 'Video',
-                        'article' => 'Article',
-                    ])
-                    ->default('news')
-                    ->required(),
+                    Select::make('type')
+                        ->label('Type')
+                        ->options([
+                            'news' => 'News',
+                            'video' => 'Video',
+                            'article' => 'Article',
+                        ])
+                        ->default('news')
+                        ->required(),
 
-                TextInput::make('priority')
-                    ->label('Priority')
-                    ->numeric()
-                    ->default(0),
+                    TextInput::make('priority')
+                        ->label('Priority')
+                        ->numeric()
+                        ->default(0),
 
-                Textarea::make('description')
-                    ->required()
-                    ->label('Content')
-                    ->rows(10),
+                    Textarea::make('description')
+                        ->required()
+                        ->label('Content')
+                        ->rows(10),
 
-                FileUpload::make('image')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Thumbnail')
-                    ->directory('uploads/news')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                    FileUpload::make('image')
+                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                        ->label('Thumbnail')
+                        ->directory('uploads/news')
+                        ->disk('public_direct')
+                        ->image()
+                        ->columnSpanFull(),
 
-                DateTimePicker::make('published')
-                    ->label('Published')
-                    ->default(now()),
+                    DateTimePicker::make('published')
+                        ->label('Published')
+                        ->default(now()),
+                ]),
             ]);
     }
 

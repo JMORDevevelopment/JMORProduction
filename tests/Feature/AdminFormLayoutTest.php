@@ -5,6 +5,10 @@ use App\Filament\Admin\Resources\BlogResource\Pages\CreateBlog;
 use App\Filament\Admin\Resources\BlogResource\Pages\EditBlog;
 use App\Models\Admin;
 use App\Models\Blog;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Components\Group;
@@ -145,6 +149,79 @@ test('blog form keeps the image card ahead of the publish card in the right colu
 
     expect($headings)->toBe(['Image', 'Publish']);
 });
+
+// ─── Automatic split for the remaining resources ──────────────────────
+
+test('auto layout files uploads, dates and flags into the side column', function () {
+    $layout = AdminFormLayout::auto([
+        TextInput::make('name'),
+        FileUpload::make('image'),
+        DateTimePicker::make('published'),
+        TextInput::make('priority'),
+        Textarea::make('description'),
+    ]);
+
+    $columns = collect($layout->getDefaultChildComponents());
+    $mainCards = collect($columns[0]->getDefaultChildComponents());
+    $sideCards = collect($columns[1]->getDefaultChildComponents());
+
+    expect($mainCards->map(fn ($card) => $card->getHeading())->all())->toBe(['Details'])
+        ->and(array_map(fn ($field) => $field->getName(), $mainCards[0]->getDefaultChildComponents()))
+        ->toBe(['name', 'description'])
+        ->and($sideCards->map(fn ($card) => $card->getHeading())->all())
+        ->toBe(['Media', 'Schedule', 'Settings']);
+});
+
+test('auto layout keeps a form of plain fields in one full width card', function () {
+    $layout = AdminFormLayout::auto([TextInput::make('name')]);
+
+    $columns = collect($layout->getDefaultChildComponents());
+
+    expect($columns)->toHaveCount(1)
+        ->and($columns[0]->getColumnSpan())->toHaveKey('default', 'full')
+        ->and($columns[0]->getDefaultChildComponents()[0]->getHeading())->toBe('Details');
+});
+
+test('auto layout leaves a form authored from sections as its own cards', function () {
+    $layout = AdminFormLayout::auto([
+        AdminFormLayout::card('Gift Card Details', [TextInput::make('name')]),
+        AdminFormLayout::card('Media', [FileUpload::make('image')]),
+    ]);
+
+    $mainCards = collect($layout->getDefaultChildComponents()[0]->getDefaultChildComponents());
+
+    expect($mainCards->map(fn ($card) => $card->getHeading())->all())
+        ->toBe(['Gift Card Details', 'Media']);
+});
+
+test('every admin resource form uses the shared create and edit shell', function () {
+    $missing = [];
+
+    foreach (glob(app_path('Filament/Admin/Resources/*.php')) as $file) {
+        $source = file_get_contents($file);
+
+        if (! str_contains($source, 'public static function form(')) {
+            continue;
+        }
+
+        if (! str_contains($source, 'AdminFormLayout::auto(') && ! str_contains($source, 'AdminFormLayout::make(')) {
+            $missing[] = basename($file, '.php');
+        }
+    }
+
+    expect($missing)->toBe([]);
+});
+
+test('other resources render the shared layout', function (string $route) {
+    $html = $this->get(route($route))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('admin-form__main')
+        ->toContain('admin-form__side');
+})->with([
+    'news create page' => ['filament.admin.resources.news.create'],
+    'packages create page' => ['filament.admin.resources.packages.create'],
+]);
 
 // ─── Blog create / edit pages ─────────────────────────────────────────
 

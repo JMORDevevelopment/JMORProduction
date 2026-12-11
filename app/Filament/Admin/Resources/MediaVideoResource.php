@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\MediaVideoResource\Pages\CreateMediaVideo;
 use App\Filament\Admin\Resources\MediaVideoResource\Pages\EditMediaVideo;
 use App\Filament\Admin\Resources\MediaVideoResource\Pages\ListMediaVideos;
@@ -42,49 +43,51 @@ class MediaVideoResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Title')
-                    ->required()
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', Str::slug($state));
-                    }),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Title')
+                        ->required()
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function ($set, $state) {
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated(),
 
-                Textarea::make('description')
-                    ->required()
-                    ->label('Content')
-                    ->rows(10),
+                    Textarea::make('description')
+                        ->required()
+                        ->label('Content')
+                        ->rows(10),
 
-                TextInput::make('video_link')
-                    ->label('Video URL')
-                    ->required()
-                    ->url()->rule('url:http,https')
-                    ->maxLength(255)
-                    ->placeholder('https://youtube.com/watch?v=...'),
+                    TextInput::make('video_link')
+                        ->label('Video URL')
+                        ->required()
+                        ->url()->rule('url:http,https')
+                        ->maxLength(255)
+                        ->placeholder('https://youtube.com/watch?v=...'),
 
-                DateTimePicker::make('published')
-                    ->label('Published')
-                    ->default(now()),
+                    DateTimePicker::make('published')
+                        ->label('Published')
+                        ->default(now()),
 
-                TextInput::make('meta_title')
-                    ->label('Meta Title')
-                    ->required(),
+                    TextInput::make('meta_title')
+                        ->label('Meta Title')
+                        ->required(),
 
-                TextInput::make('meta_keywords')
-                    ->label('Meta Keywords')
-                    ->required(),
+                    TextInput::make('meta_keywords')
+                        ->label('Meta Keywords')
+                        ->required(),
 
-                Textarea::make('meta_description')
-                    ->label('Meta Description')
-                    ->rows(3)
-                    ->required(),
+                    Textarea::make('meta_description')
+                        ->label('Meta Description')
+                        ->rows(3)
+                        ->required(),
+                ]),
             ]);
     }
 

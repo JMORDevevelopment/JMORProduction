@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\UserResource\Pages\CreateUser;
 use App\Filament\Admin\Resources\UserResource\Pages\EditUser;
 use App\Filament\Admin\Resources\UserResource\Pages\ListUsers;
@@ -46,39 +47,41 @@ class UserResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('firstname')
-                    ->label('First Name')
-                    ->required()
-                    ->maxLength(300),
+                AdminFormLayout::auto([
+                    TextInput::make('firstname')
+                        ->label('First Name')
+                        ->required()
+                        ->maxLength(300),
 
-                TextInput::make('lastname')
-                    ->label('Last Name')
-                    ->required()
-                    ->maxLength(300),
+                    TextInput::make('lastname')
+                        ->label('Last Name')
+                        ->required()
+                        ->maxLength(300),
 
-                TextInput::make('email')
-                    ->label('Email')
-                    ->required()
-                    ->email()
-                    ->maxLength(96)
-                    ->unique(ignoreRecord: true),
+                    TextInput::make('email')
+                        ->label('Email')
+                        ->required()
+                        ->email()
+                        ->maxLength(96)
+                        ->unique(ignoreRecord: true),
 
-                TextInput::make('password')
-                    ->label('Password')
-                    ->password()
-                    ->revealable()
-                    ->required(fn (string $operation): bool => $operation === 'create')
-                    ->nullable(fn (string $operation): bool => $operation === 'edit')
-                    ->minLength(8)
-                    ->maxLength(255)
-                    ->helperText('Leave blank on edit to keep the current password.')
-                    ->dehydrateStateUsing(fn ($state): ?string => filled($state) ? bcrypt($state) : null),
+                    TextInput::make('password')
+                        ->label('Password')
+                        ->password()
+                        ->revealable()
+                        ->required(fn (string $operation): bool => $operation === 'create')
+                        ->nullable(fn (string $operation): bool => $operation === 'edit')
+                        ->minLength(8)
+                        ->maxLength(255)
+                        ->helperText('Leave blank on edit to keep the current password.')
+                        ->dehydrateStateUsing(fn ($state): ?string => filled($state) ? bcrypt($state) : null),
 
-                Select::make('user_group_id')
-                    ->label('User Group')
-                    ->options(fn (): array => UserGroup::orderBy('user_group_id')->pluck('name', 'user_group_id')->all())
-                    ->default(1)
-                    ->required(),
+                    Select::make('user_group_id')
+                        ->label('User Group')
+                        ->options(fn (): array => UserGroup::orderBy('user_group_id')->pluck('name', 'user_group_id')->all())
+                        ->default(1)
+                        ->required(),
+                ]),
             ]);
     }
 
