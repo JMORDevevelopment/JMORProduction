@@ -457,3 +457,15 @@ test('admin form stylesheet centres a solid blue submit button beside a secondar
 
     expect(AdminFormLayout::formActionsAlignment())->toBe(Alignment::Center);
 });
+
+test('blog create page still enforces its required fields', function () {
+    $before = Blog::count();
+
+    Livewire::test(CreateBlog::class)
+        ->set('data.name', '')
+        ->set('data.description', '')
+        ->call('create')
+        ->assertHasFormErrors(['name', 'description']);
+
+    expect(Blog::count())->toBe($before);
+});
