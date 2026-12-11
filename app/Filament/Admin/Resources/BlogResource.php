@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\BlogResource\Pages\CreateBlog;
 use App\Filament\Admin\Resources\BlogResource\Pages\EditBlog;
 use App\Filament\Admin\Resources\BlogResource\Pages\ListBlogs;
 use App\Models\Blog;
+use App\Support\MetaKeywords;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -85,13 +86,14 @@ class BlogResource extends Resource
                                 ->rows(3),
 
                             TagsInput::make('meta_keywords')
-                                ->dehydrateStateUsing(fn ($state): string => is_array($state)
-                                    ? implode(', ', $state)
-                                    : (string) ($state ?? ''))
-                                ->mutateStateForValidationUsing(fn ($state): string => is_array($state)
-                                    ? implode(', ', $state)
-                                    : (string) ($state ?? ''))
-                                ->separator(', ')
+                                ->afterStateHydrated(function (TagsInput $component): void {
+                                    $component->hydrateTags();
+
+                                    $component->state(MetaKeywords::split($component->getState()));
+                                })
+                                ->dehydrateStateUsing(fn ($state): string => MetaKeywords::join($state))
+                                ->mutateStateForValidationUsing(fn ($state): string => MetaKeywords::join($state))
+                                ->separator(',')
                                 ->splitKeys([','])
                                 ->label('Meta Keywords')
                                 ->rule('max:255'),
