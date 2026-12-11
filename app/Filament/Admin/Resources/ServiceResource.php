@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\ServiceResource\Pages\CreateService;
 use App\Filament\Admin\Resources\ServiceResource\Pages\EditService;
 use App\Filament\Admin\Resources\ServiceResource\Pages\ListServices;
 use App\Models\Service;
+use App\Support\MetaKeywords;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -14,6 +15,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -60,9 +62,8 @@ class ServiceResource extends Resource
                         ->unique(ignoreRecord: true)
                         ->dehydrated(),
 
-                    Textarea::make('description')
-                        ->label('Content')
-                        ->rows(10),
+                    RichEditor::make('description')
+                        ->label('Content'),
 
                     FileUpload::make('image')
                         ->label('Thumbnail')
@@ -75,9 +76,9 @@ class ServiceResource extends Resource
                         ->label('Meta Title')
                         ->maxLength(100),
 
-                    TextInput::make('keywords')
+                    MetaKeywords::field('keywords')
                         ->label('Meta Keywords')
-                        ->maxLength(100),
+                        ->rule('max:100'),
 
                     Textarea::make('meta_description')
                         ->label('Meta Description')

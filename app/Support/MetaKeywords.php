@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Filament\Forms\Components\TagsInput;
+
 class MetaKeywords
 {
     /**
@@ -26,5 +28,23 @@ class MetaKeywords
     public static function join(mixed $state): string
     {
         return implode(', ', self::split($state));
+    }
+
+    /**
+     * The shared meta keywords field: one badge per keyword, stored in the
+     * same comma-separated format every resource already uses.
+     */
+    public static function field(string $name = 'meta_keywords'): TagsInput
+    {
+        return TagsInput::make($name)
+            ->afterStateHydrated(function (TagsInput $component): void {
+                $component->hydrateTags();
+
+                $component->state(self::split($component->getState()));
+            })
+            ->dehydrateStateUsing(fn ($state): string => self::join($state))
+            ->mutateStateForValidationUsing(fn ($state): string => self::join($state))
+            ->separator(',')
+            ->splitKeys([',']);
     }
 }

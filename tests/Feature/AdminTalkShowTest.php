@@ -160,9 +160,11 @@ test('admin can create a talk show template', function () {
         ->call('create')
         ->assertHasNoFormErrors();
 
+    // The template body is edited with the rich editor now, so it is
+    // stored as the HTML the editor produces.
     $this->assertDatabaseHas('templates', [
         'name' => 'Follow up',
-        'content' => 'Please send us your headshot.',
+        'content' => '<p>Please send us your headshot.</p>',
     ]);
 });
 

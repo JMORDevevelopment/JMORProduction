@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\MediaVideoResource\Pages\CreateMediaVideo;
 use App\Filament\Admin\Resources\MediaVideoResource\Pages\EditMediaVideo;
 use App\Filament\Admin\Resources\MediaVideoResource\Pages\ListMediaVideos;
 use App\Models\MediaVideo;
+use App\Support\MetaKeywords;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -14,6 +15,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -59,10 +61,9 @@ class MediaVideoResource extends Resource
                         ->unique(ignoreRecord: true)
                         ->dehydrated(),
 
-                    Textarea::make('description')
+                    RichEditor::make('description')
                         ->required()
-                        ->label('Content')
-                        ->rows(10),
+                        ->label('Content'),
 
                     TextInput::make('video_link')
                         ->label('Video URL')
@@ -79,7 +80,7 @@ class MediaVideoResource extends Resource
                         ->label('Meta Title')
                         ->required(),
 
-                    TextInput::make('meta_keywords')
+                    MetaKeywords::field()
                         ->label('Meta Keywords')
                         ->required(),
 

@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\MediaResourceResource\Pages\CreateMediaResource
 use App\Filament\Admin\Resources\MediaResourceResource\Pages\EditMediaResource;
 use App\Filament\Admin\Resources\MediaResourceResource\Pages\ListMediaResources;
 use App\Models\MediaResource;
+use App\Support\MetaKeywords;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -15,6 +16,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -61,10 +63,9 @@ class MediaResourceResource extends Resource
                         ->unique(ignoreRecord: true)
                         ->dehydrated(),
 
-                    Textarea::make('description')
+                    RichEditor::make('description')
                         ->required()
-                        ->label('Content')
-                        ->rows(10),
+                        ->label('Content'),
 
                     FileUpload::make('image')
                         ->dehydrateStateUsing(fn ($state) => $state ?? '')
@@ -83,10 +84,9 @@ class MediaResourceResource extends Resource
                         ->label('Meta Title')
                         ->maxLength(255),
 
-                    TextInput::make('meta_keywords')
-                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                    MetaKeywords::field()
                         ->label('Meta Keywords')
-                        ->maxLength(255),
+                        ->rule('max:255'),
 
                     Textarea::make('meta_description')
                         ->dehydrateStateUsing(fn ($state) => $state ?? '')

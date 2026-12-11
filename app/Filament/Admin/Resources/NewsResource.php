@@ -15,8 +15,8 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -80,10 +80,9 @@ class NewsResource extends Resource
                         ->numeric()
                         ->default(0),
 
-                    Textarea::make('description')
+                    RichEditor::make('description')
                         ->required()
-                        ->label('Content')
-                        ->rows(10),
+                        ->label('Content'),
 
                     FileUpload::make('image')
                         ->dehydrateStateUsing(fn ($state) => $state ?? '')
