@@ -2,22 +2,26 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\NewsResource\Pages\CreateNews;
 use App\Filament\Admin\Resources\NewsResource\Pages\EditNews;
 use App\Filament\Admin\Resources\NewsResource\Pages\ListNews;
 use App\Models\News;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
@@ -44,54 +48,54 @@ class NewsResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Title')
-                    ->required()
-                    ->maxLength(250)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', Str::slug($state));
-                    }),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Title')
+                        ->required()
+                        ->maxLength(250)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function ($set, $state) {
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated(),
 
-                Select::make('type')
-                    ->label('Type')
-                    ->options([
-                        'news' => 'News',
-                        'video' => 'Video',
-                        'article' => 'Article',
-                    ])
-                    ->default('news')
-                    ->required(),
+                    Select::make('type')
+                        ->label('Type')
+                        ->options([
+                            'news' => 'News',
+                            'video' => 'Video',
+                            'article' => 'Article',
+                        ])
+                        ->default('news')
+                        ->required(),
 
-                TextInput::make('priority')
-                    ->label('Priority')
-                    ->numeric()
-                    ->default(0),
+                    TextInput::make('priority')
+                        ->label('Priority')
+                        ->numeric()
+                        ->default(0),
 
-                Textarea::make('description')
-                    ->required()
-                    ->label('Content')
-                    ->rows(10),
+                    RichEditor::make('description')
+                        ->required()
+                        ->label('Content'),
 
-                FileUpload::make('image')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Thumbnail')
-                    ->directory('uploads/news')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                    FileUpload::make('image')
+                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                        ->label('Thumbnail')
+                        ->directory('uploads/news')
+                        ->disk('public_direct')
+                        ->image()
+                        ->columnSpanFull(),
 
-                DateTimePicker::make('published')
-                    ->label('Published')
-                    ->default(now()),
+                    DateTimePicker::make('published')
+                        ->label('Published')
+                        ->default(now()),
+                ]),
             ]);
     }
 
@@ -124,7 +128,7 @@ class NewsResource extends Resource
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->sortable(),
             ])
             ->defaultSort('news_id', 'desc')
@@ -137,9 +141,18 @@ class NewsResource extends Resource
                         'article' => 'Article',
                     ]),
             ])
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

@@ -2,15 +2,18 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\TalkShowSettingResource\Pages\CreateTalkShowSetting;
 use App\Filament\Admin\Resources\TalkShowSettingResource\Pages\EditTalkShowSetting;
 use App\Filament\Admin\Resources\TalkShowSettingResource\Pages\ListTalkShowSettings;
 use App\Models\TalkShowSetting;
+use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 /**
@@ -42,13 +45,15 @@ class TalkShowSettingResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('price')
-                    ->label('Price')
-                    ->required(),
+                AdminFormLayout::auto([
+                    TextInput::make('price')
+                        ->label('Price')
+                        ->required(),
 
-                TextInput::make('question')
-                    ->label('Question')
-                    ->required(),
+                    TextInput::make('question')
+                        ->label('Question')
+                        ->required(),
+                ]),
             ]);
     }
 
@@ -69,6 +74,10 @@ class TalkShowSettingResource extends Resource
                     ->searchable(),
             ])
             ->defaultSort('id', 'asc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
                 EditAction::make(),
             ]);

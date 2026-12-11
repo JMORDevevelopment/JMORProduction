@@ -2,11 +2,14 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\CategoryResource\Pages\CreateCategory;
 use App\Filament\Admin\Resources\CategoryResource\Pages\EditCategory;
 use App\Filament\Admin\Resources\CategoryResource\Pages\ListCategories;
 use App\Models\Category;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -17,6 +20,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -40,35 +44,37 @@ class CategoryResource extends Resource
     {
         return $form
             ->schema([
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required()
-                    ->maxLength(30)
-                    ->trim(),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required()
+                        ->maxLength(30)
+                        ->trim(),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->trim()
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated()
-                    ->afterStateUpdated(function (mixed $operation, ?string $state, Set $set): void {
-                        if ($operation !== 'create') {
-                            return;
-                        }
-                        $set('link', Str::slug($state));
-                    }),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->trim()
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated()
+                        ->afterStateUpdated(function (mixed $operation, ?string $state, Set $set): void {
+                            if ($operation !== 'create') {
+                                return;
+                            }
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('priority')
-                    ->label('Priority')
-                    ->numeric()
-                    ->minValue(0)
-                    ->default(0),
+                    TextInput::make('priority')
+                        ->label('Priority')
+                        ->numeric()
+                        ->minValue(0)
+                        ->default(0),
 
-                Toggle::make('menu_status')
-                    ->label('Show in Menu')
-                    ->default(false),
+                    Toggle::make('menu_status')
+                        ->label('Show in Menu')
+                        ->default(false),
+                ]),
             ]);
     }
 
@@ -97,9 +103,18 @@ class CategoryResource extends Resource
             ])
             ->defaultSort('priority')
             ->reorderable('priority')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

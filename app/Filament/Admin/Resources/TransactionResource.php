@@ -2,10 +2,13 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\TransactionResource\Pages\ListTransactions;
 use App\Filament\Admin\Resources\TransactionResource\Pages\ViewTransaction;
 use App\Models\Transaction;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ViewAction;
@@ -15,6 +18,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -46,24 +50,26 @@ class TransactionResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Transaction Details')
-                    ->schema([
-                        TextInput::make('order_id')
-                            ->label('Order ID')
-                            ->disabled(),
-                        TextInput::make('transaction_id')
-                            ->label('Transaction ID')
-                            ->disabled(),
-                        TextInput::make('checkout_type')
-                            ->label('Checkout Type')
-                            ->disabled(),
-                        TextInput::make('amount')
-                            ->label('Amount')
-                            ->disabled(),
-                        TextInput::make('auth_code')
-                            ->label('Auth Code')
-                            ->disabled(),
-                    ])->columns(2),
+                AdminFormLayout::auto([
+                    Section::make('Transaction Details')
+                        ->schema([
+                            TextInput::make('order_id')
+                                ->label('Order ID')
+                                ->disabled(),
+                            TextInput::make('transaction_id')
+                                ->label('Transaction ID')
+                                ->disabled(),
+                            TextInput::make('checkout_type')
+                                ->label('Checkout Type')
+                                ->disabled(),
+                            TextInput::make('amount')
+                                ->label('Amount')
+                                ->disabled(),
+                            TextInput::make('auth_code')
+                                ->label('Auth Code')
+                                ->disabled(),
+                        ])->columns(2),
+                ]),
             ]);
     }
 
@@ -86,7 +92,7 @@ class TransactionResource extends Resource
                     ->searchable(),
                 TextColumn::make('published')
                     ->label('Date')
-                    ->date('m-d-Y')
+                    ->date('m/d/Y')
                     ->sortable(),
                 TextColumn::make('amount')
                     ->label('Amount')
@@ -107,9 +113,18 @@ class TransactionResource extends Resource
                     }),
             ])
             ->filters([])
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                ViewAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([
@@ -128,7 +143,7 @@ class TransactionResource extends Resource
                             ->label('Invoice #'),
                         TextEntry::make('published')
                             ->label('Date')
-                            ->date('m-d-Y'),
+                            ->date('m/d/Y'),
                         TextEntry::make('user.full_name')
                             ->label('Customer Name'),
                     ])->columns(3),
@@ -158,7 +173,7 @@ class TransactionResource extends Resource
                             ->label('Transaction #'),
                         TextEntry::make('published')
                             ->label('Date')
-                            ->date('Y-m-d'),
+                            ->date('m/d/Y'),
                         TextEntry::make('order.status')
                             ->label('Status')
                             ->formatStateUsing(fn ($state): string => match ((int) $state) {

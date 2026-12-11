@@ -2,12 +2,15 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\UserResource\Pages\CreateUser;
 use App\Filament\Admin\Resources\UserResource\Pages\EditUser;
 use App\Filament\Admin\Resources\UserResource\Pages\ListUsers;
 use App\Models\User;
 use App\Models\UserGroup;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,6 +19,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
@@ -43,39 +47,41 @@ class UserResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('firstname')
-                    ->label('First Name')
-                    ->required()
-                    ->maxLength(300),
+                AdminFormLayout::auto([
+                    TextInput::make('firstname')
+                        ->label('First Name')
+                        ->required()
+                        ->maxLength(300),
 
-                TextInput::make('lastname')
-                    ->label('Last Name')
-                    ->required()
-                    ->maxLength(300),
+                    TextInput::make('lastname')
+                        ->label('Last Name')
+                        ->required()
+                        ->maxLength(300),
 
-                TextInput::make('email')
-                    ->label('Email')
-                    ->required()
-                    ->email()
-                    ->maxLength(96)
-                    ->unique(ignoreRecord: true),
+                    TextInput::make('email')
+                        ->label('Email')
+                        ->required()
+                        ->email()
+                        ->maxLength(96)
+                        ->unique(ignoreRecord: true),
 
-                TextInput::make('password')
-                    ->label('Password')
-                    ->password()
-                    ->revealable()
-                    ->required(fn (string $operation): bool => $operation === 'create')
-                    ->nullable(fn (string $operation): bool => $operation === 'edit')
-                    ->minLength(8)
-                    ->maxLength(255)
-                    ->helperText('Leave blank on edit to keep the current password.')
-                    ->dehydrateStateUsing(fn ($state): ?string => filled($state) ? bcrypt($state) : null),
+                    TextInput::make('password')
+                        ->label('Password')
+                        ->password()
+                        ->revealable()
+                        ->required(fn (string $operation): bool => $operation === 'create')
+                        ->nullable(fn (string $operation): bool => $operation === 'edit')
+                        ->minLength(8)
+                        ->maxLength(255)
+                        ->helperText('Leave blank on edit to keep the current password.')
+                        ->dehydrateStateUsing(fn ($state): ?string => filled($state) ? bcrypt($state) : null),
 
-                Select::make('user_group_id')
-                    ->label('User Group')
-                    ->options(fn (): array => UserGroup::orderBy('user_group_id')->pluck('name', 'user_group_id')->all())
-                    ->default(1)
-                    ->required(),
+                    Select::make('user_group_id')
+                        ->label('User Group')
+                        ->options(fn (): array => UserGroup::orderBy('user_group_id')->pluck('name', 'user_group_id')->all())
+                        ->default(1)
+                        ->required(),
+                ]),
             ]);
     }
 
@@ -104,7 +110,7 @@ class UserResource extends Resource
 
                 TextColumn::make('date_added')
                     ->label('Registered')
-                    ->date()
+                    ->date('m/d/Y')
                     ->sortable(),
             ])
             ->defaultSort('user_id', 'desc')
@@ -113,9 +119,18 @@ class UserResource extends Resource
                     ->label('Group')
                     ->options(fn (): array => UserGroup::pluck('name', 'user_group_id')->all()),
             ])
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

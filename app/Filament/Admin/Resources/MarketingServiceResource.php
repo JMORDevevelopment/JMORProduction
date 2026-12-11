@@ -2,11 +2,14 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\MarketingServiceResource\Pages\CreateMarketingService;
 use App\Filament\Admin\Resources\MarketingServiceResource\Pages\EditMarketingService;
 use App\Filament\Admin\Resources\MarketingServiceResource\Pages\ListMarketingServices;
 use App\Models\MarketingService;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -14,6 +17,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 /**
@@ -43,23 +47,25 @@ class MarketingServiceResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('product_code')
-                    ->label('Product Code')
-                    ->required(),
+                AdminFormLayout::auto([
+                    TextInput::make('product_code')
+                        ->label('Product Code')
+                        ->required(),
 
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required(),
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required(),
 
-                TextInput::make('description')
-                    ->label('Description')
-                    ->required(),
+                    TextInput::make('description')
+                        ->label('Description')
+                        ->required(),
 
-                TextInput::make('question')
-                    ->label('Question'),
+                    TextInput::make('question')
+                        ->label('Question'),
 
-                TextInput::make('price')
-                    ->label('Price'),
+                    TextInput::make('price')
+                        ->label('Price'),
+                ]),
             ]);
     }
 
@@ -92,9 +98,18 @@ class MarketingServiceResource extends Resource
                     ->label('Price'),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

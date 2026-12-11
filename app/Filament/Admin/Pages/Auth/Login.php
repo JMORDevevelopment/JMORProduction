@@ -26,6 +26,7 @@ use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Stephenjude\FilamentTwoFactorAuthentication\TwoFactorAuthenticationProvider;
+use Throwable;
 
 class Login extends SimplePage
 {
@@ -61,7 +62,34 @@ class Login extends SimplePage
         }
 
         $data = $this->form->getState();
-        $email = $data['email'];
+
+        if ($this->isMultiFactorChallengePending()) {
+            return $this->authenticateMultiFactorChallenge($data);
+        }
+
+        return $this->authenticateCredentials($data);
+    }
+
+    /**
+     * Whether the form is currently showing the two-factor challenge
+     * instead of the credentials step.
+     */
+    protected function isMultiFactorChallengePending(): bool
+    {
+        return filled($this->userUndertakingMultiFactorAuthentication);
+    }
+
+    /**
+     * Step 1 – identify the account and satisfy its primary credential.
+     *
+     * Returns null when a two-factor challenge has just been staged, so the
+     * caller stays on the form and the challenge fields render instead.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function authenticateCredentials(array $data): ?LoginResponse
+    {
+        $email = $data['email'] ?? '';
 
         if (blank($email)) {
             $this->throwValidationExceptionWithMessage('data.email', 'Please enter your email address.');
@@ -77,42 +105,40 @@ class Login extends SimplePage
 
         // Use the admin's configured auth mode. This is resolved server-side
         // only — the form never reveals which mode an account uses.
-        $authMode = $user->auth_mode ?? 'both';
+        $authMode = $this->resolveAuthMode($user);
 
-        if (! in_array($authMode, ['password', '2fa', 'both'])) {
-            $authMode = 'both';
+        // Primary credential. The "2fa" mode authenticates with a one-time
+        // code alone, so no password is checked for it.
+        if ($authMode !== '2fa') {
+            $password = $data['password'] ?? '';
+
+            if (blank($password) || ! $user->validatePassword($password)) {
+                event(new Failed('admin', $user, ['email' => $email]));
+
+                $this->throwFailureValidationException();
+            }
         }
 
-        // Mode: password only (no 2FA)
-        if ($authMode === 'password') {
-            return $this->authenticateWithPasswordOnly($user, $data);
-        }
-
-        // Mode: 2FA only (no password)
-        if ($authMode === '2fa') {
-            return $this->authenticateWith2faOnly($user, $data);
-        }
-
-        // Mode: both (password + 2FA)
-        return $this->authenticateWithBoth($user, $data);
-    }
-
-    protected function authenticateWithPasswordOnly(Authenticatable $user, array $data): ?LoginResponse
-    {
-        $password = $data['password'] ?? '';
-        $remember = $data['remember'] ?? false;
-
-        if (blank($password) || ! $user->validatePassword($password)) {
-            event(new Failed('admin', $user, ['email' => $data['email']]));
+        if ($authMode === '2fa' && ! $user->hasEnabledTwoFactorAuthentication()) {
+            event(new Failed('admin', $user, ['email' => $email]));
 
             $this->throwFailureValidationException();
         }
 
-        $credentials = ['email' => $data['email'], 'password' => $password];
+        // Stage the challenge only once the primary credential has been
+        // satisfied — never before, so the form cannot disclose that an
+        // account exists or has two-factor authentication enabled.
+        if ($authMode !== 'password' && $user->hasEnabledTwoFactorAuthentication()) {
+            $this->userUndertakingMultiFactorAuthentication = encrypt($user->getAuthIdentifier());
+
+            return null;
+        }
+
+        $credentials = ['email' => $email, 'password' => $data['password'] ?? ''];
 
         if (! Filament::auth()->attemptWhen($credentials, function (Authenticatable $user): bool {
             return $user->canAccessPanel(Filament::getCurrentOrDefaultPanel());
-        }, $remember)) {
+        }, (bool) ($data['remember'] ?? false))) {
             $this->throwFailureValidationException();
         }
 
@@ -121,92 +147,80 @@ class Login extends SimplePage
         return app(LoginResponse::class);
     }
 
-    protected function authenticateWith2faOnly(Authenticatable $user, array $data): ?LoginResponse
+    /**
+     * Step 2 – validate the one-time or recovery code for the account whose
+     * primary credential was already satisfied in {@see authenticateCredentials()}.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function authenticateMultiFactorChallenge(array $data): LoginResponse
     {
-        if (! $user->hasEnabledTwoFactorAuthentication()) {
+        try {
+            $userId = decrypt($this->userUndertakingMultiFactorAuthentication);
+        } catch (Throwable $exception) {
+            $this->userUndertakingMultiFactorAuthentication = null;
+
             $this->throwFailureValidationException();
         }
 
-        $codeType = $data['code_type'] ?? 'otp';
+        $adminProvider = Filament::auth()->getProvider();
+        $user = $adminProvider->retrieveById($userId);
 
-        if ($codeType === 'recovery') {
-            $valid = $this->validateRecoveryCodeSilently($user, $data);
-        } else {
-            $valid = $this->validateOtpCodeSilently($user, $data);
+        if (! $user) {
+            $this->userUndertakingMultiFactorAuthentication = null;
+
+            $this->throwFailureValidationException();
         }
+
+        $usesRecoveryCode = ($data['code_type'] ?? 'otp') === 'recovery';
+
+        $valid = $usesRecoveryCode
+            ? $this->validateRecoveryCodeSilently($user, $data)
+            : $this->validateOtpCodeSilently($user, $data);
 
         // Uniform failure so the response never discloses whether the account
         // exists or which authentication mode it uses.
         if (! $valid) {
-            event(new Failed('admin', $user, ['email' => $data['email']]));
+            event(new Failed('admin', $user, ['email' => $user->email]));
 
-            $this->throwFailureValidationException();
+            $this->throwValidationExceptionWithMessage(
+                $usesRecoveryCode ? 'data.recovery_code' : 'data.otp_code',
+                $usesRecoveryCode
+                    ? 'The provided recovery code is invalid.'
+                    : 'The provided authenticator code is invalid.',
+            );
         }
 
         // Check panel access
         if (! $user->canAccessPanel(Filament::getCurrentOrDefaultPanel())) {
+            $this->userUndertakingMultiFactorAuthentication = null;
+
             $this->throwFailureValidationException();
         }
 
         // The 2FA challenge has been satisfied on this request.
         $user->setTwoFactorChallengePassed();
 
-        // Log in directly since OTP/recovery code already validated
+        // Log in directly since the code was already validated — the password
+        // field is no longer part of the form at this step.
         Filament::auth()->login($user, false);
         $this->completeLogin();
 
         return app(LoginResponse::class);
     }
 
-    protected function authenticateWithBoth(Authenticatable $user, array $data): ?LoginResponse
+    /**
+     * @return 'password'|'2fa'|'both'
+     */
+    protected function resolveAuthMode(Authenticatable $user): string
     {
-        $password = $data['password'] ?? '';
-        $remember = $data['remember'] ?? false;
+        $authMode = $user->auth_mode ?? 'both';
 
-        // Step 1: Validate password. Failures are reported with the same
-        // generic message as every other credential failure.
-        if (blank($password) || ! $user->validatePassword($password)) {
-            event(new Failed('admin', $user, ['email' => $data['email']]));
-
-            $this->throwFailureValidationException();
+        if (! in_array($authMode, ['password', '2fa', 'both'], true)) {
+            return 'both';
         }
 
-        // Step 2: Validate 2FA if enabled. The password was correct at this
-        // point, so field-specific feedback no longer leaks account state.
-        if ($user->hasEnabledTwoFactorAuthentication()) {
-            $codeType = $data['code_type'] ?? 'otp';
-
-            if ($codeType === 'recovery') {
-                if (! $this->validateRecoveryCodeSilently($user, $data)) {
-                    event(new Failed('admin', $user, ['email' => $data['email']]));
-
-                    $this->throwValidationExceptionWithMessage('data.recovery_code', 'The provided recovery code is invalid.');
-                }
-
-                $user->setTwoFactorChallengePassed();
-            } else {
-                if (! $this->validateOtpCodeSilently($user, $data)) {
-                    event(new Failed('admin', $user, ['email' => $data['email']]));
-
-                    $this->throwValidationExceptionWithMessage('data.otp_code', 'The provided authenticator code is invalid.');
-                }
-
-                $user->setTwoFactorChallengePassed();
-            }
-        }
-
-        // Step 3: Log in
-        $credentials = ['email' => $data['email'], 'password' => $password];
-
-        if (! Filament::auth()->attemptWhen($credentials, function (Authenticatable $user): bool {
-            return $user->canAccessPanel(Filament::getCurrentOrDefaultPanel());
-        }, $remember)) {
-            $this->throwFailureValidationException();
-        }
-
-        $this->completeLogin();
-
-        return app(LoginResponse::class);
+        return $authMode;
     }
 
     /**
@@ -286,19 +300,22 @@ class Login extends SimplePage
                     ->maxLength(255)
                     ->trim()
                     ->autocomplete()
-                    ->autofocus(),
+                    ->autofocus()
+                    ->visible(fn (): bool => ! $this->isMultiFactorChallengePending()),
 
                 Placeholder::make('info')
                     ->hiddenLabel()
                     ->content('Enter your credentials to sign in.')
-                    ->visible(fn (): bool => filled($this->data['email'] ?? null)),
+                    ->visible(fn (): bool => ! $this->isMultiFactorChallengePending()
+                        && filled($this->data['email'] ?? null)),
 
                 TextInput::make('password')
                     ->label('Password')
                     ->password()
                     ->revealable(filament()->arePasswordsRevealable())
                     ->autocomplete('current-password')
-                    ->maxLength(255),
+                    ->maxLength(255)
+                    ->visible(fn (): bool => ! $this->isMultiFactorChallengePending()),
 
                 Radio::make('code_type')
                     ->label('Verification')
@@ -308,23 +325,27 @@ class Login extends SimplePage
                     ])
                     ->default('otp')
                     ->live()
-                    ->inline(),
+                    ->inline()
+                    ->visible(fn (): bool => $this->isMultiFactorChallengePending()),
 
                 TextInput::make('otp_code')
                     ->label('Authenticator Code')
                     ->length(6)
                     ->maxLength(6)
                     ->autocomplete('one-time-code')
-                    ->visible(fn (Get $get): bool => ($get('code_type') ?? 'otp') !== 'recovery'),
+                    ->visible(fn (Get $get): bool => $this->isMultiFactorChallengePending()
+                        && ($get('code_type') ?? 'otp') !== 'recovery'),
 
                 TextInput::make('recovery_code')
                     ->label('Recovery Code')
                     ->maxLength(255)
                     ->autocomplete('one-time-code')
-                    ->visible(fn (Get $get): bool => ($get('code_type') ?? 'otp') === 'recovery'),
+                    ->visible(fn (Get $get): bool => $this->isMultiFactorChallengePending()
+                        && ($get('code_type') ?? 'otp') === 'recovery'),
 
                 Checkbox::make('remember')
-                    ->label('Remember me'),
+                    ->label('Remember me')
+                    ->visible(fn (): bool => ! $this->isMultiFactorChallengePending()),
             ]);
     }
 

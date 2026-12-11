@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\PackageResource\Pages\CreatePackage;
 use App\Filament\Admin\Resources\PackageResource\Pages\EditPackage;
 use App\Filament\Admin\Resources\PackageResource\Pages\ListPackages;
@@ -9,14 +10,16 @@ use App\Filament\Admin\Resources\PackageResource\RelationManagers\ServerPricesRe
 use App\Filament\Admin\Resources\PackageResource\RelationManagers\SystemPricesRelationManager;
 use App\Models\Category;
 use App\Models\Package;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -24,6 +27,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
@@ -47,98 +51,99 @@ class PackageResource extends Resource
     {
         return $form
             ->schema([
-                TextInput::make('name')
-                    ->label('Short Title')
-                    ->required()
-                    ->maxLength(255)
-                    ->trim()
-                    ->columnSpanFull(),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Short Title')
+                        ->required()
+                        ->maxLength(255)
+                        ->trim()
+                        ->columnSpanFull(),
 
-                TextInput::make('heading')
-                    ->label('Full Title')
-                    ->required()
-                    ->maxLength(255)
-                    ->trim(),
+                    TextInput::make('heading')
+                        ->label('Full Title')
+                        ->required()
+                        ->maxLength(255)
+                        ->trim(),
 
-                TextInput::make('priority')
-                    ->label('Priority')
-                    ->numeric()
-                    ->minValue(0)
-                    ->default(0),
+                    TextInput::make('priority')
+                        ->label('Priority')
+                        ->numeric()
+                        ->minValue(0)
+                        ->default(0),
 
-                TextInput::make('discount')
-                    ->label('Discount (%)')
-                    ->numeric()
-                    ->minValue(0)
-                    ->maxValue(100)
-                    ->default(0),
+                    TextInput::make('discount')
+                        ->label('Discount (%)')
+                        ->numeric()
+                        ->minValue(0)
+                        ->maxValue(100)
+                        ->default(0),
 
-                Select::make('category_name')
-                    ->label('Category')
-                    ->options(fn () => Category::pluck('name', 'link'))
-                    ->required()
-                    ->searchable(),
+                    Select::make('category_name')
+                        ->label('Category')
+                        ->options(fn () => Category::pluck('name', 'link'))
+                        ->required()
+                        ->searchable(),
 
-                Toggle::make('status')
-                    ->label('Active')
-                    ->default(true),
+                    Toggle::make('status')
+                        ->label('Active')
+                        ->default(true),
 
-                Textarea::make('description')
-                    ->label('Description')
-                    ->columnSpanFull(),
+                    RichEditor::make('description')
+                        ->label('Description')
+                        ->columnSpanFull(),
 
-                FileUpload::make('image')
-                    ->label('Thumbnail')
-                    ->directory('uploads/packages')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                    FileUpload::make('image')
+                        ->label('Thumbnail')
+                        ->directory('uploads/packages')
+                        ->image()
+                        ->columnSpanFull(),
 
-                Repeater::make('serverPrices')
-                    ->label('Server Plan Pricing')
-                    ->schema([
-                        TextInput::make('pack_price')
-                            ->label('Price')
-                            ->numeric()
-                            ->minValue(0)
-                            ->prefix('$'),
+                    Repeater::make('serverPrices')
+                        ->label('Server Plan Pricing')
+                        ->schema([
+                            TextInput::make('pack_price')
+                                ->label('Price')
+                                ->numeric()
+                                ->minValue(0)
+                                ->prefix('$'),
 
-                        TextInput::make('from_qty')
-                            ->label('From Qty')
-                            ->numeric()
-                            ->minValue(1),
+                            TextInput::make('from_qty')
+                                ->label('From Qty')
+                                ->numeric()
+                                ->minValue(1),
 
-                        TextInput::make('to_qty')
-                            ->label('To Qty')
-                            ->numeric()
-                            ->minValue(1),
-                    ])
-                    ->columns(3)
-                    ->addActionLabel('Add Server Price Tier')
-                    ->columnSpanFull(),
+                            TextInput::make('to_qty')
+                                ->label('To Qty')
+                                ->numeric()
+                                ->minValue(1),
+                        ])
+                        ->columns(3)
+                        ->addActionLabel('Add Server Price Tier')
+                        ->columnSpanFull(),
 
-                Repeater::make('systemPrices')
-                    ->label('Workstation Plan Pricing')
-                    ->schema([
-                        TextInput::make('system_price')
-                            ->label('Price')
-                            ->numeric()
-                            ->minValue(0)
-                            ->prefix('$'),
+                    Repeater::make('systemPrices')
+                        ->label('Workstation Plan Pricing')
+                        ->schema([
+                            TextInput::make('system_price')
+                                ->label('Price')
+                                ->numeric()
+                                ->minValue(0)
+                                ->prefix('$'),
 
-                        TextInput::make('from_qty')
-                            ->label('From Qty')
-                            ->numeric()
-                            ->minValue(1),
+                            TextInput::make('from_qty')
+                                ->label('From Qty')
+                                ->numeric()
+                                ->minValue(1),
 
-                        TextInput::make('to_qty')
-                            ->label('To Qty')
-                            ->numeric()
-                            ->minValue(1),
-                    ])
-                    ->columns(3)
-                    ->addActionLabel('Add Workstation Price Tier')
-                    ->columnSpanFull(),
+                            TextInput::make('to_qty')
+                                ->label('To Qty')
+                                ->numeric()
+                                ->minValue(1),
+                        ])
+                        ->columns(3)
+                        ->addActionLabel('Add Workstation Price Tier')
+                        ->columnSpanFull(),
+                ]),
             ]);
     }
 
@@ -191,9 +196,18 @@ class PackageResource extends Resource
                         0 => 'Inactive',
                     ]),
             ])
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

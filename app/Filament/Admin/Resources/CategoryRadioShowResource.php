@@ -2,11 +2,14 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\CreateCategoryRadioShow;
 use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\EditCategoryRadioShow;
 use App\Filament\Admin\Resources\CategoryRadioShowResource\Pages\ListCategoryRadioShows;
 use App\Models\CategoryRadioShow;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -20,6 +23,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
@@ -44,54 +48,55 @@ class CategoryRadioShowResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('title')
-                    ->label('Title')
-                    ->required()
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', Str::slug($state));
-                    }),
+                AdminFormLayout::auto([
+                    TextInput::make('title')
+                        ->label('Title')
+                        ->required()
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function ($set, $state) {
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('sub_title')
-                    ->required()
-                    ->label('Subtitle')
-                    ->maxLength(255),
+                    TextInput::make('sub_title')
+                        ->required()
+                        ->label('Subtitle')
+                        ->maxLength(255),
 
-                Textarea::make('description')
-                    ->required()
-                    ->label('Description')
-                    ->rows(5),
+                    Textarea::make('description')
+                        ->required()
+                        ->label('Description')
+                        ->rows(5),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated(),
 
-                Select::make('parent_id')
-                    ->label('Parent Category')
-                    ->relationship('parent', 'title')
-                    ->searchable()
-                    ->preload()
-                    ->placeholder('None (Top Level)'),
+                    Select::make('parent_id')
+                        ->label('Parent Category')
+                        ->relationship('parent', 'title')
+                        ->searchable()
+                        ->preload()
+                        ->placeholder('None (Top Level)'),
 
-                Toggle::make('menu_status')
-                    ->label('Show in Menu')
-                    ->default(true),
+                    Toggle::make('menu_status')
+                        ->label('Show in Menu')
+                        ->default(true),
 
-                FileUpload::make('image')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Image')
-                    ->directory('uploads/category_radio_show')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                    FileUpload::make('image')
+                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                        ->label('Image')
+                        ->directory('uploads/category_radio_show')
+                        ->disk('public_direct')
+                        ->image()
+                        ->columnSpanFull(),
 
-                DateTimePicker::make('published')
-                    ->label('Published')
-                    ->default(now()),
+                    DateTimePicker::make('published')
+                        ->label('Published')
+                        ->default(now()),
+                ]),
             ]);
     }
 
@@ -122,7 +127,7 @@ class CategoryRadioShowResource extends Resource
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
@@ -134,9 +139,18 @@ class CategoryRadioShowResource extends Resource
                         0 => 'Hidden',
                     ]),
             ])
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

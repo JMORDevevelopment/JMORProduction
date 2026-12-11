@@ -2,11 +2,14 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\UserGroupResource\Pages\CreateUserGroup;
 use App\Filament\Admin\Resources\UserGroupResource\Pages\EditUserGroup;
 use App\Filament\Admin\Resources\UserGroupResource\Pages\ListUserGroups;
 use App\Models\UserGroup;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -14,6 +17,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class UserGroupResource extends Resource
@@ -40,10 +44,12 @@ class UserGroupResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required()
-                    ->maxLength(64),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required()
+                        ->maxLength(64),
+                ]),
             ]);
     }
 
@@ -61,9 +67,18 @@ class UserGroupResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('user_group_id', 'asc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

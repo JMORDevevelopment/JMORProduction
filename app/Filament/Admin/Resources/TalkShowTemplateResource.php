@@ -2,19 +2,23 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\TalkShowTemplateResource\Pages\CreateTalkShowTemplate;
 use App\Filament\Admin\Resources\TalkShowTemplateResource\Pages\EditTalkShowTemplate;
 use App\Filament\Admin\Resources\TalkShowTemplateResource\Pages\ListTalkShowTemplates;
 use App\Models\TalkShowTemplate;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 /**
@@ -43,14 +47,15 @@ class TalkShowTemplateResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required(),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required(),
 
-                Textarea::make('content')
-                    ->label('Content')
-                    ->required()
-                    ->rows(12),
+                    RichEditor::make('content')
+                        ->label('Content')
+                        ->required(),
+                ]),
             ]);
     }
 
@@ -71,9 +76,18 @@ class TalkShowTemplateResource extends Resource
                     ->limit(80),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

@@ -2,17 +2,21 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\MenuGroupResource\Pages\CreateMenuGroup;
 use App\Filament\Admin\Resources\MenuGroupResource\Pages\EditMenuGroup;
 use App\Filament\Admin\Resources\MenuGroupResource\Pages\ListMenuGroups;
 use App\Models\Menu;
 use App\Models\MenuGroup;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class MenuGroupResource extends Resource
@@ -39,10 +43,12 @@ class MenuGroupResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('title')
-                    ->label('Title')
-                    ->required()
-                    ->maxLength(255),
+                AdminFormLayout::auto([
+                    TextInput::make('title')
+                        ->label('Title')
+                        ->required()
+                        ->maxLength(255),
+                ]),
             ]);
     }
 
@@ -65,14 +71,23 @@ class MenuGroupResource extends Resource
                     ->placeholder('0'),
             ])
             ->defaultSort('id', 'asc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                // CI blocks deleting group 1 and removes the group's menus.
-                DeleteAction::make()
-                    ->visible(fn (MenuGroup $record): bool => $record->getKey() !== 1)
-                    ->after(function (MenuGroup $record): void {
-                        Menu::where('group_id', $record->getKey())->delete();
-                    }),
+                ActionGroup::make([
+                    EditAction::make(),
+                    // CI blocks deleting group 1 and removes the group's menus.
+                    DeleteAction::make()
+                        ->visible(fn (MenuGroup $record): bool => $record->getKey() !== 1)
+                        ->after(function (MenuGroup $record): void {
+                            Menu::where('group_id', $record->getKey())->delete();
+                        }),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ]);
     }
 

@@ -2,11 +2,14 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\ContactUsResource\Pages\CreateContactUs;
 use App\Filament\Admin\Resources\ContactUsResource\Pages\EditContactUs;
 use App\Filament\Admin\Resources\ContactUsResource\Pages\ListContactUs;
 use App\Models\ContactUs;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -17,6 +20,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class ContactUsResource extends Resource
@@ -43,66 +47,68 @@ class ContactUsResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required()
-                    ->maxLength(80),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required()
+                        ->maxLength(80),
 
-                TextInput::make('email')
-                    ->label('Email')
-                    ->required()
-                    ->email()
-                    ->maxLength(50),
+                    TextInput::make('email')
+                        ->label('Email')
+                        ->required()
+                        ->email()
+                        ->maxLength(50),
 
-                TextInput::make('phone')
-                    ->label('Phone')
-                    ->maxLength(50),
+                    TextInput::make('phone')
+                        ->label('Phone')
+                        ->maxLength(50),
 
-                TextInput::make('reason')
-                    ->label('Reason')
-                    ->maxLength(100),
+                    TextInput::make('reason')
+                        ->label('Reason')
+                        ->maxLength(100),
 
-                Select::make('assessment_scope')
-                    ->label('Assessment Scope')
-                    ->options([
-                        'residential' => 'Residential',
-                        'business' => 'Business',
-                    ])
-                    ->visible(fn (Get $get): bool => $get('reason') === 'Technology Assessment')
-                    ->nullable(),
+                    Select::make('assessment_scope')
+                        ->label('Assessment Scope')
+                        ->options([
+                            'residential' => 'Residential',
+                            'business' => 'Business',
+                        ])
+                        ->visible(fn (Get $get): bool => $get('reason') === 'Technology Assessment')
+                        ->nullable(),
 
-                TextInput::make('business_name')
-                    ->label('Business Name')
-                    ->maxLength(100)
-                    ->visible(fn (Get $get): bool => $get('assessment_scope') === 'business')
-                    ->nullable(),
+                    TextInput::make('business_name')
+                        ->label('Business Name')
+                        ->maxLength(100)
+                        ->visible(fn (Get $get): bool => $get('assessment_scope') === 'business')
+                        ->nullable(),
 
-                TextInput::make('business_type')
-                    ->label('Business Type')
-                    ->maxLength(100)
-                    ->visible(fn (Get $get): bool => $get('assessment_scope') === 'business')
-                    ->nullable(),
+                    TextInput::make('business_type')
+                        ->label('Business Type')
+                        ->maxLength(100)
+                        ->visible(fn (Get $get): bool => $get('assessment_scope') === 'business')
+                        ->nullable(),
 
-                Textarea::make('message')
-                    ->label('Message')
-                    ->rows(5),
+                    Textarea::make('message')
+                        ->label('Message')
+                        ->rows(5),
 
-                Select::make('status')
-                    ->label('Status')
-                    ->options([
-                        1 => 'New',
-                        0 => 'Preview',
-                    ])
-                    ->default(1)
-                    ->required(),
+                    Select::make('status')
+                        ->label('Status')
+                        ->options([
+                            1 => 'New',
+                            0 => 'Preview',
+                        ])
+                        ->default(1)
+                        ->required(),
 
-                TextInput::make('ip')
-                    ->label('IP')
-                    ->maxLength(255),
+                    TextInput::make('ip')
+                        ->label('IP')
+                        ->maxLength(255),
 
-                TextInput::make('date_time')
-                    ->label('Submitted')
-                    ->maxLength(50),
+                    TextInput::make('date_time')
+                        ->label('Submitted')
+                        ->maxLength(50),
+                ]),
             ]);
     }
 
@@ -156,9 +162,18 @@ class ContactUsResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

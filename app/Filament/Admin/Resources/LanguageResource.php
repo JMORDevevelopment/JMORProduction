@@ -2,16 +2,20 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\LanguageResource\Pages\CreateLanguage;
 use App\Filament\Admin\Resources\LanguageResource\Pages\EditLanguage;
 use App\Filament\Admin\Resources\LanguageResource\Pages\ListLanguages;
 use App\Models\Language;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class LanguageResource extends Resource
@@ -38,14 +42,16 @@ class LanguageResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required()
-                    ->maxLength(255),
-                TextInput::make('code')
-                    ->label('Code')
-                    ->required()
-                    ->maxLength(5),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required()
+                        ->maxLength(255),
+                    TextInput::make('code')
+                        ->label('Code')
+                        ->required()
+                        ->maxLength(5),
+                ]),
             ]);
     }
 
@@ -68,9 +74,18 @@ class LanguageResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('language_id', 'asc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ]);
     }
 

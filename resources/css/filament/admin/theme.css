@@ -1,0 +1,674 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import './forms.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * JMOR admin shell theme.
+ *
+ * Everything in this file is global-shell or dashboard scoped. Resource
+ * pages (tables, forms, filters) are intentionally left alone and simply
+ * inherit the new colour tokens from the panel provider.
+ */
+
+:root {
+    --jmo-topbar-from: #2b7de9;
+    --jmo-topbar-to: #1b2340;
+    --jmo-brand: #1e73e8;
+    --jmo-page-bg: #eceff4;
+}
+
+/* ── Shell ─────────────────────────────────────────────────────────── */
+
+.fi-body {
+    background-color: var(--jmo-page-bg);
+}
+
+/* Slightly tighter gutters than Filament's 2rem so wide tables keep their room. */
+@media (min-width: 64rem) {
+    .fi-main {
+        padding-inline: 1.25rem;
+    }
+}
+
+.fi-topbar {
+    background-image: linear-gradient(90deg, var(--jmo-topbar-from) 0%, var(--jmo-topbar-to) 100%);
+    border-bottom: none;
+    box-shadow: 0 4px 18px -8px rgb(15 23 42 / 0.45);
+}
+
+/*
+ * Two problems on the gradient: the wordmark is dark navy (invisible against
+ * the #1b2340 end) and the red swoosh would vanish if the PNG were inverted to
+ * white. A small white plate keeps the real mark legible across the whole bar.
+ */
+.fi-topbar .fi-logo {
+    color: #fff;
+}
+
+/* Filament puts `fi-logo` on the <img> itself, so target it directly. */
+.fi-topbar img.fi-logo,
+.fi-topbar .fi-logo:not(img) img {
+    box-sizing: content-box;
+    background-color: #fff;
+    border-radius: 6px;
+    padding: 2px 8px;
+    box-shadow: 0 1px 3px rgb(15 23 42 / 0.35);
+}
+
+/* Keep the wordmark from crowding the bar's controls on phones. */
+@media (width < 40rem) {
+    .fi-topbar img.fi-logo {
+        height: 2rem !important;
+    }
+}
+
+/* Keep every topbar control readable on the gradient. */
+.fi-topbar .fi-icon-btn,
+.fi-topbar .fi-topbar-item-btn,
+.fi-topbar .fi-dropdown-trigger .fi-avatar {
+    color: #fff;
+}
+
+.fi-topbar .fi-icon-btn:hover,
+.fi-topbar .fi-topbar-item-btn:hover {
+    background-color: rgb(255 255 255 / 0.16);
+}
+
+/* Global search sits on the gradient too. */
+.fi-topbar .fi-input-wrp {
+    background-color: rgb(255 255 255 / 0.14);
+    border-color: rgb(255 255 255 / 0.25);
+    box-shadow: none;
+}
+
+.fi-topbar .fi-input-wrp input,
+.fi-topbar .fi-input-wrp .fi-input,
+.fi-topbar .fi-input-wrp svg {
+    color: #fff;
+}
+
+.fi-topbar .fi-input-wrp input::placeholder {
+    color: rgb(255 255 255 / 0.75);
+}
+
+/* "Back to Website" pill rendered through a panel render hook. */
+.jmo-back-to-site {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-inline: 0.5rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 9999px;
+    background-color: rgb(255 255 255 / 0.16);
+    color: #fff !important;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 150ms ease;
+}
+
+.jmo-back-to-site:hover {
+    background-color: rgb(255 255 255 / 0.28);
+}
+
+.jmo-back-to-site svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media (max-width: 640px) {
+    .jmo-back-to-site span {
+        display: none;
+    }
+}
+
+/* ── Brand block ──────────────────────────────────────────────────── */
+
+.fi-sidebar-header {
+    background-image: linear-gradient(135deg, var(--jmo-brand) 0%, #1558b0 100%);
+    box-shadow: 0 4px 14px -8px rgb(15 23 42 / 0.55);
+}
+
+.fi-sidebar-header .fi-logo,
+.fi-sidebar-header a {
+    color: #fff;
+}
+
+.fi-sidebar-header img {
+    filter: brightness(0) invert(1);
+}
+
+/* ── Sidebar ──────────────────────────────────────────────────────── */
+
+.fi-sidebar {
+    background-color: #fff;
+    border-inline-end: 1px solid #e2e8f0;
+}
+
+/*
+ * Sidebar width comes from the panel's `->sidebarWidth('250px')`, which Filament
+ * exposes as the single `--sidebar-width` variable used by the sidebar, the
+ * brand block, the content offset and the collapsed state.
+ */
+.fi-sidebar-item-btn {
+    min-height: 2.75rem;
+    border-radius: 0.625rem;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+/* Fixed-width icon column so every label starts at the same x position. */
+.fi-sidebar-item-icon {
+    flex: 0 0 auto;
+    width: 1.25rem;
+}
+
+/* Labels truncate with an ellipsis rather than overflowing the 250px rail. */
+.fi-sidebar-item-label {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+
+.fi-sidebar-item-btn:hover {
+    background-color: #f1f5fb;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: color-mix(in srgb, var(--jmo-brand) 12%, white);
+    box-shadow: inset 3px 0 0 var(--jmo-brand);
+    color: var(--jmo-brand);
+    font-weight: 600;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon {
+    color: var(--jmo-brand);
+}
+
+.fi-sidebar-group-label {
+    padding-inline: 0.75rem;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/*
+ * ── List pages ─────────────────────────────────────────────────────
+ *
+ * Scoped to elements that only exist inside a Filament table, so the
+ * dashboard, the create/edit pages and the shell are untouched. Palette
+ * values come from the shared `--af-*` tokens declared with the admin form
+ * styles, not from a second palette.
+ */
+
+.fi-ta-ctn {
+    border-radius: var(--af-radius-card);
+    background-color: var(--af-card);
+    box-shadow: var(--af-shadow);
+}
+
+/* Header row: light grey-blue, bold navy text, muted sort icons. */
+.fi-ta-table thead > tr > th {
+    background-color: var(--af-table-head);
+    border-bottom: 1px solid var(--af-border);
+    color: var(--af-navy);
+    font-weight: 600;
+}
+
+.fi-ta-table thead > tr > th .fi-icon {
+    color: var(--af-icon-muted);
+}
+
+.fi-ta-table thead > tr > th.fi-ta-header-cell-sorted,
+.fi-ta-table thead > tr > th.fi-ta-header-cell-sorted .fi-icon {
+    color: var(--af-primary);
+}
+
+/* Rows: comfortable padding, hairline separators, subtle hover. */
+.fi-ta-table tbody .fi-ta-row > td {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--af-border);
+    vertical-align: middle;
+}
+
+/*
+ * `.fi-ta-text` carries its own 16px block padding on top of the cell's, which
+ * stacked to 28px per side and pushed every row to 105px. The cell keeps the
+ * 12px vertical rhythm the spec asks for; the inner element only adds enough
+ * to land a single-line row at 61px.
+ */
+.fi-ta-table tbody .fi-ta-text {
+    padding-block: 0.375rem;
+}
+
+/* Long values wrap inside the card instead of forcing it wider. */
+.fi-ta-cell-content {
+    overflow-wrap: anywhere;
+}
+
+/*
+ * Title columns get a floor so the auto layout cannot squeeze them to a
+ * 144px sliver while the nowrap URL column takes the room.
+ */
+.fi-ta-cell-title {
+    min-width: 16rem;
+}
+
+/*
+ * One 80+ character link made the URL column 338px wide and pushed the table
+ * into a horizontal scrollbar at 1440px. The value is already shortened by
+ * ->limit(40) with a tooltip for the full text; this caps how much of that
+ * string the column is allowed to occupy.
+ */
+.fi-ta-table .fi-ta-cell-url .fi-ta-text {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Keep the select-all gutter, but stop it from eating 36px of the row. */
+.fi-ta-table .fi-ta-selection-cell {
+    padding-inline-start: 0.75rem;
+    width: 2.5rem;
+}
+
+/*
+ * A table that still cannot fit (the Menu Items list is ~400px over at 1024px)
+ * scrolls sideways inside its card. The select-all checkbox and the row actions
+ * are pinned so the two controls you reach for most never slide out of view,
+ * and they carry their own background so the columns underneath do not show
+ * through them.
+ */
+.fi-ta-table .fi-ta-selection-cell,
+.fi-ta-table td:has(> .fi-ta-actions) {
+    position: sticky;
+    z-index: 1;
+    background-color: var(--af-card);
+}
+
+.fi-ta-table .fi-ta-selection-cell {
+    left: 0;
+}
+
+/*
+ * A sticky cell is its own stacking context (z-index 1), so the actions
+ * dropdown inside it was painted below the sticky cells of every row after
+ * it, and only the sliver outside their 114px column could be clicked.
+ * Lifting the sticky cell that owns the open menu above its siblings keeps
+ * the column pinned while the panel sits above all rows and the header.
+ * Order: table cells < sticky cells (1) < header (2) < open dropdown (3).
+ */
+.fi-ta-table tbody .fi-ta-row:has(.fi-ta-actions [aria-expanded="true"]) > td:has(> .fi-ta-actions) {
+    z-index: 3;
+}
+
+/* The actions column sits one column over whenever a selection column exists. */
+.fi-ta-table tr:has(> .fi-ta-selection-cell) > td:has(> .fi-ta-actions) {
+    left: 2.5rem;
+}
+
+.fi-ta-table tr:not(:has(> .fi-ta-selection-cell)) > td:has(> .fi-ta-actions) {
+    left: 0;
+}
+
+/* Header pins take the header tint rather than the card tint. */
+.fi-ta-table thead > tr > .fi-ta-selection-cell,
+.fi-ta-table thead > tr > .fi-ta-actions-header-cell {
+    position: sticky;
+    z-index: 2;
+    background-color: var(--af-table-head);
+}
+
+.fi-ta-table thead > tr > .fi-ta-selection-cell {
+    left: 0;
+}
+
+.fi-ta-table thead > tr:has(> .fi-ta-selection-cell) > .fi-ta-actions-header-cell {
+    left: 2.5rem;
+}
+
+.fi-ta-table thead > tr:not(:has(> .fi-ta-selection-cell)) > .fi-ta-actions-header-cell {
+    left: 0;
+}
+
+.fi-ta-table tbody .fi-ta-row:hover > td {
+    background-color: var(--af-row-hover);
+}
+
+.fi-ta-table tbody .fi-ta-row:last-child > td {
+    border-bottom: 0;
+}
+
+/* Search and per-page controls match the create/edit field styling. */
+.fi-ta .fi-input-wrp,
+.fi-ta .fi-select-input {
+    border-radius: var(--af-radius-control);
+}
+
+.fi-ta .fi-input-wrp:focus-within {
+    box-shadow: var(--af-focus-ring);
+}
+
+/* Toolbar search matches the 44px filter controls. */
+.fi-ta .fi-ta-header-toolbar .fi-input-wrp {
+    min-height: 2.75rem;
+}
+
+/* Pagination: rounded, brand-blue active page, muted disabled pages. */
+.fi-ta .fi-pagination-items {
+    border-radius: var(--af-radius-control);
+}
+
+.fi-ta .fi-pagination-item.fi-active .fi-pagination-item-btn {
+    background-color: var(--af-primary);
+}
+
+.fi-ta .fi-pagination-item.fi-active .fi-pagination-item-label {
+    color: #fff;
+}
+
+.fi-ta .fi-pagination-item.fi-disabled .fi-pagination-item-label {
+    color: var(--af-muted);
+    opacity: 0.6;
+}
+
+/*
+ * Filament only reveals the "Showing x to y of z" summary and the numbered page
+ * links once its own container query passes 56rem (896px). The footer is 734px
+ * wide on a 1024px viewport, so the summary and the page numbers stayed hidden
+ * there and only the per-page select and "Next" showed. From 1024px up the
+ * footer carries the full set, and the three groups size to their content
+ * instead of splitting into 1fr/auto/1fr, which would wrap the summary.
+ */
+@media (min-width: 64rem) {
+    .fi-ta .fi-pagination {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .fi-ta .fi-pagination-overview {
+        display: inline;
+        white-space: nowrap;
+    }
+
+    .fi-ta .fi-pagination-items {
+        display: flex;
+    }
+
+    .fi-ta .fi-pagination-previous-btn,
+    .fi-ta .fi-pagination-next-btn {
+        display: none;
+    }
+}
+
+/*
+ * Filter fields match the create/edit controls: 44px tall, one light hairline
+ * and the shared blue focus ring. The rules live here rather than in forms.css
+ * because filters render outside the `.admin-form` wrapper.
+ */
+.fi-ta-filters .fi-input-wrp {
+    min-height: var(--af-control-height);
+    background-color: var(--af-field-bg);
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-radius-control);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fi-ta-filters .fi-select-input {
+    min-height: calc(var(--af-control-height) - 2px);
+    border: 0;
+    background-color: transparent;
+}
+
+.fi-ta-filters .fi-input-wrp:focus-within {
+    border-color: var(--af-primary);
+    box-shadow: var(--af-focus-ring);
+}
+
+/*
+ * Solid primary buttons use Filament's 600 shade, which is only 4.04:1 with
+ * white text. The 700 shade measures 5.71:1 and clears WCAG AA; hover deepens
+ * to 800 rather than lightening back below the threshold.
+ */
+.fi-btn.fi-color-primary:not(.fi-outlined) {
+    background-color: var(--primary-700);
+    color: #fff;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):hover {
+    background-color: var(--primary-800);
+}
+
+/* Same problem for info: 600 is 3.49:1 with white, 700 is 5.00:1. */
+.fi-btn.fi-color-info:not(.fi-outlined) {
+    background-color: var(--info-700);
+    color: #fff;
+}
+
+.fi-btn.fi-color-info:not(.fi-outlined):hover {
+    background-color: var(--info-800);
+}
+
+/* Compact action buttons in the actions column. */
+.fi-ta-actions .fi-btn,
+.fi-ta-actions .fi-icon-btn {
+    border-radius: var(--af-radius-control);
+}
+
+/* Filters rendered above the table (the 11 resources that define filters). */
+.fi-ta-filters-above-content-ctn {
+    padding: 0.5rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--af-border);
+    background-color: var(--af-card);
+}
+
+/*
+ * Filament stacks the header and the filter grid with a 16px row gap; the
+ * header also carries its own bottom margin, so the two double up. The gap is
+ * the one to keep — it is what separates the rule under "Filters" from the
+ * fields — and it is tightened to bring the whole block inside 140px.
+ */
+.fi-ta .fi-ta-filters {
+    row-gap: 0.75rem;
+}
+
+/* Filter panel (only the 11 pages that define filters render one). */
+.fi-ta .fi-ta-filters-heading {
+    color: var(--af-primary);
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.fi-ta .fi-ta-filters-header {
+    align-items: center;
+    margin-bottom: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--af-border);
+}
+
+.fi-ta .fi-ta-filters .fi-fo-field-label-content {
+    color: var(--af-navy);
+    font-weight: 600;
+}
+
+.fi-ta .fi-ta-filters-actions-ctn {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--af-border);
+}
+
+/* One pill shape for every status badge in the panel. */
+.fi-badge {
+    border-radius: 999px;
+    padding-inline: 0.625rem;
+}
+
+/* Row action and column manager menus match the card language. */
+.fi-ta .fi-dropdown-panel {
+    border-radius: var(--af-radius-card);
+    box-shadow: var(--af-shadow);
+}
+
+/* Empty state reads as a deliberate message rather than a bare line. */
+.fi-ta-empty-state-heading {
+    color: var(--af-navy);
+    font-weight: 600;
+}
+
+.fi-ta-empty-state-description {
+    color: var(--af-muted);
+}
+
+/* ── Page chrome (shell only) ─────────────────────────────────────── */
+
+.fi-header-heading {
+    color: #1b2340;
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.fi-header-subheading {
+    color: #64748b;
+}
+
+/* ── Login screen ─────────────────────────────────────────────────── */
+
+.fi-simple-layout {
+    background-image: radial-gradient(circle at 15% 15%, #dbeafe 0%, var(--jmo-page-bg) 55%);
+}
+
+.fi-simple-main {
+    border-radius: 1rem;
+    box-shadow: 0 24px 60px -30px rgb(15 23 42 / 0.35);
+}
+
+/* ── Dashboard stat cards only ────────────────────────────────────── */
+
+.jmo-stat {
+    position: relative;
+    overflow: hidden;
+    border: none;
+    border-radius: 1rem;
+    color: #fff;
+    box-shadow: 0 14px 30px -20px rgb(15 23 42 / 0.65);
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-value {
+    order: 1;
+    color: #fff;
+    font-size: 2.125rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-label-ctn {
+    order: 2;
+    color: rgb(255 255 255 / 0.92);
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-label {
+    color: rgb(255 255 255 / 0.92);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-description {
+    color: rgb(255 255 255 / 0.82);
+    font-size: 0.75rem;
+}
+
+.jmo-stat .fi-wi-stats-overview-stat-description svg {
+    color: #fff;
+}
+
+/* Large faded icon on the right, like the reference dashboard. */
+.jmo-stat .fi-wi-stats-overview-stat-label-ctn > svg {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    width: 3.25rem;
+    height: 3.25rem;
+    color: #fff;
+    opacity: 0.22;
+}
+
+/*
+ * Darkened from the bright cyan/green/amber/orange accents so white text
+ * clears WCAG AA (4.5:1) on every part of the gradient.
+ */
+.jmo-stat--cyan {
+    background-image: linear-gradient(135deg, #0e7e9c 0%, #095e75 100%);
+}
+
+.jmo-stat--green {
+    background-image: linear-gradient(135deg, #12805a 0%, #0a5c3f 100%);
+}
+
+.jmo-stat--amber {
+    background-image: linear-gradient(135deg, #a65d0a 0%, #7a4307 100%);
+}
+
+.jmo-stat--orange {
+    background-image: linear-gradient(135deg, #b4440a 0%, #8a3306 100%);
+}
+
+/* ── Menu Builder ────────────────────────────────────────────────── */
+.menu-builder-card { background:#fff;border:1px solid #D9DEE7;border-radius:8px;padding:1rem 1.25rem 1.25rem; }
+.menu-builder-header { margin-bottom:1rem; }
+.menu-builder-group-select { min-height:2.75rem;border:1px solid #D9DEE7;border-radius:8px;padding:.375rem .75rem;background:#fff;color:#1b2340;min-width:14rem; }
+.menu-builder-title-row { display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:.75rem;flex-wrap:wrap; }
+.menu-builder-title { font-size:1.125rem;font-weight:600;color:#1b2340;margin:0; }
+.menu-builder-actions { display:flex;align-items:center;gap:.5rem; }
+.menu-builder-text-btn { background:none;border:none;color:#1e73e8;font-size:.8125rem;font-weight:600;cursor:pointer;padding:.25rem .5rem; }
+.menu-builder-text-btn:hover { text-decoration:underline; }
+.menu-builder-add-btn { display:inline-flex;align-items:center;gap:.375rem;background:#1e73e8;color:#fff;border:1px solid #1e73e8;border-radius:8px;min-height:2.75rem;padding:.5rem .875rem;font-size:.875rem;font-weight:600;cursor:pointer; }
+.menu-builder-add-btn:hover { background:#1558b0;border-color:#1558b0; }
+.menu-builder-add-btn svg { width:1rem;height:1rem; }
+.menu-builder-empty { text-align:center;padding:2.5rem 1rem;color:#64748b; }
+.menu-builder-empty p { margin:0 0 1rem;font-size:.9375rem; }
+.menu-builder-tree { background:#F6F7F9;border:1px solid #D9DEE7;border-radius:8px;padding:.75rem; }
+.menu-tree-list { min-height:8px; }
+.menu-tree-list.menu-tree-children { margin-top:.375rem; }
+.menu-tree-node { margin-bottom:.375rem; }
+.menu-tree-node:last-child { margin-bottom:0; }
+.menu-tree-row { display:flex;align-items:center;gap:.5rem;min-height:52px;background:#fff;border:1px solid #D9DEE7;border-radius:8px;padding:.375rem .75rem;position:relative; }
+.menu-tree-row:hover { border-color:#b8c2d4; }
+.menu-tree-connector { position:absolute;left:-20px;top:-10px;width:16px;height:36px;border-left:1px solid #D9DEE7;border-bottom:1px solid #D9DEE7;border-bottom-left-radius:6px; }
+.menu-tree-toggle,.menu-tree-toggle-spacer { width:1.5rem;flex:0 0 1.5rem;display:inline-flex;align-items:center;justify-content:center;color:#64748b;background:none;border:none;cursor:pointer;padding:0; }
+.menu-tree-toggle svg { width:1rem;height:1rem;transition:transform .2s ease; }
+.menu-tree-node.is-expanded .menu-tree-toggle svg { transform:rotate(-90deg); }
+.menu-tree-node:not(.is-expanded) > .menu-tree-children { max-height:0 !important;overflow:hidden; }
+.menu-tree-children { transition:max-height .25s ease;overflow:hidden; }
+.menu-tree-handle { width:1.25rem;flex:0 0 1.25rem;display:inline-flex;align-items:center;justify-content:center;color:#94a3b8;cursor:grab; }
+.menu-tree-handle:active { cursor:grabbing; }
+.menu-tree-handle:focus-visible { outline:2px solid #1e73e8;outline-offset:2px;border-radius:4px; }
+.menu-tree-handle svg { width:1rem;height:1rem; }
+.menu-tree-handle-disabled { cursor:default;opacity:.5; }
+.menu-tree-title { flex:1 1 auto;min-width:0;font-size:.875rem;font-weight:500;color:#1b2340;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.menu-tree-url { flex:0 1 12rem;font-size:.75rem;color:#718096;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.menu-tree-url-empty { color:#a0aec0; }
+.menu-tree-actions { display:inline-flex;gap:.25rem;flex:0 0 auto; }
+.menu-tree-icon-btn { width:2rem;height:2rem;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:6px;background:none;cursor:pointer;padding:0; }
+.menu-tree-icon-btn svg { width:1rem;height:1rem; }
+.menu-tree-add-child { color:#15803d; }
+.menu-tree-add-child:hover { background:#f0fdf4;border-color:#bbf7d0; }
+.menu-tree-edit { color:#64748b; }
+.menu-tree-edit:hover { background:#f1f5f9;border-color:#D9DEE7; }
+.menu-tree-delete { color:#dc2626; }
+.menu-tree-delete:hover { background:#fef2f2;border-color:#fecaca; }
+.menu-tree-drop-spacer { height:10px; }
+.menu-tree-ghost { opacity:.45; }
+.menu-tree-ghost > .menu-tree-row { border-style:dashed; }
+.menu-tree-dragging > .menu-tree-row { box-shadow:0 8px 20px -8px rgb(15 23 42/.35);border-color:#1e73e8; }
+.menu-tree-node.menu-tree-drop-target > .menu-tree-row { border-color:#1e73e8;box-shadow:0 0 0 2px rgb(30 115 232/.25); }
+@media (max-width:640px){ .menu-tree-url{ display:none; } .menu-builder-title-row{ align-items:flex-start; } }

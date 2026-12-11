@@ -2,17 +2,20 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\GiftCardResource\Pages\CreateGiftCard;
 use App\Filament\Admin\Resources\GiftCardResource\Pages\EditGiftCard;
 use App\Filament\Admin\Resources\GiftCardResource\Pages\ListGiftCards;
 use App\Models\GiftCard;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -21,6 +24,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class GiftCardResource extends Resource
@@ -43,56 +47,57 @@ class GiftCardResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Gift Card Details')
-                    ->schema([
-                        TextInput::make('name')
-                            ->label('Name')
-                            ->required()
-                            ->maxLength(255)
-                            ->trim(),
-                        TextInput::make('heading')
-                            ->label('Heading')
-                            ->required()
-                            ->maxLength(255)
-                            ->trim(),
-                        Textarea::make('description')
-                            ->label('Description')
-                            ->trim(),
-                        TextInput::make('price')
-                            ->label('Price')
-                            ->required()
-                            ->numeric()
-                            ->minValue(0)
-                            ->suffix('USD'),
-                        TextInput::make('upfront')
-                            ->label('Upfront Amount')
-                            ->required()
-                            ->numeric()
-                            ->minValue(0)
-                            ->suffix('USD'),
-                        TextInput::make('category')
-                            ->label('Category')
-                            ->maxLength(255)
-                            ->trim(),
-                        TextInput::make('coupon_number')
-                            ->label('Coupon Number')
-                            ->maxLength(255)
-                            ->trim()
-                            ->unique(ignoreRecord: true),
-                        Toggle::make('status')
-                            ->label('Active')
-                            ->default(false),
-                    ])->columns(2),
+                AdminFormLayout::auto([
+                    Section::make('Gift Card Details')
+                        ->schema([
+                            TextInput::make('name')
+                                ->label('Name')
+                                ->required()
+                                ->maxLength(255)
+                                ->trim(),
+                            TextInput::make('heading')
+                                ->label('Heading')
+                                ->required()
+                                ->maxLength(255)
+                                ->trim(),
+                            RichEditor::make('description')
+                                ->label('Description'),
+                            TextInput::make('price')
+                                ->label('Price')
+                                ->required()
+                                ->numeric()
+                                ->minValue(0)
+                                ->suffix('USD'),
+                            TextInput::make('upfront')
+                                ->label('Upfront Amount')
+                                ->required()
+                                ->numeric()
+                                ->minValue(0)
+                                ->suffix('USD'),
+                            TextInput::make('category')
+                                ->label('Category')
+                                ->maxLength(255)
+                                ->trim(),
+                            TextInput::make('coupon_number')
+                                ->label('Coupon Number')
+                                ->maxLength(255)
+                                ->trim()
+                                ->unique(ignoreRecord: true),
+                            Toggle::make('status')
+                                ->label('Active')
+                                ->default(false),
+                        ])->columns(2),
 
-                Section::make('Media')
-                    ->schema([
-                        FileUpload::make('image')
-                            ->label('Image')
-                            ->image()
-                            ->disk('public_direct')
-                            ->directory('uploads/gift_card')
-                            ->maxSize(5120),
-                    ]),
+                    Section::make('Media')
+                        ->schema([
+                            FileUpload::make('image')
+                                ->label('Image')
+                                ->image()
+                                ->disk('public_direct')
+                                ->directory('uploads/gift_card')
+                                ->maxSize(5120),
+                        ]),
+                ]),
             ]);
     }
 
@@ -124,10 +129,19 @@ class GiftCardResource extends Resource
                     ->boolean(),
             ])
             ->filters([])
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                ViewAction::make(),
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

@@ -2,11 +2,14 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\RequestInformationResource\Pages\CreateRequestInformation;
 use App\Filament\Admin\Resources\RequestInformationResource\Pages\EditRequestInformation;
 use App\Filament\Admin\Resources\RequestInformationResource\Pages\ListRequestInformations;
 use App\Models\RequestInformation;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,6 +19,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class RequestInformationResource extends Resource
@@ -42,63 +46,65 @@ class RequestInformationResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('first_name')
-                    ->label('First Name')
-                    ->maxLength(80),
+                AdminFormLayout::auto([
+                    TextInput::make('first_name')
+                        ->label('First Name')
+                        ->maxLength(80),
 
-                TextInput::make('last_name')
-                    ->label('Last Name')
-                    ->maxLength(80),
+                    TextInput::make('last_name')
+                        ->label('Last Name')
+                        ->maxLength(80),
 
-                TextInput::make('company')
-                    ->label('Company')
-                    ->maxLength(100),
+                    TextInput::make('company')
+                        ->label('Company')
+                        ->maxLength(100),
 
-                TextInput::make('email')
-                    ->label('Email')
-                    ->email()
-                    ->maxLength(80),
+                    TextInput::make('email')
+                        ->label('Email')
+                        ->email()
+                        ->maxLength(80),
 
-                TextInput::make('phone')
-                    ->label('Phone')
-                    ->maxLength(50),
+                    TextInput::make('phone')
+                        ->label('Phone')
+                        ->maxLength(50),
 
-                TextInput::make('fax')
-                    ->label('Fax'),
+                    TextInput::make('fax')
+                        ->label('Fax'),
 
-                TextInput::make('address')
-                    ->label('Address'),
+                    TextInput::make('address')
+                        ->label('Address'),
 
-                TextInput::make('suite')
-                    ->label('Suite'),
+                    TextInput::make('suite')
+                        ->label('Suite'),
 
-                TextInput::make('city')
-                    ->label('City'),
+                    TextInput::make('city')
+                        ->label('City'),
 
-                TextInput::make('state')
-                    ->label('State')
-                    ->maxLength(80),
+                    TextInput::make('state')
+                        ->label('State')
+                        ->maxLength(80),
 
-                TextInput::make('zip')
-                    ->label('Zip')
-                    ->maxLength(80),
+                    TextInput::make('zip')
+                        ->label('Zip')
+                        ->maxLength(80),
 
-                TextInput::make('service_intersted')
-                    ->label('Service Interested')
-                    ->maxLength(100),
+                    TextInput::make('service_intersted')
+                        ->label('Service Interested')
+                        ->maxLength(100),
 
-                Textarea::make('message')
-                    ->label('Message')
-                    ->rows(5),
+                    Textarea::make('message')
+                        ->label('Message')
+                        ->rows(5),
 
-                Select::make('status')
-                    ->label('Status')
-                    ->options([
-                        0 => 'New',
-                        1 => 'Preview',
-                    ])
-                    ->default(0)
-                    ->required(),
+                    Select::make('status')
+                        ->label('Status')
+                        ->options([
+                            0 => 'New',
+                            1 => 'Preview',
+                        ])
+                        ->default(0)
+                        ->required(),
+                ]),
             ]);
     }
 
@@ -133,9 +139,18 @@ class RequestInformationResource extends Resource
                     ->color(fn ($state): string => (string) $state === '0' ? 'danger' : 'info'),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

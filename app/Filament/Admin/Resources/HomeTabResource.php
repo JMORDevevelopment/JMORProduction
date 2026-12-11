@@ -2,11 +2,14 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\HomeTabResource\Pages\CreateHomeTab;
 use App\Filament\Admin\Resources\HomeTabResource\Pages\EditHomeTab;
 use App\Filament\Admin\Resources\HomeTabResource\Pages\ListHomeTabs;
 use App\Models\HomeTab;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,6 +19,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 class HomeTabResource extends Resource
@@ -38,47 +42,49 @@ class HomeTabResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('tab_title')
-                    ->label('Tab Title')
-                    ->required()
-                    ->maxLength(100),
+                AdminFormLayout::auto([
+                    TextInput::make('tab_title')
+                        ->label('Tab Title')
+                        ->required()
+                        ->maxLength(100),
 
-                Textarea::make('tab_description')
-                    ->label('Tab Description')
-                    ->rows(3),
+                    Textarea::make('tab_description')
+                        ->label('Tab Description')
+                        ->rows(3),
 
-                Repeater::make('tab_list')
-                    ->label('Features List')
-                    ->schema([
-                        TextInput::make('item')
-                            ->label('Feature')
-                            ->required(),
-                    ])
-                    ->addActionLabel('Add Feature')
-                    ->defaultItems(0)
-                    ->columnSpanFull(),
+                    Repeater::make('tab_list')
+                        ->label('Features List')
+                        ->schema([
+                            TextInput::make('item')
+                                ->label('Feature')
+                                ->required(),
+                        ])
+                        ->addActionLabel('Add Feature')
+                        ->defaultItems(0)
+                        ->columnSpanFull(),
 
-                Repeater::make('benefits')
-                    ->label('Benefits')
-                    ->schema([
-                        TextInput::make('item')
-                            ->label('Benefit')
-                            ->required(),
-                    ])
-                    ->addActionLabel('Add Benefit')
-                    ->defaultItems(0)
-                    ->columnSpanFull(),
+                    Repeater::make('benefits')
+                        ->label('Benefits')
+                        ->schema([
+                            TextInput::make('item')
+                                ->label('Benefit')
+                                ->required(),
+                        ])
+                        ->addActionLabel('Add Benefit')
+                        ->defaultItems(0)
+                        ->columnSpanFull(),
 
-                Repeater::make('cost')
-                    ->label('Pricing')
-                    ->schema([
-                        TextInput::make('item')
-                            ->label('Price')
-                            ->required(),
-                    ])
-                    ->addActionLabel('Add Price')
-                    ->defaultItems(0)
-                    ->columnSpanFull(),
+                    Repeater::make('cost')
+                        ->label('Pricing')
+                        ->schema([
+                            TextInput::make('item')
+                                ->label('Price')
+                                ->required(),
+                        ])
+                        ->addActionLabel('Add Price')
+                        ->defaultItems(0)
+                        ->columnSpanFull(),
+                ]),
             ]);
     }
 
@@ -101,9 +107,18 @@ class HomeTabResource extends Resource
                     ])->filter()->implode(', ')),
             ])
             ->defaultSort('tab_id', 'asc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

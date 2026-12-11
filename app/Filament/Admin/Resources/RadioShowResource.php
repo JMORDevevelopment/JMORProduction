@@ -2,23 +2,29 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\RadioShowResource\Pages\CreateRadioShow;
 use App\Filament\Admin\Resources\RadioShowResource\Pages\EditRadioShow;
 use App\Filament\Admin\Resources\RadioShowResource\Pages\ListRadioShows;
 use App\Models\RadioShow;
+use App\Support\MetaKeywords;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
@@ -43,61 +49,61 @@ class RadioShowResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Title')
-                    ->required()
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', Str::slug($state));
-                    }),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Title')
+                        ->required()
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function ($set, $state) {
+                            $set('link', Str::slug($state));
+                        }),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                    TextInput::make('link')
+                        ->label('Slug')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->dehydrated(),
 
-                Textarea::make('description')
-                    ->required()
-                    ->label('Description')
-                    ->rows(10),
+                    RichEditor::make('description')
+                        ->required()
+                        ->label('Description'),
 
-                Select::make('category_id')
-                    ->label('Category')
-                    ->relationship('category', 'title')
-                    ->searchable()
-                    ->preload()
-                    ->required(),
+                    Select::make('category_id')
+                        ->label('Category')
+                        ->relationship('category', 'title')
+                        ->searchable()
+                        ->preload()
+                        ->required(),
 
-                DatePicker::make('show_date')
-                    ->label('Show Date'),
+                    DatePicker::make('show_date')
+                        ->label('Show Date'),
 
-                FileUpload::make('image')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Image')
-                    ->directory('uploads/radio_show')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                    FileUpload::make('image')
+                        ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                        ->label('Image')
+                        ->directory('uploads/radio_show')
+                        ->disk('public_direct')
+                        ->image()
+                        ->columnSpanFull(),
 
-                DateTimePicker::make('published')
-                    ->label('Published')
-                    ->default(now()),
+                    DateTimePicker::make('published')
+                        ->label('Published')
+                        ->default(now()),
 
-                TextInput::make('meta_title')
-                    ->label('Meta Title')
-                    ->required(),
+                    TextInput::make('meta_title')
+                        ->label('Meta Title')
+                        ->required(),
 
-                TextInput::make('meta_keywords')
-                    ->label('Meta Keywords')
-                    ->required(),
+                    MetaKeywords::field()
+                        ->label('Meta Keywords')
+                        ->required(),
 
-                Textarea::make('meta_description')
-                    ->label('Meta Description')
-                    ->rows(3)
-                    ->required(),
+                    Textarea::make('meta_description')
+                        ->label('Meta Description')
+                        ->rows(3)
+                        ->required(),
+                ]),
             ]);
     }
 
@@ -120,12 +126,12 @@ class RadioShowResource extends Resource
 
                 TextColumn::make('show_date')
                     ->label('Show Date')
-                    ->date()
+                    ->date('m/d/Y')
                     ->sortable(),
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
@@ -134,9 +140,18 @@ class RadioShowResource extends Resource
                     ->label('Category')
                     ->relationship('category', 'title'),
             ])
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

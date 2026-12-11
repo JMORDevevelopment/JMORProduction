@@ -19,6 +19,11 @@ class Dashboard extends BaseDashboard
 
     protected static ?int $navigationSort = 0;
 
+    public function getSubheading(): ?string
+    {
+        return 'Control panel';
+    }
+
     public function getWidgets(): array
     {
         return [

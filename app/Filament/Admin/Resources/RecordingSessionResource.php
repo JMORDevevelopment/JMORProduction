@@ -2,11 +2,14 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\RecordingSessionResource\Pages\CreateRecordingSession;
 use App\Filament\Admin\Resources\RecordingSessionResource\Pages\EditRecordingSession;
 use App\Filament\Admin\Resources\RecordingSessionResource\Pages\ListRecordingSessions;
 use App\Models\RecordingSession;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,6 +19,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 
 /**
@@ -47,21 +51,23 @@ class RecordingSessionResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Name')
-                    ->required(),
+                AdminFormLayout::auto([
+                    TextInput::make('name')
+                        ->label('Name')
+                        ->required(),
 
-                Textarea::make('description')
-                    ->label('Description')
-                    ->required()
-                    ->rows(3),
+                    Textarea::make('description')
+                        ->label('Description')
+                        ->required()
+                        ->rows(3),
 
-                DatePicker::make('date_time')
-                    ->label('Date')
-                    ->required(),
+                    DatePicker::make('date_time')
+                        ->label('Date')
+                        ->required(),
 
-                TextInput::make('link')
-                    ->label('Link'),
+                    TextInput::make('link')
+                        ->label('Link'),
+                ]),
             ]);
     }
 
@@ -80,7 +86,7 @@ class RecordingSessionResource extends Resource
 
                 TextColumn::make('date_time')
                     ->label('Date')
-                    ->date()
+                    ->date('m/d/Y')
                     ->sortable(),
 
                 TextColumn::make('description')
@@ -92,9 +98,18 @@ class RecordingSessionResource extends Resource
                     ->limit(40),
             ])
             ->defaultSort('date_time', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

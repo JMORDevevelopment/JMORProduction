@@ -167,6 +167,62 @@ test('admin can update a blog post via livewire', function () {
     ]);
 });
 
+test('blog meta keywords hydrate one chip per keyword', function () {
+    $blog = Blog::create([
+        'name' => 'Keyword Post',
+        'link' => 'blog/keyword-post',
+        'description' => '<p>Content</p>',
+        'image' => 'uploads/blog/test.jpg',
+        'published' => '2026-01-01 00:00:00',
+        'meta_title' => 'Test',
+        'meta_keywords' => 'alpha,beta , gamma',
+        'meta_description' => 'Test',
+    ]);
+
+    Livewire::test(EditBlog::class, ['record' => $blog->id])
+        ->assertFormSet(['meta_keywords' => ['alpha', 'beta', 'gamma']]);
+});
+
+test('saving a blog without editing meta keywords leaves them byte identical', function () {
+    $keywords = 'alpha, beta, store your data, monopoly';
+
+    $blog = Blog::create([
+        'name' => 'Round Trip Post',
+        'link' => 'blog/round-trip-post',
+        'description' => '<p>Content</p>',
+        'image' => 'uploads/blog/test.jpg',
+        'published' => '2026-01-01 00:00:00',
+        'meta_title' => 'Test',
+        'meta_keywords' => $keywords,
+        'meta_description' => 'Test',
+    ]);
+
+    Livewire::test(EditBlog::class, ['record' => $blog->id])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($blog->fresh()->meta_keywords)->toBe($keywords);
+});
+
+test('blog meta keywords are normalised to a comma space list on save', function () {
+    $blog = Blog::create([
+        'name' => 'Unnormalised Post',
+        'link' => 'blog/unnormalised-post',
+        'description' => '<p>Content</p>',
+        'image' => 'uploads/blog/test.jpg',
+        'published' => '2026-01-01 00:00:00',
+        'meta_title' => 'Test',
+        'meta_keywords' => 'alpha,beta , gamma',
+        'meta_description' => 'Test',
+    ]);
+
+    Livewire::test(EditBlog::class, ['record' => $blog->id])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($blog->fresh()->meta_keywords)->toBe('alpha, beta, gamma');
+});
+
 // ─── Blog Delete ───────────────────────────────────────────────────────
 
 test('admin can delete a blog post', function () {

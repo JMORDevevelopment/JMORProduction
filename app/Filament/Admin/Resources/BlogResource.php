@@ -2,21 +2,27 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\BlogResource\Pages\CreateBlog;
 use App\Filament\Admin\Resources\BlogResource\Pages\EditBlog;
 use App\Filament\Admin\Resources\BlogResource\Pages\ListBlogs;
 use App\Models\Blog;
+use App\Support\MetaKeywords;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -39,55 +45,66 @@ class BlogResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
-                TextInput::make('name')
-                    ->label('Title')
-                    ->required()
-                    ->maxLength(255)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function ($set, $state) {
-                        $set('link', 'blog/'.Str::slug($state));
-                    }),
+                AdminFormLayout::make(
+                    main: [
+                        AdminFormLayout::card('Content', [
+                            TextInput::make('link')
+                                ->label('Slug')
+                                ->required()
+                                ->maxLength(255)
+                                ->unique(ignoreRecord: true)
+                                ->dehydrated(),
 
-                TextInput::make('link')
-                    ->label('Slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrated(),
+                            TextInput::make('name')
+                                ->label('Title')
+                                ->required()
+                                ->maxLength(255)
+                                ->live(onBlur: true)
+                                ->afterStateUpdated(function ($set, $state) {
+                                    $set('link', 'blog/'.Str::slug($state));
+                                }),
 
-                Textarea::make('description')
-                    ->required()
-                    ->label('Content')
-                    ->rows(10),
+                            RichEditor::make('description')
+                                ->label('Content')
+                                ->required(),
+                        ]),
 
-                FileUpload::make('image')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Thumbnail')
-                    ->directory('uploads/blog')
-                    ->disk('public_direct')
-                    ->image()
-                    ->imageEditor()
-                    ->columnSpanFull(),
+                        AdminFormLayout::card('SEO Settings', [
+                            TextInput::make('meta_title')
+                                ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                                ->label('Meta Title')
+                                ->maxLength(255),
 
-                DateTimePicker::make('published')
-                    ->label('Published')
-                    ->default(now()),
+                            Textarea::make('meta_description')
+                                ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                                ->label('Meta Description')
+                                ->rows(3),
 
-                TextInput::make('meta_title')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Meta Title')
-                    ->maxLength(255),
+                            MetaKeywords::field()
+                                ->label('Meta Keywords')
+                                ->rule('max:255'),
+                        ]),
+                    ],
+                    side: [
+                        AdminFormLayout::card('Image', [
+                            FileUpload::make('image')
+                                ->dehydrateStateUsing(fn ($state) => $state ?? '')
+                                ->label('Image')
+                                ->directory('uploads/blog')
+                                ->disk('public_direct')
+                                ->image()
+                                ->imagePreviewHeight('200px'),
+                        ]),
 
-                TextInput::make('meta_keywords')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Meta Keywords')
-                    ->maxLength(255),
-
-                Textarea::make('meta_description')
-                    ->dehydrateStateUsing(fn ($state) => $state ?? '')
-                    ->label('Meta Description')
-                    ->rows(3),
+                        AdminFormLayout::card('Publish', [
+                            DateTimePicker::make('published')
+                                ->label('Publish At')
+                                ->default(now()),
+                        ]),
+                    ],
+                ),
             ]);
     }
 
@@ -110,13 +127,22 @@ class BlogResource extends Resource
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime()
+                    ->dateTime('m/d/Y h:i A')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
+                    ->button()
+                    ->label('Actions')
+                    ->color('info'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([
