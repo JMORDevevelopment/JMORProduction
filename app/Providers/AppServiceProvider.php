@@ -12,6 +12,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Tables\Enums\FiltersLayout;
@@ -38,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAdminTables();
         $this->configureRowActions();
         $this->configureAdminFormActions();
+        $this->configureAdminTextareas();
     }
 
     /**
@@ -122,6 +124,22 @@ class AppServiceProvider extends ServiceProvider
         CreateRecord::stickyFormActions($sticky);
         EditRecord::formActionsAlignment($alignment);
         EditRecord::stickyFormActions($sticky);
+    }
+
+    /**
+     * Long text fields scroll inside themselves instead of stretching the
+     * page to the height of their value. `configureUsing()` runs inside
+     * `make()`, before the resource chains its own `rows()` call, so the
+     * explicit row counts (meta descriptions and other short fields) are
+     * kept and only the fields without one fall back to 10 rows.
+     */
+    private function configureAdminTextareas(): void
+    {
+        Textarea::configureUsing(function (Textarea $textarea): void {
+            $textarea
+                ->autosize(false)
+                ->rows($textarea->getRows() ?? 10);
+        });
     }
 
     /**
