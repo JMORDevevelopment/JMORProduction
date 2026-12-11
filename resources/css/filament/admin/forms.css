@@ -31,6 +31,7 @@
     --af-navy: #1b2340;
     --af-border: #d9dee7;
     --af-error: #dc3545;
+    --af-danger-hover: #b82837;
     --af-muted: #64748b;
     --af-field-bg: #f8fafc;
 
@@ -466,4 +467,31 @@
     background-color: #f1f5f9;
     border-color: #c4ccd8;
     color: var(--af-navy);
+}
+
+/* ── Header delete action ───────────────────────────────────────────── */
+
+/*
+ * Filament ships danger actions as a tinted button (danger-400 fill with
+ * danger-700 text). The header delete action is a solid danger button with
+ * white text instead: `--af-error` on white measures 4.53:1, which clears
+ * the WCAG AA 4.5:1 threshold for normal text.
+ */
+.fi-page.fi-resource-edit-record-page
+    .fi-header-actions-ctn
+    .fi-color-danger {
+    background-color: var(--af-error);
+    border-color: var(--af-error);
+    color: #fff;
+}
+
+.fi-page.fi-resource-edit-record-page
+    .fi-header-actions-ctn
+    .fi-color-danger:hover,
+.fi-page.fi-resource-edit-record-page
+    .fi-header-actions-ctn
+    .fi-color-danger:focus-visible {
+    background-color: var(--af-danger-hover);
+    border-color: var(--af-danger-hover);
+    color: #fff;
 }

@@ -2,6 +2,7 @@
 
 use App\Filament\Admin\Forms\AdminFormLayout;
 use App\Filament\Admin\Resources\BlogResource\Pages\CreateBlog;
+use App\Filament\Admin\Resources\BlogResource\Pages\EditBlog;
 use App\Models\Admin;
 use App\Models\Blog;
 use Filament\Resources\Pages\CreateRecord;
@@ -11,6 +12,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Alignment;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -51,12 +53,41 @@ function adminFormStylesheetBlock(string $css, string $selectorFragment): string
     foreach (explode('}', $css) as $block) {
         $parts = explode('{', $block, 2);
 
-        if (count($parts) === 2 && str_contains($parts[0], $selectorFragment)) {
+        if (count($parts) === 2 && str_contains(preg_replace('/\s+/', ' ', $parts[0]), $selectorFragment)) {
             return $parts[1];
         }
     }
 
     return '';
+}
+
+/**
+ * WCAG 2.x contrast ratio between two `#rrggbb` colours.
+ */
+function adminFormContrastRatio(string $foreground, string $background): float
+{
+    $luminance = static function (string $hex): float {
+        $weights = [0.2126, 0.7152, 0.0722];
+        $total = 0.0;
+
+        foreach (str_split(substr($hex, 1), 2) as $index => $channel) {
+            $value = hexdec($channel) / 255;
+
+            $total += $weights[$index] * ($value <= 0.03928
+                ? $value / 12.92
+                : (($value + 0.055) / 1.055) ** 2.4);
+        }
+
+        return $total;
+    };
+
+    [$lighter, $darker] = [$luminance($foreground), $luminance($background)];
+
+    if ($lighter < $darker) {
+        [$lighter, $darker] = [$darker, $lighter];
+    }
+
+    return ($lighter + 0.05) / ($darker + 0.05);
 }
 
 /**
@@ -319,4 +350,60 @@ test('admin form stylesheet never paints the field wrapper that holds the label'
             ->not->toContain('background-color: var(--af-field-bg)')
             ->not->toContain('border: 1px solid var(--af-border)');
     }
+});
+
+// ─── Header delete action ─────────────────────────────────────────────
+
+test('admin form stylesheet paints the header delete action as a solid danger button', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
+
+    $block = adminFormStylesheetBlock($css, '.fi-header-actions-ctn .fi-color-danger');
+
+    expect($block)
+        ->toContain('background-color: var(--af-error)')
+        ->toContain('border-color: var(--af-error)')
+        ->toContain('color: #fff');
+});
+
+test('admin delete action text clears the WCAG AA contrast threshold', function () {
+    $css = file_get_contents(resource_path('css/filament/admin/forms.css'));
+
+    expect(preg_match('/--af-error:\s*(#[0-9a-f]{6})/i', $css, $matches))->toBe(1);
+
+    expect(adminFormContrastRatio('#ffffff', $matches[1]))
+        ->toBeGreaterThanOrEqual(4.5);
+});
+
+test('blog edit page keeps a confirmed delete action behind the delete permission', function () {
+    $blog = Blog::create([
+        'name' => 'Existing Post',
+        'link' => 'blog/existing-post',
+        'description' => 'Body',
+        'image' => '',
+        'meta_title' => '',
+        'meta_keywords' => '',
+        'meta_description' => '',
+        'published' => now(),
+    ]);
+
+    $delete = collect(invade(Livewire::test(EditBlog::class, ['record' => $blog->id])->instance())->getHeaderActions())
+        ->first(fn ($action) => $action->getName() === 'delete');
+
+    expect($delete)->not->toBeNull()
+        ->and($delete->isConfirmationRequired())->toBeTrue();
+
+    $limited = Admin::create([
+        'firstname' => 'Limited',
+        'lastname' => 'Editor',
+        'email' => 'limited.blog.editor@test.com',
+        'password' => bcrypt('password'),
+        'status' => 1,
+        'role' => 0,
+        'image' => '',
+        'last_login' => now(),
+        'date_register' => now(),
+    ]);
+
+    expect(Gate::forUser($this->admin)->allows('Delete:Blog'))->toBeTrue()
+        ->and(Gate::forUser($limited)->denies('Delete:Blog'))->toBeTrue();
 });
