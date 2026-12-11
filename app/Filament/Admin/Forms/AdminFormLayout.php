@@ -26,6 +26,11 @@ use Filament\Support\Enums\Alignment;
  * The grid itself is Filament's own responsive grid: `columns()` drives
  * the column count per breakpoint and `columnSpan()` the per-column
  * span, so no breakpoint is hard-coded in CSS.
+ *
+ * The shell spans every column of the page form schema. Filament's
+ * `CreateRecord::defaultForm()` puts that schema in a two column grid
+ * unless a resource overrides the column count, so a shell that did not
+ * span both columns would only get half of the content width.
  */
 final class AdminFormLayout
 {
@@ -51,6 +56,7 @@ final class AdminFormLayout
         }
 
         return Group::make($columns)
+            ->columnSpanFull()
             ->columns(['default' => 1, 'lg' => 3])
             ->extraAttributes(['class' => 'admin-form']);
     }
