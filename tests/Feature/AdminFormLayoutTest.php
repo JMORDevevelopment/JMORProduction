@@ -338,6 +338,18 @@ test('admin form layout without a side column spans the main group across the wh
     expect($columns[0]->getColumnSpan())->toHaveKey('default', 'full');
 });
 
+test('admin form layout spans every column of the page form grid', function () {
+    $layout = AdminFormLayout::make(
+        main: [AdminFormLayout::card('Content', [])],
+        side: [AdminFormLayout::card('Publish', [])],
+    );
+
+    // Filament gives the page form schema a two column grid unless the
+    // resource overrides it, so the shell must span both columns to reach
+    // the full content width.
+    expect($layout->getColumnSpan())->toHaveKey('default', 'full');
+});
+
 test('blog create page renders the responsive grid classes', function () {
     $html = $this->get(route('filament.admin.resources.blogs.create'))->assertOk()->getContent();
 
