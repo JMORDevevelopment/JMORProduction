@@ -108,7 +108,7 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Save / Cancel bar on every admin Create & Edit page: centre-aligned
-     * and sticky once it scrolls out of view. Both are Filament's own
+     * and static at the end of the form. Both are Filament's own
      * documented page-level options (`BasePage::formActionsAlignment()`
      * and `BasePage::stickyFormActions()`); only resource create/edit
      * pages read them back.
