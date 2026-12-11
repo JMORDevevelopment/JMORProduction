@@ -18,8 +18,8 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -88,7 +88,7 @@ class PackageResource extends Resource
                         ->label('Active')
                         ->default(true),
 
-                    Textarea::make('description')
+                    RichEditor::make('description')
                         ->label('Description')
                         ->columnSpanFull(),
 
