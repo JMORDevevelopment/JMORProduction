@@ -199,6 +199,9 @@
 .admin-form .fi-fo-textarea textarea {
     padding-block: 0.65rem;
     line-height: 1.6;
+    max-height: 24rem;
+    overflow-y: auto;
+    resize: vertical;
 }
 
 /*
@@ -306,6 +309,22 @@
     font-weight: 500;
 }
 
+/*
+ * ── Long text fields ────────────────────────────────────────────────
+ *
+ * Every long value scrolls inside its own box, so the page height does
+ * not depend on how much text a record holds. A plain textarea is sized
+ * by its `rows()` attribute (10 by default, 3-4 for short meta fields)
+ * and keeps the browser's own vertical resize handle; the cap only steps
+ * in if a value is taller than the box. Rich editors keep their toolbar
+ * outside the scrolling area, so it stays visible while the content
+ * scrolls.
+ */
+
+.admin-form .fi-fo-textarea {
+    max-height: 24rem;
+}
+
 /* ── Rich text editor ───────────────────────────────────────────────── */
 
 .admin-form .fi-fo-rich-editor {
@@ -332,14 +351,21 @@
 }
 
 .admin-form .fi-fo-rich-editor .fi-fo-rich-editor-main {
-    min-height: 280px;
+    min-height: 18rem;
 }
 
+/*
+ * Only the content area scrolls. `max-height` (rather than a fixed
+ * height) keeps a short value compact; 22rem of content plus the
+ * toolbar keeps the whole field just under the 450px ceiling.
+ */
 .admin-form .fi-fo-rich-editor .fi-fo-rich-editor-content {
     padding: 1rem 1.1rem;
     color: var(--af-navy);
     line-height: 1.7;
-    min-height: 240px;
+    min-height: 18rem;
+    max-height: 22rem;
+    overflow-y: auto;
 }
 
 /* ── Meta keywords (tags) ───────────────────────────────────────────── */
