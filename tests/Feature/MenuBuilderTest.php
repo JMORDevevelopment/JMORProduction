@@ -7,6 +7,7 @@ use App\Models\MenuGroup;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
@@ -60,6 +61,33 @@ function menuItem(array $attributes = []): Menu
 function positionOf(Menu $item): int
 {
     return (int) $item->refresh()->position;
+}
+
+/**
+ * @return array<int, int>
+ */
+function siblingPositions(int $parentId): array
+{
+    return Menu::where('parent_id', $parentId)
+        ->where('group_id', test()->group->id)
+        ->orderBy('position')
+        ->pluck('position')
+        ->map(fn ($position): int => (int) $position)
+        ->all();
+}
+
+/**
+ * @return array<int, int>
+ */
+function siblingIds(int $parentId): array
+{
+    return Menu::where('parent_id', $parentId)
+        ->where('group_id', test()->group->id)
+        ->orderBy('position')
+        ->orderBy('id')
+        ->pluck('id')
+        ->map(fn ($id): int => (int) $id)
+        ->all();
 }
 
 test('menu builder page renders for the main menu group by default', function () {
@@ -230,7 +258,140 @@ test('moveItem rejects items outside the selected group', function () {
     $local = menuItem(['title' => 'Local']);
 
     Livewire::test(MenuBuilder::class)
-        ->call('moveItem', $local->id, $foreign->id, 0);
+        ->call('moveItem', $local->id, $foreign->id, 0)
+        ->assertNotified('Could not move the item');
 
     expect((int) $local->refresh()->parent_id)->toBe(0);
+});
+
+test('moveItem moves a child out to the top level at the requested position', function (int $position) {
+    $topA = menuItem(['title' => 'Top A', 'position' => 0]);
+    $parent = menuItem(['title' => 'Parent', 'position' => 1]);
+    $topB = menuItem(['title' => 'Top B', 'position' => 2]);
+    menuItem(['title' => 'Child A', 'parent_id' => $parent->id, 'position' => 0]);
+    $moved = menuItem(['title' => 'Child B', 'parent_id' => $parent->id, 'position' => 1]);
+    menuItem(['title' => 'Child C', 'parent_id' => $parent->id, 'position' => 2]);
+
+    Livewire::test(MenuBuilder::class)
+        ->call('moveItem', $moved->id, 0, $position)
+        ->assertNotified('Menu updated');
+
+    $expected = [$topA->id, $parent->id, $topB->id];
+    $expected = array_values(array_merge(
+        array_slice($expected, 0, $position),
+        [(int) $moved->id],
+        array_slice($expected, $position),
+    ));
+
+    expect((int) $moved->refresh()->parent_id)->toBe(0)
+        ->and(siblingIds(0))->toBe($expected)
+        ->and(siblingPositions(0))->toBe([0, 1, 2, 3])
+        ->and(siblingPositions($parent->id))->toBe([0, 1]);
+})->with([0, 1, 3]);
+
+test('moveItem makes a top level item a child of another item', function () {
+    $parent = menuItem(['title' => 'Parent', 'position' => 0]);
+    $child = menuItem(['title' => 'Existing Child', 'parent_id' => $parent->id, 'position' => 0]);
+    $moving = menuItem(['title' => 'Moving', 'position' => 1]);
+    $other = menuItem(['title' => 'Other', 'position' => 2]);
+
+    Livewire::test(MenuBuilder::class)
+        ->call('moveItem', $moving->id, $parent->id, 0);
+
+    expect((int) $moving->refresh()->parent_id)->toBe($parent->id)
+        ->and(siblingIds($parent->id))->toBe([(int) $moving->id, (int) $child->id])
+        ->and(siblingPositions($parent->id))->toBe([0, 1])
+        ->and(siblingIds(0))->toBe([(int) $parent->id, (int) $other->id])
+        ->and(siblingPositions(0))->toBe([0, 1]);
+});
+
+test('moveItem moves a child under a different parent', function () {
+    $oldParent = menuItem(['title' => 'Old Parent', 'position' => 0]);
+    $newParent = menuItem(['title' => 'New Parent', 'position' => 1]);
+    $newSibling = menuItem(['title' => 'New Sibling', 'parent_id' => $newParent->id, 'position' => 0]);
+    $moved = menuItem(['title' => 'Moved Child', 'parent_id' => $oldParent->id, 'position' => 0]);
+    $stays = menuItem(['title' => 'Stays Child', 'parent_id' => $oldParent->id, 'position' => 1]);
+
+    Livewire::test(MenuBuilder::class)
+        ->call('moveItem', $moved->id, $newParent->id, 1);
+
+    expect((int) $moved->refresh()->parent_id)->toBe($newParent->id)
+        ->and(siblingIds($newParent->id))->toBe([(int) $newSibling->id, (int) $moved->id])
+        ->and(siblingPositions($newParent->id))->toBe([0, 1])
+        ->and(siblingIds($oldParent->id))->toBe([(int) $stays->id])
+        ->and(siblingPositions($oldParent->id))->toBe([0]);
+});
+
+test('moveItem moves a parent with its whole subtree and renumbers both lists', function () {
+    $grandParent = menuItem(['title' => 'Grand Parent', 'position' => 0]);
+    $moving = menuItem(['title' => 'Moving Parent', 'parent_id' => $grandParent->id, 'position' => 0]);
+    $child = menuItem(['title' => 'Child', 'parent_id' => $moving->id, 'position' => 0]);
+    $leftBehind = menuItem(['title' => 'Left Behind', 'parent_id' => $grandParent->id, 'position' => 1]);
+    $newParent = menuItem(['title' => 'New Parent', 'position' => 1]);
+
+    Livewire::test(MenuBuilder::class)
+        ->call('moveItem', $moving->id, $newParent->id, 0);
+
+    expect((int) $moving->refresh()->parent_id)->toBe((int) $newParent->id)
+        ->and((int) $child->refresh()->parent_id)->toBe((int) $moving->id)
+        ->and(siblingPositions($newParent->id))->toBe([0])
+        ->and(siblingIds($grandParent->id))->toBe([(int) $leftBehind->id])
+        ->and(siblingPositions($grandParent->id))->toBe([0]);
+});
+
+test('moveItem reports the reason when a cycle is rejected', function () {
+    $parent = menuItem(['title' => 'Parent']);
+    $child = menuItem(['title' => 'Child', 'parent_id' => $parent->id]);
+
+    Livewire::test(MenuBuilder::class)
+        ->call('moveItem', $parent->id, $child->id, 0)
+        ->assertNotified('Could not move the item');
+
+    expect((int) $parent->refresh()->parent_id)->toBe(0)
+        ->and((int) $child->refresh()->parent_id)->toBe((int) $parent->id);
+});
+
+test('moveItem reports the reason when the maximum depth is exceeded', function () {
+    $root = menuItem(['title' => 'Root']);
+    $level1 = menuItem(['title' => 'Level 1', 'parent_id' => $root->id]);
+    $level2 = menuItem(['title' => 'Level 2', 'parent_id' => $level1->id]);
+    $other = menuItem(['title' => 'Other Root']);
+
+    Livewire::test(MenuBuilder::class)
+        ->call('moveItem', $other->id, $level2->id, 0)
+        ->assertNotified('Could not move the item');
+
+    expect((int) $other->refresh()->parent_id)->toBe(0);
+});
+
+test('moveItem is rejected without the update permission', function () {
+    $parent = menuItem(['title' => 'Parent']);
+    $child = menuItem(['title' => 'Child', 'parent_id' => $parent->id]);
+
+    $limited = Admin::create([
+        'firstname' => 'Limited',
+        'lastname' => 'Admin',
+        'email' => 'limited-menu-builder@test.com',
+        'password' => bcrypt('password'),
+        'status' => 1,
+        'role' => 2,
+        'image' => '',
+        'auth_mode' => 'password',
+        'last_login' => now(),
+        'date_register' => now(),
+    ]);
+
+    // The page can be opened (viewAny) but the move needs update:Menu.
+    $viewerRole = Role::findOrCreate('menu-viewer', 'admin');
+    $viewerRole->givePermissionTo(Permission::findOrCreate('ViewAny:Menu', 'admin'));
+    $limited->assignRole($viewerRole);
+
+    Livewire::actingAs($limited, 'admin');
+
+    // Livewire's test broker turns the 403 into a response instead of an
+    // exception, so the proof is that nothing was saved.
+    Livewire::test(MenuBuilder::class)->call('moveItem', $child->id, 0, 0);
+
+    expect((int) $child->refresh()->parent_id)->toBe((int) $parent->id)
+        ->and(siblingPositions($parent->id))->toBe([0]);
 });

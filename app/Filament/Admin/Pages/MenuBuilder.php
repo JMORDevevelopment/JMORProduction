@@ -6,6 +6,7 @@ namespace App\Filament\Admin\Pages;
 
 use App\Models\Menu;
 use App\Models\MenuGroup;
+use DomainException;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
@@ -16,6 +17,7 @@ use Filament\Schemas\Components\Component;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Visual editor for one menu group's items.
@@ -168,79 +170,99 @@ class MenuBuilder extends Page
     /**
      * Move an item to a new parent and position, called once per drop.
      *
-     * Validates authorization, same-group membership, cycles and the
-     * public header's depth limit, then rewrites the sibling `position`
-     * values of the old and new parents in one transaction through the
-     * model so any observers stay in the loop.
+     * One transaction approves the move (same group, no cycle, depth limit)
+     * and rewrites the sibling `position` values of both the old and the new
+     * parent through the model, so any observers stay in the loop. A rejected
+     * move changes nothing, logs the reason and shows it to the admin.
+     *
+     * @return bool true when the move was saved, false when it was rejected
      */
-    public function moveItem(int $itemId, int $newParentId, int $newPosition): void
+    public function moveItem(int $itemId, int $newParentId, int $newPosition): bool
     {
         Gate::authorize('update:Menu');
 
+        try {
+            DB::transaction(function () use ($itemId, $newParentId, $newPosition): void {
+                $this->applyMove($itemId, $newParentId, $newPosition);
+            });
+        } catch (DomainException $exception) {
+            Log::warning('Menu item move rejected', [
+                'item_id' => $itemId,
+                'new_parent_id' => $newParentId,
+                'new_position' => $newPosition,
+                'group_id' => $this->group_id,
+                'admin_id' => auth()->guard('admin')->id(),
+                'reason' => $exception->getMessage(),
+            ]);
+
+            $this->notifyError($exception->getMessage());
+
+            return false;
+        }
+
+        Notification::make()
+            ->title('Menu updated')
+            ->success()
+            ->send();
+
+        return true;
+    }
+
+    /**
+     * Validate and persist one move inside the caller's transaction.
+     *
+     * @throws DomainException when the move is not allowed
+     */
+    protected function applyMove(int $itemId, int $newParentId, int $newPosition): void
+    {
         $item = Menu::findOrFail($itemId);
         $groupId = (int) ($this->group_id ?? $item->group_id);
 
         if ((int) $item->group_id !== $groupId) {
-            $this->notifyError('This item does not belong to the selected menu group.');
-
-            return;
+            throw new DomainException('This item does not belong to the selected menu group.');
         }
 
         if ($newParentId !== 0) {
             $parent = Menu::find($newParentId);
 
             if ($parent === null || (int) $parent->group_id !== $groupId) {
-                $this->notifyError('The target item does not belong to the selected menu group.');
-
-                return;
+                throw new DomainException('The target item does not belong to the selected menu group.');
             }
 
             if ($this->isOwnDescendant($item, $parent)) {
-                $this->notifyError('An item cannot be moved into itself or its own children.');
-
-                return;
+                throw new DomainException('An item cannot be moved into itself or its own children.');
             }
 
-            $newDepth = $this->depthOf($parent) + 1;
-
-            if ($newDepth + $this->subtreeHeight($item) > self::MAX_DEPTH) {
-                $this->notifyError('The public menu supports three levels. This item would go deeper than that.');
-
-                return;
+            if ($this->depthOf($parent) + 1 + $this->subtreeHeight($item) > self::MAX_DEPTH) {
+                throw new DomainException('Maximum depth reached: the public menu shows three levels only.');
             }
         }
 
-        DB::transaction(function () use ($item, $newParentId, $newPosition, $groupId): void {
-            $oldParentId = (int) $item->parent_id;
+        $oldParentId = (int) $item->parent_id;
 
-            // Close the gap left in the old sibling list.
-            if ($oldParentId !== $newParentId) {
-                $this->renumberSiblings($oldParentId, $groupId, excludingId: (int) $item->id);
-            }
+        // Close the gap left in the old sibling list.
+        if ($oldParentId !== $newParentId) {
+            $this->renumberSiblings($oldParentId, $groupId, excludingId: (int) $item->id);
+        }
 
-            // Splice the dragged item into its new sibling list.
-            $siblings = Menu::where('parent_id', $newParentId)
-                ->where('group_id', $groupId)
-                ->orderBy('position')
-                ->orderBy('id')
-                ->get()
-                ->reject(fn (Menu $sibling): bool => $sibling->id === $item->id)
-                ->values();
+        // Splice the moved item into its new sibling list, then renumber that
+        // list from zero so it has no gaps and no duplicate positions.
+        $siblings = Menu::where('parent_id', $newParentId)
+            ->where('group_id', $groupId)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get()
+            ->reject(fn (Menu $sibling): bool => $sibling->id === $item->id)
+            ->values();
 
-            $insertAt = max(0, min($newPosition, $siblings->count()));
-            $siblings->splice($insertAt, 0, [$item]);
+        $insertAt = max(0, min($newPosition, $siblings->count()));
+        $siblings->splice($insertAt, 0, [$item]);
 
-            foreach ($siblings as $index => $sibling) {
-                $sibling->position = $index;
-                $sibling->parent_id = $newParentId;
-                $sibling->save();
-            }
-        });
-
-        Notification::make()
-            ->title('Menu updated')
-            ->success()
-            ->send();
+        foreach ($siblings as $index => $sibling) {
+            $sibling->position = $index;
+            $sibling->parent_id = $newParentId;
+            $sibling->save();
+        }
     }
 
     protected function getViewData(): array

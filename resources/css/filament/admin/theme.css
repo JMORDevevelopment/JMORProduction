@@ -667,6 +667,12 @@
 .menu-tree-delete { color:#dc2626; }
 .menu-tree-delete:hover { background:#fef2f2;border-color:#fecaca; }
 .menu-tree-drop-spacer { height:10px; }
+.menu-tree-drop-zone { display:flex;align-items:center;justify-content:center;min-height:20px;margin:4px 0 2px 2.5rem;border:1px dashed #c7d2e2;border-radius:6px;background:#fbfcfe;color:#64748b;font-size:.6875rem;line-height:1; }
+.menu-tree-node.is-expanded > .menu-tree-drop-zone { display:none; }
+.menu-tree-drop-hint { opacity:0;transition:opacity .15s ease; }
+#menu-builder-tree.is-dragging .menu-tree-drop-hint { opacity:1; }
+#menu-builder-tree.is-dragging .menu-tree-drop-zone { border-color:#93b4e8;background:#f5f9ff; }
+.menu-tree-drop-zone.menu-tree-drop-active { border-color:#1e73e8;border-style:solid;background:#e8f1fe;box-shadow:0 0 0 2px rgb(30 115 232/.15); }
 .menu-tree-ghost { opacity:.45; }
 .menu-tree-ghost > .menu-tree-row { border-style:dashed; }
 .menu-tree-dragging > .menu-tree-row { box-shadow:0 8px 20px -8px rgb(15 23 42/.35);border-color:#1e73e8; }
