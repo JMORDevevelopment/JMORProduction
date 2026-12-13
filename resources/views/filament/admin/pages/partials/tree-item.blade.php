@@ -5,10 +5,12 @@
              $maxDepth (int).
     The node itself is the SortableJS draggable ([data-item-id]); its direct
     children list is a drop zone (.menu-tree-list[data-parent-id]) so drops can
-    both reorder siblings and reparent. The empty spacer lets a childless row
-    act as a drop target too.
+    both reorder siblings and reparent. A childless or collapsed node also
+    shows an indented "drop here to nest" strip, so making it a parent is an
+    explicit target instead of the row's bottom edge.
 --}}
 <div class="menu-tree-node{{ $children->isNotEmpty() ? ' has-children is-expanded' : '' }}"
+     wire:key="menu-node-{{ $item->id }}"
      data-item-id="{{ $item->id }}"
      data-parent-id="{{ $item->parent_id }}"
      data-depth="{{ $depth }}"
@@ -29,8 +31,9 @@
 
         @if ($canUpdate)
             <span class="menu-tree-handle" data-menu-handle="{{ $item->id }}" tabindex="0"
-                  role="button" aria-label="Drag {{ $item->title }} to reorder or move it into another item"
-                  title="Drag to reorder or move">
+                  role="button"
+                  aria-label="Drag {{ $item->title }} to reorder or move it into another item. Arrow up and down reorder, arrow right indents, arrow left outdents."
+                  title="Drag to reorder or move. Arrow keys: up/down reorder, right indents, left outdents">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
             </span>
         @else
@@ -93,4 +96,14 @@
             <div class="menu-tree-drop-spacer" aria-hidden="true"></div>
         @endif
     </div>
+
+    {{-- Explicit "make a child" target: visible when this node has no
+         children or is collapsed, hidden while its children list is open. --}}
+    @if ($depth < $maxDepth)
+        <div class="menu-tree-list menu-tree-drop-zone"
+             data-parent-id="{{ $item->id }}"
+             data-drop-zone="{{ $item->id }}">
+            <span class="menu-tree-drop-hint" aria-hidden="true">Drop here to nest under {{ $item->title }}</span>
+        </div>
+    @endif
 </div>
