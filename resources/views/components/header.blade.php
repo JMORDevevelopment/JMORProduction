@@ -54,9 +54,9 @@
 
                 <a href="{{ route('contact') }}" class="jm-header__cta-btn d-none d-md-inline-flex">Reach Out Today</a>
 
-                <button class="jm-header__toggle d-lg-none" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false"
-                    aria-label="Toggle navigation">
+                <button class="jm-header__toggle d-lg-none" type="button"
+                    aria-controls="jmMobileNav" aria-expanded="false"
+                    aria-label="Open main menu" data-jm-mobile-toggle>
                     <span></span><span></span><span></span>
                 </button>
             </div>
@@ -109,8 +109,9 @@
         @endforeach
     </div>
 
-    <div class="collapse jm-header__mobile d-lg-none" id="navbarNavDropdown">
-        <div class="container">
+    <div class="jm-mobile-nav d-lg-none" id="jmMobileNav" tabindex="-1"
+        aria-label="Main menu" data-jm-mobile-panel hidden>
+        <div class="container jm-mobile-nav__inner">
             <form action="{{ route('search') }}" method="post" autocomplete="off"
                 class="jm-header__mobile-search" role="search">
                 @csrf
@@ -119,12 +120,14 @@
                 <button type="submit" aria-label="Search"><i class="fa fa-search" aria-hidden="true"></i></button>
             </form>
 
-            <ul class="navbar-nav">
+            <ul class="jm-mobile-nav__list">
                 @foreach ($navigation as $item)
-                    @include('partials.navigation', ['item' => $item, 'depth' => 0])
+                    @include('partials.mobile-navigation', ['item' => $item])
                 @endforeach
             </ul>
-            <a href="{{ route('contact') }}" class="jm-btn jm-btn--orange jm-header__mobile-cta">Reach Out Today</a>
+            <a href="{{ route('contact') }}" class="jm-btn jm-btn--orange jm-mobile-nav__cta">Reach Out Today</a>
         </div>
     </div>
+
+    <div class="jm-mobile-nav__backdrop d-lg-none" data-jm-mobile-backdrop hidden></div>
 </header>

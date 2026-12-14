@@ -44,6 +44,69 @@ function seedPrimaryNavLabelsFixture(): void
     $ensure('Media Relations', 'media-resources', 9);
 }
 
+function seedMobileNavFixture(): array
+{
+    $insert = function (int $parentId, string $title, string $url, int $position): int {
+        return DB::table('menu')->insertGetId([
+            'parent_id' => $parentId,
+            'title' => $title,
+            'url' => $url,
+            'position' => $position,
+            'group_id' => 1,
+            'menu_type' => 'Pages',
+            'page_id' => 0,
+        ]);
+    };
+
+    if (! DB::table('menu')->where('parent_id', 0)->where('title', 'Home')->exists()) {
+        $insert(0, 'Home', '', 1);
+    }
+
+    $parentId = $insert(0, 'About the company', 'about-the-company', 20);
+    $insert($parentId, 'Talk to us', 'contact', 1);
+
+    $labelId = $insert(0, 'Only children', '', 21);
+    $insert($labelId, 'Latest news', 'blog', 1);
+
+    return [$parentId, $labelId];
+}
+
+/**
+ * @return array<int, string>
+ */
+function navigationTitles(string $html, string $expression): array
+{
+    $document = new DOMDocument;
+    libxml_use_internal_errors(true);
+    $document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+    libxml_clear_errors();
+
+    $titles = [];
+
+    foreach ((new DOMXPath($document))->query($expression) as $node) {
+        $text = preg_replace('/\s*[\x{25BC}\x{25BE}]\s*/u', '', (string) $node->textContent);
+        $titles[] = trim((string) preg_replace('/\s+/', ' ', (string) $text));
+    }
+
+    return $titles;
+}
+
+/**
+ * @return array<int, string>
+ */
+function desktopNavigationTitles(string $html): array
+{
+    return navigationTitles($html, '//ul[contains(@class, "jm-header__navlist")]/li/a[contains(@class, "jm-nav-link")]');
+}
+
+/**
+ * @return array<int, string>
+ */
+function mobileNavigationTitles(string $html): array
+{
+    return navigationTitles($html, '//ul[contains(@class, "jm-mobile-nav__list")]/li/div[contains(@class, "jm-mobile-nav__row")]/*[self::a or self::span]');
+}
+
 function desktopNavMarkup(): string
 {
     $html = $this->get('/')->assertOk()->getContent();
@@ -233,4 +296,66 @@ test('resources megamenu see-all points at the blog, not the coming soon stub', 
     );
     expect($seeAll[1] ?? '')->toBe(route('blog'));
     expect($seeAll[1] ?? '')->not->toContain('/social');
+});
+
+test('mobile menu panel is not the bootstrap collapse component', function () {
+    $header = file_get_contents(resource_path('views/components/header.blade.php'));
+    $script = file_get_contents(resource_path('js/app.js'));
+
+    expect($header)->toContain('data-jm-mobile-panel')
+        ->toContain('aria-controls="jmMobileNav"')
+        ->not->toContain('data-bs-toggle="collapse"')
+        ->not->toContain('collapse jm-header__mobile');
+
+    expect($script)->toContain("import './mobile-menu'");
+});
+
+test('mobile menu panel sits above the page and scrolls inside itself', function () {
+    $css = file_get_contents(resource_path('css/custom.css'));
+
+    expect(preg_match('/\.jm-mobile-nav\s*\{[^}]+\}/', $css, $panel) ?: 0)->toBe(1);
+    expect($panel[0])->toContain('position: fixed')
+        ->toContain('max-height: calc(100dvh - var(--jm-mobile-nav-offset, 0px))')
+        ->toContain('overflow-y: auto')
+        ->toContain('z-index: 1040');
+
+    expect($css)->toContain('body.jm-mobile-nav-open')
+        ->toContain('.jm-mobile-nav__backdrop');
+
+    expect(preg_match('/\.jm-mobile-nav__link,\s*\.jm-mobile-nav__label\s*\{[^}]+\}/', $css, $target) ?: 0)->toBe(1);
+    expect($target[0])->toContain('min-height: 48px');
+});
+
+test('mobile menu lists the same top level items as the desktop menu', function () {
+    seedMobileNavFixture();
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    $desktop = desktopNavigationTitles($html);
+
+    expect($desktop)->not->toBeEmpty();
+    expect(mobileNavigationTitles($html))->toBe($desktop);
+});
+
+test('mobile menu parents own a collapsed submenu and keep their children inside it', function () {
+    [$parentId] = seedMobileNavFixture();
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('aria-controls="jmMobileSub-'.$parentId.'"')
+        ->toContain('<ul class="jm-mobile-nav__sublist" id="jmMobileSub-'.$parentId.'" hidden>')
+        ->toContain('<span class="jm-mobile-nav__label">Only children</span>')
+        ->toContain('>About the company</a>');
+
+    preg_match('/<ul class="jm-mobile-nav__sublist" id="jmMobileSub-'.$parentId.'" hidden>[\s\S]*?<\/ul>/', $html, $submenu);
+
+    expect($submenu[0] ?? '')->toContain('Talk to us');
+});
+
+test('mobile menu marks the current page link', function () {
+    seedMobileNavFixture();
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(preg_match('/<a href="'.preg_quote(url(''), '/').'"\s+aria-current="page"/', $html) ?: 0)->toBe(1);
 });

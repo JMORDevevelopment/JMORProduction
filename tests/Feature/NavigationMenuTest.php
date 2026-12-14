@@ -203,7 +203,7 @@ test('navigation keeps testimonials when a published testimonial exists', functi
     expect(headerHtmlFor($html))->toContain('href="'.route('testimonials').'"');
 });
 
-test('top level headings with children open dropdowns without navigating', function () {
+test('desktop top level headings with children open dropdowns without navigating', function () {
     $html = $this->get(route('testimonials'))->assertSuccessful()->getContent();
 
     preg_match('/<nav class="jm-header__nav[\s\S]*?<\/nav>/', $html, $nav);
@@ -211,14 +211,22 @@ test('top level headings with children open dropdowns without navigating', funct
 
     expect($desktopNav)->toContain('About Us');
     expect(preg_match('/<a\s[^>]*href="[^"]*"[^>]*>\s*About Us/', $desktopNav) ?: 0)->toBe(0);
+});
 
-    preg_match('/<ul class="navbar-nav">[\s\S]*?<\/ul>/', $html, $mobileNav);
-    $mobile = $mobileNav[0] ?? '';
+test('mobile top level headings with children get an accordion button', function () {
+    $html = $this->get(route('testimonials'))->assertSuccessful()->getContent();
 
-    expect($mobile)->toContain('About Us');
-    expect(preg_match('/<a\s[^>]*href="[^"]*"[^>]*>\s*About Us/', $mobile) ?: 0)->toBe(0);
-    expect($mobile)->toContain('data-bs-toggle="dropdown"');
+    $aboutId = Menu::query()->where('parent_id', 0)->where('title', 'About Us')->value('id');
 
-    expect(preg_match('/<a\s[^>]*href="[^"]*"[^>]*>\s*We Serve/', $mobile) ?: 0)->toBe(1);
-    expect(preg_match('/<a\s[^>]*href="[^"]*"[^>]*>\s*Testimonials/', $mobile) ?: 0)->toBe(1);
+    expect($aboutId)->not->toBeNull();
+    expect($html)->toContain('jm-mobile-nav__list');
+    expect(preg_match('/aria-controls="jmMobileSub-'.$aboutId.'"/', $html) ?: 0)->toBe(1);
+    expect(preg_match('/<ul class="jm-mobile-nav__sublist" id="jmMobileSub-'.$aboutId.'" hidden>/', $html) ?: 0)->toBe(1);
+    expect(preg_match('/aria-expanded="false"/', $html) ?: 0)->toBe(1);
+
+    preg_match('/<ul class="jm-mobile-nav__sublist" id="jmMobileSub-'.$aboutId.'" hidden>[\s\S]*?<\/ul>/', $html, $sublist);
+    $children = $sublist[0] ?? '';
+
+    expect(preg_match('/<a\s[^>]*href="[^"]*"[^>]*>\s*We Serve/', $children) ?: 0)->toBe(1);
+    expect(preg_match('/<a\s[^>]*href="[^"]*"[^>]*>\s*Testimonials/', $children) ?: 0)->toBe(1);
 });
