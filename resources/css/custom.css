@@ -728,6 +728,18 @@ input:focus {
     transition: .25s ease;
 }
 
+.jm-header__toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.jm-header__toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+}
+
+.jm-header__toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
 .jm-header__cta-btn {
     display: inline-flex;
     align-items: center;
@@ -750,44 +762,179 @@ input:focus {
     color: var(--jm-white);
 }
 
-.jm-header__mobile {
+/* ============================================
+   Mobile main menu panel (below 992px)
+   Stacking order: page content < header < panel.
+   The panel must not use Bootstrap's .collapse class:
+   Tailwind's .collapse utility sets visibility: collapse.
+   ============================================ */
+.jm-mobile-nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--jm-mobile-nav-offset, 0px);
+    z-index: 1040;
+    max-height: calc(100dvh - var(--jm-mobile-nav-offset, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: var(--jm-white);
-    padding: 1rem 0 2rem;
     border-top: 1px solid var(--jm-border);
+    box-shadow: 0 24px 40px -28px rgba(6, 32, 60, 0.45);
 }
 
-.jm-header__mobile .navbar-nav {
-    gap: 0.3rem;
+.jm-mobile-nav[hidden] {
+    display: none;
 }
 
-.jm-header__mobile .jm-nav-link {
-    padding: 0.6rem 1rem !important;
-    font-size: 1rem;
+.jm-mobile-nav.is-open {
+    display: block;
+}
+
+body.jm-mobile-nav-open {
+    overflow: hidden;
+}
+
+.jm-mobile-nav__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1035;
+    background: rgba(6, 32, 56, 0.45);
+}
+
+.jm-mobile-nav__backdrop[hidden] {
+    display: none;
+}
+
+.jm-mobile-nav__inner {
+    padding-top: 16px;
+    padding-bottom: 24px;
+}
+
+.jm-mobile-nav__inner .jm-header__mobile-search {
+    margin: 0 16px 12px;
+}
+
+.jm-mobile-nav__list,
+.jm-mobile-nav__sublist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.jm-mobile-nav__sublist[hidden] {
+    display: none;
+}
+
+.jm-mobile-nav__row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--jm-border);
+}
+
+.jm-mobile-nav__link,
+.jm-mobile-nav__label {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 16px;
     color: var(--jm-text);
+    font-family: var(--jm-font-heading);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.3;
+    text-align: left;
 }
 
-.jm-header__mobile .jm-dropdown-menu {
-    background: var(--jm-off-white);
-    border-radius: 8px;
-    padding: 0.25rem 0;
-    border: none !important;
-    box-shadow: none !important;
-    margin-top: 0.25rem !important;
-}
-
-.jm-header__mobile .jm-dropdown-item {
-    color: var(--jm-text-secondary);
-    padding: 0.5rem 1.2rem !important;
-}
-
-.jm-header__mobile .jm-dropdown-item:hover {
-    background: rgba(0, 83, 160, 0.06);
+.jm-mobile-nav__link:hover,
+.jm-mobile-nav__link:focus {
     color: var(--jm-blue);
+    background: #eff5fb;
 }
 
-.jm-header__mobile-cta {
-    margin-top: 1rem;
-    width: 100%;
+.jm-mobile-nav__link.is-current {
+    color: var(--jm-blue);
+    background: #eff5fb;
+    box-shadow: inset 4px 0 0 var(--jm-blue);
+}
+
+.jm-mobile-nav__link:focus-visible,
+.jm-mobile-nav__toggle:focus-visible,
+.jm-mobile-nav__cta:focus-visible {
+    outline: 3px solid var(--jm-blue);
+    outline-offset: -3px;
+}
+
+.jm-mobile-nav .jm-header__mobile-search input:focus-visible,
+.jm-mobile-nav .jm-header__mobile-search button:focus-visible {
+    outline: 3px solid var(--jm-blue);
+    outline-offset: 2px;
+}
+
+.jm-mobile-nav__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 48px;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+    color: var(--jm-navy);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.jm-mobile-nav__toggle:hover {
+    background: #eff5fb;
+}
+
+.jm-mobile-nav__chevron {
+    display: block;
+    width: 10px;
+    height: 10px;
+    margin-top: -4px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+}
+
+.jm-mobile-nav__toggle[aria-expanded="true"] .jm-mobile-nav__chevron {
+    margin-top: 4px;
+    transform: rotate(-135deg);
+}
+
+.jm-mobile-nav__sublist {
+    background: var(--jm-off-white);
+    border-bottom: 1px solid var(--jm-border);
+}
+
+.jm-mobile-nav__sublist .jm-mobile-nav__row {
+    padding-left: 16px;
+    border-bottom: 0;
+}
+
+.jm-mobile-nav__sublist .jm-mobile-nav__sublist .jm-mobile-nav__row {
+    padding-left: 32px;
+}
+
+.jm-mobile-nav__sublist .jm-mobile-nav__link,
+.jm-mobile-nav__sublist .jm-mobile-nav__label {
+    font-weight: 500;
+    font-size: 15px;
+}
+
+.jm-mobile-nav__sublist .jm-mobile-nav__item + .jm-mobile-nav__item {
+    border-top: 1px solid rgba(6, 32, 60, 0.06);
+}
+
+.jm-mobile-nav__cta {
+    width: calc(100% - 32px);
+    margin: 16px;
     justify-content: center;
 }
 
