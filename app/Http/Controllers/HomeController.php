@@ -27,6 +27,15 @@ class HomeController extends Controller
         $mainSliders = Slider::orderBy('priority', 'asc')->get()->toArray();
         $instagramPosts = $this->instagramFeed->latest(9);
 
+        // The view must never hold an empty handle or profile link. When the
+        // handle is not configured the Instagram card is hidden.
+        $instagramHandle = ltrim(trim((string) config('services.instagram.handle')), '@');
+        $instagramProfileUrl = trim((string) config('services.instagram.profile_url'));
+
+        if ($instagramProfileUrl === '' && $instagramHandle !== '') {
+            $instagramProfileUrl = 'https://www.instagram.com/'.$instagramHandle.'/';
+        }
+
         // The homepage feed only shows the newest main blog articles (no other
         // content types), capped so the section stays a teaser for /blog.
         $latestBlogPosts = Blog::query()
@@ -56,6 +65,8 @@ class HomeController extends Controller
             'mainSliders',
             'latestBlogPosts',
             'instagramPosts',
+            'instagramHandle',
+            'instagramProfileUrl',
             'randomNumber1',
             'randomNumber2',
             'phone',

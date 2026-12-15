@@ -8,8 +8,11 @@ beforeEach(function () {
 
     config([
         'services.instagram.graph_url' => 'https://graph.facebook.com/v27.0',
+        'services.instagram.refresh_url' => 'https://graph.instagram.com/refresh_access_token',
         'services.instagram.user_id' => null,
         'services.instagram.access_token' => null,
+        'services.instagram.handle' => 'gosocialjmor',
+        'services.instagram.profile_url' => 'https://www.instagram.com/gosocialjmor/',
         'services.instagram.cache_ttl' => 1800,
     ]);
 });
@@ -123,4 +126,115 @@ test('a failing feed request renders the fallback instead of an error', function
         ->assertSuccessful()
         ->assertSee('View Instagram profile')
         ->assertDontSee('jm-news__insta-grid', false);
+});
+
+test('the homepage renders the configured handle and never the raw blade expression', function () {
+    Http::fake();
+
+    $html = $this->get(route('home'))->assertSuccessful()->getContent();
+
+    expect($html)
+        ->toContain('<span>@gosocialjmor</span>')
+        ->not->toContain("{{ config('services.instagram.handle') }}")
+        ->not->toContain('services.instagram.handle');
+});
+
+test('the instagram card is hidden when no handle is configured', function () {
+    Http::fake();
+    config([
+        'services.instagram.handle' => '',
+        'services.instagram.profile_url' => '',
+    ]);
+
+    $html = $this->get(route('home'))->assertSuccessful()->getContent();
+
+    expect($html)
+        ->not->toContain('jm-news__insta')
+        ->not->toContain('View Instagram profile')
+        ->not->toContain('services.instagram.handle');
+});
+
+test('the instagram check command reports a missing configuration', function () {
+    $this->artisan('instagram:check')
+        ->expectsOutputToContain('Instagram feed is not configured')
+        ->assertSuccessful();
+});
+
+test('the instagram check command prints the account and the newest posts', function () {
+    configureInstagramFeed();
+    Http::fake([
+        'graph.facebook.com/v27.0/me*' => Http::response(['id' => 'ig-user-1', 'username' => 'gosocialjmor']),
+        'graph.facebook.com/v27.0/ig-user-1/media*' => Http::response(instagramMediaPayload(), 200),
+    ]);
+
+    $this->artisan('instagram:check')
+        ->expectsOutputToContain('Connected as @gosocialjmor')
+        ->expectsOutputToContain('https://www.instagram.com/p/one/')
+        ->assertSuccessful();
+});
+
+test('the instagram check command reports the meta error code when the token is rejected', function () {
+    configureInstagramFeed();
+    Http::fake([
+        'graph.facebook.com/v27.0/me*' => Http::response([
+            'error' => ['message' => 'Invalid OAuth access token', 'code' => 190],
+        ], 401),
+    ]);
+
+    $this->artisan('instagram:check')
+        ->expectsOutputToContain('code 190')
+        ->assertFailed();
+});
+
+test('the refresh command stores the new token in the cache', function () {
+    config(['services.instagram.access_token' => 'short-lived-token']);
+    Http::fake([
+        'graph.instagram.com/refresh_access_token*' => Http::response([
+            'access_token' => 'fresh-long-lived-token',
+            'token_type' => 'bearer',
+            'expires_in' => 5183944,
+        ], 200),
+    ]);
+
+    $this->artisan('instagram:refresh-token')
+        ->expectsOutputToContain('Instagram token refreshed')
+        ->assertSuccessful();
+
+    $stored = Cache::get('instagram:long_lived_token');
+    expect($stored['access_token'])->toBe('fresh-long-lived-token')
+        ->and($stored['expires_at'])->toBeInt();
+
+    Http::assertSent(function ($request) {
+        return str_contains($request->url(), 'refresh_access_token')
+            && $request['grant_type'] === 'ig_refresh_token'
+            && $request['access_token'] === 'short-lived-token';
+    });
+});
+
+test('the feed uses the refreshed token stored in the cache', function () {
+    configureInstagramFeed();
+    Cache::forever('instagram:long_lived_token', [
+        'access_token' => 'cached-token',
+        'expires_at' => now()->addDays(30)->timestamp,
+    ]);
+    Http::fake(['graph.facebook.com/*' => Http::response(instagramMediaPayload(), 200)]);
+
+    $this->get(route('home'))->assertSuccessful();
+
+    Http::assertSent(fn ($request) => $request['access_token'] === 'cached-token');
+});
+
+test('a failed token refresh keeps the existing token and returns a failure', function () {
+    config(['services.instagram.access_token' => 'expired-token']);
+    Http::fake([
+        'graph.instagram.com/refresh_access_token*' => Http::response([
+            'error' => ['message' => 'Error validating access token', 'code' => 190],
+        ], 400),
+    ]);
+
+    $this->artisan('instagram:refresh-token')
+        ->expectsOutputToContain('code 190')
+        ->assertFailed();
+
+    expect(Cache::get('instagram:long_lived_token'))->toBeNull();
 });

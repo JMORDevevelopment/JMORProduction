@@ -70,6 +70,7 @@ return [
 
     'instagram' => [
         'graph_url' => env('INSTAGRAM_GRAPH_URL', 'https://graph.facebook.com/v27.0'),
+        'refresh_url' => env('INSTAGRAM_REFRESH_URL', 'https://graph.instagram.com/refresh_access_token'),
         'user_id' => env('INSTAGRAM_USER_ID'),
         'access_token' => env('INSTAGRAM_ACCESS_TOKEN'),
         'handle' => env('INSTAGRAM_HANDLE', 'gosocialjmor'),
