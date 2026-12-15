@@ -19,6 +19,7 @@
     @stack('scripts-top')
 </head>
 <body>
+    @include('partials.offline-status')
     <x-header />
     @yield('content')
     <x-footer />

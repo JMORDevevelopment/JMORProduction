@@ -154,35 +154,7 @@
     <script src="https://code.jquery.com/jquery-3.5.0.min.js"
         integrity="sha256-xNzN2a4ltkB44Mc/Jz3pT4iU1cmeR0FkXs4pru/JxaQ=" crossorigin="anonymous"></script>
     <script>
-        // Quantity update – keyboard (enter)
-        $("input.change_qty").keyup(function(e) {
-            if (e.keyCode == 13) {
-                var rowid = $(this).attr('qty-id');
-                var value = $(this).val();
-                $.ajax({
-                    url: "{{ url('cart/updateItemQty') }}/" + rowid + '/' + value,
-                    type: "post",
-                    data: {
-                        _token: '{{ csrf_token() }}'
-                    },
-                    success: function(data) {
-                        if (data == 'ok') {
-                            location.reload();
-                        } else {
-                            alert('Qty No Update');
-                        }
-                    },
-                    error: function(data) {
-                        alert('Error updating quantity');
-                    }
-                });
-            }
-        });
-
-        // Quantity update – on change
-        $('input.change_qty').on('change', function() {
-            var rowid = $(this).attr('qty-id');
-            var value = $(this).val();
+        function updateCartQty(rowid, value) {
             $.ajax({
                 url: "{{ url('cart/updateItemQty') }}/" + rowid + '/' + value,
                 type: "post",
@@ -196,10 +168,29 @@
                         alert('Qty No Update');
                     }
                 },
-                error: function(data) {
+                error: function() {
+                    // Keep the current row on screen; retry when the connection returns.
+                    if (!navigator.onLine && window.jmorOffline) {
+                        window.jmorOffline.retry(function() {
+                            updateCartQty(rowid, value);
+                        });
+                        return;
+                    }
                     alert('Error updating quantity');
                 }
             });
+        }
+
+        // Quantity update – keyboard (enter)
+        $("input.change_qty").keyup(function(e) {
+            if (e.keyCode == 13) {
+                updateCartQty($(this).attr('qty-id'), $(this).val());
+            }
+        });
+
+        // Quantity update – on change
+        $('input.change_qty').on('change', function() {
+            updateCartQty($(this).attr('qty-id'), $(this).val());
         });
 
         // Apply coupon

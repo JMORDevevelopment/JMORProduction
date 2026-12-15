@@ -35,6 +35,7 @@
   <![endif]-->
 </head>
 <body class="hold-transition skin-blue sidebar-mini">
+@include('partials.offline-status')
 <div class="wrapper">
 
   <header class="main-header">
