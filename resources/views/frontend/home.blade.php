@@ -481,11 +481,12 @@
                     </div>
                 </div>
 
+                @if (! empty($instagramHandle) && ! empty($instagramProfileUrl))
                 <div class="col-lg-5">
                     <div class="jm-card jm-news__insta">
                         <div class="jm-news__insta-head">
                             <img src="{{ asset('assets/images/insta.png') }}" alt="" class="jm-news__insta-avatar">
-                            <span>@{{ config('services.instagram.handle') }}</span>
+                            <span>{{ '@' . $instagramHandle }}</span>
                         </div>
 
                         @if (! empty($instagramPosts))
@@ -504,10 +505,11 @@
                             </p>
                         @endif
 
-                        <a href="{{ config('services.instagram.profile_url') }}" target="_blank" rel="noopener"
+                        <a href="{{ $instagramProfileUrl }}" target="_blank" rel="noopener"
                             class="jm-btn jm-btn--navy jm-news__insta-cta">View Instagram profile</a>
                     </div>
                 </div>
+                @endif
             </div>
         </div>
     </section>
