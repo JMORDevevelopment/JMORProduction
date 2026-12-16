@@ -46,14 +46,19 @@ return [
     | Web chat
     |--------------------------------------------------------------------------
     |
-    | The existing PHP Live! chat engine is served by the production site. Keep
-    | it configurable so the beta/staging site can point at its own install.
+    | Pinky Live Chat is bundled in public/WebChat and routed locally. Keep the
+    | URLs configurable for staging or a separately hosted install.
     |
     */
 
     'webchat' => [
-        'widget_url' => env('WEBCHAT_WIDGET_URL', 'https://jmor.com/WebChat/widget.js'),
-        'chat_url' => env('WEBCHAT_CHAT_URL', 'https://jmor.com/WebChat/chat'),
+        'widget_url' => env('WEBCHAT_WIDGET_URL', '/WebChat/widget.js'),
+        'chat_url' => env('WEBCHAT_CHAT_URL', '/WebChat/chat'),
+        'admin' => [
+            'email' => env('WEBCHAT_ADMIN_EMAIL'),
+            'password' => env('WEBCHAT_ADMIN_PASSWORD'),
+            'purchase_code' => env('WEBCHAT_ITEM_PURCHASE_CODE'),
+        ],
     ],
 
     /*

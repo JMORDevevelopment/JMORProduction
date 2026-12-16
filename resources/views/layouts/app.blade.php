@@ -12,6 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
     @filamentStyles
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (trim((string) config('services.webchat.widget_url')) !== '' && trim((string) config('services.webchat.chat_url')) !== '')
+        <link rel="stylesheet" href="{{ asset('assets/css/jmor-webchat.css') }}">
+    @endif
 
     @stack('styles')
 

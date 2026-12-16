@@ -5,14 +5,14 @@
             <strong>We value your privacy</strong>
             <p>
                 Essential cookies keep this site working (session, security, language).
-                Optional cookies power embeds like YouTube and Google Maps.
+                Optional cookies power embeds like YouTube, Google Maps and live chat.
                 Choose what you allow — you can change this anytime via <button type="button" class="jm-link-btn" data-jm-cookie-settings>Cookie Settings</button> in the footer.
             </p>
             <div id="jm-cookie-consent-details" hidden>
                 <h4>Cookie categories</h4>
                 <ul>
                     <li><strong>Essential (always on):</strong> session, CSRF, language preference.</li>
-                    <li><strong>Optional:</strong> YouTube player, Google Maps, other third-party embeds.</li>
+                    <li><strong>Optional:</strong> YouTube player, Google Maps, live chat, other third-party embeds.</li>
                 </ul>
             </div>
         </div>
@@ -120,8 +120,17 @@
             if (!src) { return; }
 
             if (allowOptional) {
-                if (el.tagName === 'IFRAME') {
-                    if (!el.getAttribute('src')) {
+                if (el.tagName === 'IFRAME' || el.tagName === 'SCRIPT') {
+                    if (el.tagName === 'SCRIPT' && !el.getAttribute('src') && el.parentNode) {
+                        var script = document.createElement('script');
+                        script.setAttribute('data-optional-embed', '');
+                        script.setAttribute('data-embed-src', src);
+                        script.async = el.async;
+                        script.onload = el.onload;
+                        script.onerror = el.onerror;
+                        script.setAttribute('src', src);
+                        el.parentNode.replaceChild(script, el);
+                    } else if (!el.getAttribute('src')) {
                         el.setAttribute('src', src);
                     }
                 } else {
