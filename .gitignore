@@ -25,7 +25,4 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
-public/uploads/pages/
-public/uploads/radio_show/
-public/uploads/random_acts_of_kindness/
-public/uploads/recommended/
+public/uploads/*
