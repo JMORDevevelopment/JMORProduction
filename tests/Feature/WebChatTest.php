@@ -1,5 +1,77 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
+
+test('web chat offline contact mail uses the configured Laravel SMTP mailer', function () {
+    DB::table('WebChatmail')->where('id', 1)->update([
+        'protocol' => '1',
+        'smtp_host' => '',
+        'smtp_port' => '',
+        'smtp_username' => '',
+        'smtp_password' => '',
+        'smtp_socket' => '',
+        'smtp_auth' => '0',
+    ]);
+
+    config([
+        'mail.default' => 'smtp',
+        'mail.mailers.smtp' => [
+            'transport' => 'smtp',
+            'scheme' => null,
+            'host' => 'smtp.example.test',
+            'port' => '25',
+            'username' => 'mailer-user',
+            'password' => 'mailer-secret',
+        ],
+    ]);
+
+    $migration = require database_path('migrations/2026_12_16_230000_configure_webchat_mail_settings.php');
+    $migration->up();
+
+    $row = DB::table('WebChatmail')->where('id', 1)->first();
+
+    expect($row->protocol)->toBe('2')
+        ->and($row->smtp_host)->toBe('smtp.example.test')
+        ->and($row->smtp_port)->toBe('25')
+        ->and($row->smtp_username)->toBe('mailer-user')
+        ->and($row->smtp_password)->toBe('mailer-secret')
+        ->and($row->smtp_socket)->toBe('tls')
+        ->and($row->smtp_auth)->toBe('1');
+});
+
+test('web chat mail settings configured by an operator are preserved', function () {
+    DB::table('WebChatmail')->where('id', 1)->update([
+        'protocol' => '2',
+        'smtp_host' => 'custom.smtp.test',
+        'smtp_port' => '587',
+        'smtp_username' => 'custom-user',
+        'smtp_password' => 'custom-secret',
+        'smtp_socket' => 'tls',
+        'smtp_auth' => '1',
+    ]);
+
+    config([
+        'mail.default' => 'smtp',
+        'mail.mailers.smtp' => [
+            'transport' => 'smtp',
+            'scheme' => null,
+            'host' => 'smtp.example.test',
+            'port' => '25',
+            'username' => 'mailer-user',
+            'password' => 'mailer-secret',
+        ],
+    ]);
+
+    $migration = require database_path('migrations/2026_12_16_230000_configure_webchat_mail_settings.php');
+    $migration->up();
+
+    $row = DB::table('WebChatmail')->where('id', 1)->first();
+
+    expect($row->smtp_host)->toBe('custom.smtp.test')
+        ->and($row->smtp_username)->toBe('custom-user')
+        ->and($row->smtp_password)->toBe('custom-secret');
+});
+
 test('the contact page offers a chat entry point instead of live support', function () {
     config([
         'services.webchat.chat_url' => 'https://chat.example.test/WebChat/chat',
