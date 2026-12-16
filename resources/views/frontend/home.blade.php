@@ -36,19 +36,6 @@
         </div>
     </section>
 
-    <section class="jm-partners">
-        <div class="container">                <div class="jm-partners__inner">
-                    <div class="jm-partners__label">Certifications &amp; partnerships</div>
-                    <p class="jm-partners__copy">
-                        Ask which certifications and partner programs cover your systems and industry.
-                    </p>
-                    <a href="{{ route('contact') }}" class="jm-link-arrow jm-partners__cta">
-                        Ask about our credentials &rarr;
-                    </a>
-                </div>
-        </div>
-    </section>
-
     <section class="jm-blog-feed">
         <div class="container">
             <div class="jm-section-head">

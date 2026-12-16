@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Blog;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     Blog::create([
@@ -47,4 +48,43 @@ test('an unknown blog slug returns a 404', function () {
 
 test('the legacy duplicated-path blog URL redirects to the detail page', function () {
     $this->get('/blog/blog/older-post')->assertRedirect(route('blog.detail', 'older-post'));
+});
+
+test('updating a blog post does not overwrite its publish date', function () {
+    $post = Blog::create([
+        'name' => 'Fixed Date Post',
+        'link' => 'blog/fixed-date-post',
+        'description' => '<p>Body</p>',
+        'image' => '',
+        'published' => '2024-05-01 10:00:00',
+        'meta_title' => '',
+        'meta_keywords' => '',
+        'meta_description' => '',
+    ]);
+
+    DB::table('blog')->where('id', $post->id)->update(['meta_keywords' => 'one, two']);
+
+    expect((string) $post->fresh()->published)->toBe('2024-05-01 10:00:00');
+});
+
+test('blog images use the square tile class', function () {
+    $this->get(route('blog'))
+        ->assertSuccessful()
+        ->assertSee('class="jm-square-img rounded mb-lg-4 mb-3"', false);
+
+    $this->get(route('blog.detail', 'older-post'))
+        ->assertSuccessful()
+        ->assertSee('class="jm-square-img rounded mb-lg-4 mb-3"', false);
+});
+
+test('public content images are shown as square tiles', function () {
+    $css = file_get_contents(resource_path('css/custom.css'));
+
+    expect($css)
+        ->toContain("img.jm-square-img,\n.blog-post img,\n.jm-rich-content img")
+        ->toContain('aspect-ratio: 1 / 1;')
+        ->not->toContain('aspect-ratio: 4/3;')
+        ->not->toContain('aspect-ratio: 16/10;')
+        ->not->toContain('aspect-ratio: 16 / 10;')
+        ->not->toContain('aspect-ratio: 16 / 9;');
 });

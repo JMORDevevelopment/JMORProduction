@@ -25,7 +25,7 @@
                         @foreach($blogs as $blog)
                             <div class="blog-post">
                                 <a href="{{ route('blog.detail', Str::after($blog->link, 'blog/')) }}">
-                                    <img class="rounded mb-lg-4 mb-3" src="{{ asset($blog->image) }}" height="300px" alt="card image">
+                                    <img class="jm-square-img rounded mb-lg-4 mb-3" src="{{ asset($blog->image) }}" height="300px" alt="card image">
                                 </a>
                                 <h3><a href="{{ route('blog.detail', Str::after($blog->link, 'blog/')) }}">{{ $blog->name }}</a></h3>
                                 <div class="meta font-lora mb-3">

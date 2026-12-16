@@ -25,7 +25,7 @@
                         @foreach($posts as $post)
                             <div class="case_studies-post">
                                 <a href="{{ route('case-studies.detail', $post->link) }}">
-                                    <img class="rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($post->image) }}" alt="card image">
+                                    <img class="jm-square-img rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($post->image) }}" alt="card image">
                                 </a>
                                 <h3><a href="{{ route('case-studies.detail', $post->link) }}">{{ $post->name }}</a></h3>
                                 <div class="meta font-lora mb-3">

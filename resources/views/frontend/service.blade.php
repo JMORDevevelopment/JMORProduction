@@ -24,9 +24,9 @@
                     @foreach($services as $service)
                         <div class="col-lg-3 mb-4 mb-lg-0">
                             <div class="display-3 text-primary mb-2">
-                                <div class="mb-3" style="height:150px;">
+                                <div class="mb-3">
                                     <a href="{{ route('service.detail', $service->link) }}" tabindex="-1" aria-hidden="true">
-                                        <img src="{{ asset($service->image) }}" alt=""/>
+                                        <img class="jm-square-img" src="{{ asset($service->image) }}" alt=""/>
                                     </a>
                                 </div>
                             </div>

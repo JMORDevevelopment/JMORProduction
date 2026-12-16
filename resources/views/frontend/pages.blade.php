@@ -24,7 +24,7 @@
                     <div class="col-lg-8">
                         @if(!empty($page_datas['image']))
                             <div class="page-feature-image">
-                                <img class="rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($page_datas['image']) }}"
+                                <img class="jm-square-img rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($page_datas['image']) }}"
                                     alt="{{ $page_datas['name'] }}">
                             </div>
                         @endif

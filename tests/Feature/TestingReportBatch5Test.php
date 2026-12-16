@@ -46,6 +46,20 @@ test('the homepage shows only the newest three blog posts with an explore more l
         ->assertSee('Explore More', false);
 });
 
+test('the homepage shows the newest posts when several share the same publish time', function () {
+    batch5Blog('Tied First', 'tied-first', '2025-01-01 10:00:00');
+    batch5Blog('Tied Second', 'tied-second', '2025-01-01 10:00:00');
+    batch5Blog('Tied Third', 'tied-third', '2025-01-01 10:00:00');
+    batch5Blog('Tied Fourth', 'tied-fourth', '2025-01-01 10:00:00');
+
+    $this->get(route('home'))
+        ->assertSuccessful()
+        ->assertSee('Tied Fourth')
+        ->assertSee('Tied Third')
+        ->assertSee('Tied Second')
+        ->assertDontSee('Tied First');
+});
+
 test('the homepage blog excerpts decode html entities and collapse whitespace', function () {
     Blog::create([
         'name' => 'Disaster Recovery Article',

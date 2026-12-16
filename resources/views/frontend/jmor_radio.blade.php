@@ -98,11 +98,11 @@
                         @foreach($shows as $show)
                             <div class="jmor_radio-post">
                                 @if(!empty($show->image))
-                                    <img style="width: 100%;" class="rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($show->image) }}" alt="card image">
+                                    <img style="width: 100%;" class="jm-square-img rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($show->image) }}" alt="card image">
                                 @else
                                     @php $catImage = \App\Models\CategoryRadioShow::find($show->category_id); @endphp
                                     @if($catImage)
-                                        <img style="width: 100%;" class="rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($catImage->image) }}" alt="card image">
+                                        <img style="width: 100%;" class="jm-square-img rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($catImage->image) }}" alt="card image">
                                     @endif
                                 @endif
                                 <h3><a href="{{ route('jmor-shows.detail', $show->link) }}">{{ $show->name }}</a></h3>

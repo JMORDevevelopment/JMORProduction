@@ -30,7 +30,8 @@ test('the homepage uses real calls to action instead of unsupported graphic plac
         ->assertDontSee('>Post<', false)
         ->assertDontSee('jm-partners__grid', false)
         ->assertDontSee('jm-news__insta-grid', false)
-        ->assertSee('Ask about our credentials')
+        ->assertDontSee('Certifications &amp; partnerships', false)
+        ->assertDontSee('Ask about our credentials')
         ->assertSee('View Instagram profile')
         ->assertSee('href="https://www.instagram.com/gosocialjmor/"', false);
 });

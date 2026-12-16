@@ -24,14 +24,14 @@
                     <div class="col-lg-8">
                         <div class="case_studies-post">
                             <a href="{{ route('events.detail', $events_datas['link']) }}">
-                                <img class="rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($events_datas['image']) }}" alt="card image">
+                                <img class="jm-square-img rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($events_datas['image']) }}" alt="card image">
                             </a>
                             <div class="meta font-lora mb-3">
                                 <a href="#">Post Date</a>
                                 <a href="#">{{ date('m-d-Y', strtotime($events_datas['published'])) }}</a>
                             </div>
                         </div>
-                        <p>{!! \App\Support\RichText::sanitize($events_datas['description']) !!}</p>
+                        <p class="jm-rich-content">{!! \App\Support\RichText::sanitize($events_datas['description']) !!}</p>
                     </div>
                     <div class="col-lg-4">
                         <div class="jmor_radio-widget mb-4">

@@ -1040,44 +1040,8 @@ body.jm-mobile-nav-open {
     box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.8);
     width: 100%;
     height: auto;
-    aspect-ratio: 4/3;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
-}
-
-.jm-partners {
-    padding: 0;
-    background: var(--jm-off-white);
-    border-bottom: 1px solid #e6edf5;
-}
-
-.jm-partners__inner {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    flex-wrap: wrap;
-    padding-top: 22px;
-    padding-bottom: 22px;
-}
-
-.jm-partners__label {
-    font-family: var(--jm-font-heading);
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--jm-text-light);
-    flex: 0 0 auto;
-}
-
-.jm-partners__copy {
-    flex: 1 1 420px;
-    margin: 0;
-    font-size: 14.5px;
-    color: var(--jm-text-light);
-}
-
-.jm-partners__cta {
-    flex: 0 0 auto;
 }
 
 .jm-services {
@@ -1197,7 +1161,7 @@ body.jm-mobile-nav-open {
 }
 
 .jm-featured-card__img {
-    aspect-ratio: 16/10;
+    aspect-ratio: 1 / 1;
     overflow: hidden;
     background: #dde7f1;
 }
@@ -1629,6 +1593,23 @@ body.jm-mobile-nav-open {
     border-radius: 16px;
     box-shadow: 0 8px 32px rgba(6, 32, 56, 0.1);
     width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+/* ============================================
+   Public content images
+   Content images show as square 1080 x 1080 tiles.
+   ============================================ */
+img.jm-square-img,
+.blog-post img,
+.jm-rich-content img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
 }
 
 /* ============================================
@@ -1651,7 +1632,7 @@ body.jm-mobile-nav-open {
 
 .jm-blog-card__img {
     display: block;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 1 / 1;
     overflow: hidden;
     background: var(--jm-section-alt);
 }
@@ -2087,7 +2068,7 @@ body.jm-mobile-nav-open {
 .jm-search-result__image img {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
 }
 

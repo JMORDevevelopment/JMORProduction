@@ -24,14 +24,14 @@
                     <div class="col-lg-8">
                         <div class="news-post">
                             <a href="{{ route('news.detail', $news_datas['link']) }}">
-                                <img class="rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($news_datas['image']) }}" alt="card image">
+                                <img class="jm-square-img rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($news_datas['image']) }}" alt="card image">
                             </a>
                             <div class="meta font-lora mb-3">
                                 <a href="#">Post Date</a>
                                 <a href="#">{{ date('m-d-Y', strtotime($news_datas['published'])) }}</a>
                             </div>
                         </div>
-                        <p>{!! \App\Support\RichText::sanitize($news_datas['description']) !!}</p>
+                        <p class="jm-rich-content">{!! \App\Support\RichText::sanitize($news_datas['description']) !!}</p>
                     </div>
                     <div class="col-lg-4">
                         <div class="blog-widget mb-4">
@@ -40,7 +40,7 @@
                                 <div class="card border-0 bg-light mb-1">
                                     <div class="card-body row align-items-center">
                                         <div class="col-4">
-                                            <a href="{{ route('blog.detail', Str::after($latestPost->link, 'blog/')) }}"><img class="card-img" src="{{ asset($latestPost->image) }}" alt="card image"></a>
+                                            <a href="{{ route('blog.detail', Str::after($latestPost->link, 'blog/')) }}"><img class="jm-square-img card-img" src="{{ asset($latestPost->image) }}" alt="card image"></a>
                                         </div>
                                         <div class="col-8">
                                             <h6 class="my-2 font-size-14"><a href="{{ route('blog.detail', Str::after($latestPost->link, 'blog/')) }}">{{ $latestPost->name }}</a></h6>
