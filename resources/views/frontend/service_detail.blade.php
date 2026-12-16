@@ -24,10 +24,10 @@
                     <div class="col-lg-8">
                         <div class="blog-post">
                             <a href="#">
-                                <img class="rounded mb-lg-4 mb-3" height="250px" src="{{ asset($service_datas['image']) }}" alt="card image">
+                                <img class="jm-square-img rounded mb-lg-4 mb-3" height="250px" src="{{ asset($service_datas['image']) }}" alt="card image">
                             </a>
                         </div>
-                        <p>{!! \App\Support\RichText::sanitize($service_datas['description']) !!}</p>
+                        <p class="jm-rich-content">{!! \App\Support\RichText::sanitize($service_datas['description']) !!}</p>
                     </div>
                     <div class="col-lg-4">
                         <div class="blog-widget mb-4">
@@ -37,7 +37,7 @@
                                     <div class="card-body row align-items-center">
                                         <div class="col-4">
                                             <a href="{{ route('blog.detail', Str::after($latestPost->link, 'blog/')) }}">
-                                                <img class="card-img" src="{{ asset($latestPost->image) }}" alt="card image">
+                                                <img class="jm-square-img card-img" src="{{ asset($latestPost->image) }}" alt="card image">
                                             </a>
                                         </div>
                                         <div class="col-8">

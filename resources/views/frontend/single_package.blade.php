@@ -88,7 +88,7 @@
                                 <div class="blog-post">
                                     <a href="#">
                                         @if(!empty($pkg['image']))
-                                            <img class="rounded mb-lg-4 mb-3" src="{{ asset($pkg['image']) }}" height="300px" alt="card image">
+                                            <img class="jm-square-img rounded mb-lg-4 mb-3" src="{{ asset($pkg['image']) }}" height="300px" alt="card image">
                                         @endif
                                     </a>
                                     <div class="meta font-lora mb-3" hidden>
@@ -96,7 +96,7 @@
                                         <a href="#"></a>
                                     </div>
                                 </div>
-                                <p>{!! \App\Support\RichText::sanitize($pkg_description_full) !!}</p>
+                                <p class="jm-rich-content">{!! \App\Support\RichText::sanitize($pkg_description_full) !!}</p>
                             </div>
                         @break {{-- We only need the first package for the main content --}}
                         @endforeach

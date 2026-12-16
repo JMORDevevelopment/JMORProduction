@@ -25,7 +25,7 @@
                         <div class="blog-post">
                             <a href="{{ route('blog.detail', Str::after($blog_datas['link'], 'blog/')) }}">
                                 @if(!empty($blog_datas['image']))
-                                    <img class="rounded mb-lg-4 mb-3" src="{{ asset($blog_datas['image']) }}" height="300px" alt="card image">
+                                    <img class="jm-square-img rounded mb-lg-4 mb-3" src="{{ asset($blog_datas['image']) }}" height="300px" alt="card image">
                                 @endif
                             </a>
                             <div class="meta font-lora mb-3">
@@ -33,7 +33,7 @@
                                 <a href="#">{{ date('m-d-Y', strtotime($blog_datas['published'])) }}</a>
                             </div>
                         </div>
-                        <p>{!! \App\Support\RichText::sanitize($blog_datas['description']) !!}</p>
+                        <p class="jm-rich-content">{!! \App\Support\RichText::sanitize($blog_datas['description']) !!}</p>
                     </div>
                     <div class="col-lg-4">
                         <div class="blog-widget mb-4">

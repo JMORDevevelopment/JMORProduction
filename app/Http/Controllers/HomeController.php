@@ -42,6 +42,7 @@ class HomeController extends Controller
             ->whereNotNull('published')
             ->where('published', '<=', now())
             ->orderByDesc('published')
+            ->orderByDesc('id')
             ->limit(3)
             ->get();
 
