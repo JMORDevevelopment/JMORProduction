@@ -170,6 +170,7 @@ function isContentLoaded() {
     chat.style.display = 'none';
     chat.style.position = 'fixed';
     chat.setAttribute('allowfullscreen', '');
+    chat.setAttribute('allow', 'autoplay');
 
     if (!inline) {
         chat.style.zIndex = '999990';

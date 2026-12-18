@@ -354,6 +354,11 @@ defined('APP_NAME') or exit(header('HTTP/1.0 403 Forbidden'));
             <source src="#" type="audio/mpeg">
         </audio>
         <?php } ?>
+        <?php if ($beepTonePath) { ?>
+        <audio id="adminBeep" preload="auto">
+            <source src="#" type="audio/mpeg">
+        </audio>
+        <?php } ?>
 
     </section>
 </div><!-- /.content-wrapper -->
@@ -390,6 +395,7 @@ scriptLink('plugins/slick/scrolltabs.min.js', true);
         'defaultAvatar' => fixLink($chatSettings['default_avatar'], true),
         'tone' => $eTone,
         'tonePath' => $tonePath,
+        'beepTonePath' => $beepTonePath,
         'previewImgLoader' => themeLink('dist/img/small-load.gif', true),
         'axPath' => adminLink('chat-ajax', true),
         'users' => '{staff'.$adminInfo['AdminID'].': {id: "'.$adminInfo['AdminID'].'",name: "'.$adminInfo['AdminName'].'",avatarLink: "'.createLink($adminInfo['AdminLogo'], true, true).'"}}',
@@ -433,7 +439,7 @@ scriptLink('plugins/slick/scrolltabs.min.js', true);
 ?>
 </script>
 <?php
-scriptLink('dist/js/chat.min.js', true);
+scriptLink('dist/js/chat.min.js?v=1.8.2', true);
 $contents = ob_get_contents();
 ob_end_clean();
 $footerAddArr[] = $contents;

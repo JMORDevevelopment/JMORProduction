@@ -379,7 +379,7 @@ defined('APP_NAME') or die(header('HTTP/1.1 403 Forbidden'));
 </script>
 
 <script src="<?php themeLink('js/jquery-2.2.4.min.js'); ?>"></script>
-<script src="<?php themeLink('js/chat.min.js'); ?>"></script>
+<script src="<?php themeLink('js/chat.min.js'); ?>?v=1.8.2"></script>
 
 </body>
 </html>

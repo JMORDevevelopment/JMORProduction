@@ -31,6 +31,7 @@ $emoticons = loadEmoticonPack($con,true,$chatSettings['emoticons']);
 
 $tonePath = ''; $eTone = $cannedMsgBol = false;
 $cannedMsgArr = array(); $cannedMsgType = 1;
+$beepTonePath = getTone($con, intval($chatSettings['beep_sound']));
 if(isSelected($chatSettings['tone'])){
    $tonePath = getTone($con, $chatSettings['default_tone']);
    $eTone = true;

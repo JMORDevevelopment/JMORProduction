@@ -265,11 +265,121 @@ function emoticons(string, from) {
         }, string);
 }
 
+var pendingToneAudio = null;
+var audioUnlockInstalled = false;
+
+function warnAudioError(error) {
+    if(window.console && typeof console.warn === 'function') {
+        console.warn('Audio playback failed:', error);
+    }
+}
+function rememberAudioError(audio, error) {
+    if(error && error.name === 'NotAllowedError') {
+        pendingToneAudio = audio;
+    }
+}
+function playToneSafely(audio, reset, remember) {
+    if(!audio) {
+        return;
+    }
+    if(reset && audio.currentTime > 0) {
+        try {
+            audio.currentTime = 0;
+        } catch (error) {}
+    }
+    var playPromise;
+    try {
+        playPromise = audio.play();
+    } catch (error) {
+        if(remember !== false) {
+            rememberAudioError(audio, error);
+        }
+        warnAudioError(error);
+        return;
+    }
+    if(playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(function() {
+            if(pendingToneAudio === audio) {
+                pendingToneAudio = null;
+            }
+        }).catch(function(error) {
+            if(remember !== false) {
+                rememberAudioError(audio, error);
+            }
+            warnAudioError(error);
+        });
+    }
+}
+function primeToneAudio(audio) {
+    if(!audio) {
+        return;
+    }
+    var wasMuted = audio.muted;
+    audio.muted = true;
+    var playPromise;
+    try {
+        playPromise = audio.play();
+    } catch (error) {
+        audio.muted = wasMuted;
+        warnAudioError(error);
+        return;
+    }
+    var restore = function() {
+        audio.pause();
+        try {
+            audio.currentTime = 0;
+        } catch (error) {}
+        audio.muted = wasMuted;
+    };
+    if(playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(restore).catch(function(error) {
+            restore();
+            warnAudioError(error);
+        });
+    } else {
+        restore();
+    }
+}
+function unlockToneAudio() {
+    var pending = pendingToneAudio;
+    pendingToneAudio = null;
+    var audios = [document.getElementById("myTone"), document.getElementById("adminBeep")];
+    for(var i = 0; i < audios.length; i++) {
+        var audio = audios[i];
+        if(!audio) {
+            continue;
+        }
+        if(audio === pending) {
+            playToneSafely(audio, audio.id === "adminBeep", false);
+        } else {
+            primeToneAudio(audio);
+        }
+    }
+}
+function initToneUnlock() {
+    if(audioUnlockInstalled || !document.addEventListener) {
+        return;
+    }
+    audioUnlockInstalled = true;
+    var events = ["pointerdown", "keydown", "touchstart"];
+    var onFirstGesture = function(event) {
+        if(!event || event.isTrusted === false) {
+            return;
+        }
+        for(var i = 0; i < events.length; i++) {
+            document.removeEventListener(events[i], onFirstGesture, true);
+        }
+        unlockToneAudio();
+    };
+    for(var i = 0; i < events.length; i++) {
+        document.addEventListener(events[i], onFirstGesture, true);
+    }
+}
 function playTone() {
     if(tone) {
         var toneC = $('#tone').val();
         if(toneC == 1)
-            myTone.play();
+            playToneSafely(document.getElementById("myTone"));
     }
 }
 function muteSound() {
@@ -322,9 +432,9 @@ $(document).ready(function() {
 
     //Notification Tone
     if(tone){
-        var myTone = document.getElementById("myTone");
-        myTone.src= tonePath;
+        document.getElementById("myTone").src= tonePath;
     }
+    initToneUnlock();
 
     //Mobile Page
     $("#rainbow-mobile-chat").click(function(e){
