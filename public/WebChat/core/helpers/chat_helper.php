@@ -664,7 +664,8 @@ function chatStatusAdmin($con, $chatID, $userID, $return=false){
                 setSession('sound'.$chatID,true);
                 $toneData = adminChatSettings($con, 'beep_sound');
                 $tonePath = getTone($con, $toneData['beep_sound']);
-                $htmlData .= '<audio autoplay src="'.$tonePath.'"><source src="#" type="audio/mpeg"></audio>';
+                if($tonePath)
+                    $htmlData .= '<span class="admin-beep"></span>';
             }
         }
         elseif ($st === 2)
