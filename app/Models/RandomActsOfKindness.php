@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSquareImage;
 use Illuminate\Database\Eloquent\Model;
 
 class RandomActsOfKindness extends Model
 {
+    use HasSquareImage;
+
     protected $table = 'random_acts_of_kindness';
 
     public $timestamps = false;

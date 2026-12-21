@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSquareImage;
 use Illuminate\Database\Eloquent\Model;
 
 class MediaResource extends Model
 {
+    use HasSquareImage;
+
     protected $table = 'media_resouces';
 
     public $timestamps = false;
