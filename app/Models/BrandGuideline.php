@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSquareImage;
 use Illuminate\Database\Eloquent\Model;
 
 class BrandGuideline extends Model
 {
+    use HasSquareImage;
+
     protected $table = 'brand_guidelines';
 
     public $timestamps = false;

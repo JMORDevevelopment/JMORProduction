@@ -23,6 +23,9 @@
     --jm-font-body: 'Source Sans 3', system-ui, sans-serif;
     /* One vertical rhythm for every marketing section (issue 039). */
     --jm-section-pad: 84px;
+    /* Every public content image is square (1:1); canonical size 1080 x 1080. */
+    --jm-img-ratio: 1 / 1;
+    --jm-img-size: 1080px;
 }
 
 * {
@@ -1033,14 +1036,21 @@ body.jm-mobile-nav-open {
 
 .jm-hero__media {
     position: relative;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    aspect-ratio: var(--jm-img-ratio);
 }
 
 .jm-hero__media img {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
     border-radius: 16px;
     box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.8);
-    width: 100%;
     height: auto;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: var(--jm-img-ratio);
     object-fit: cover;
 }
 
@@ -1161,14 +1171,15 @@ body.jm-mobile-nav-open {
 }
 
 .jm-featured-card__img {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: var(--jm-img-ratio);
     overflow: hidden;
     background: #dde7f1;
 }
 
 .jm-featured-card__img img {
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: var(--jm-img-ratio);
     object-fit: cover;
     display: block;
 }
@@ -1590,11 +1601,14 @@ body.jm-mobile-nav-open {
 }
 
 .jm-about__media img {
+    display: block;
     border-radius: 16px;
     box-shadow: 0 8px 32px rgba(6, 32, 56, 0.1);
     width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
     height: auto;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: var(--jm-img-ratio);
     object-fit: cover;
 }
 
@@ -1608,7 +1622,7 @@ img.jm-square-img,
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: var(--jm-img-ratio);
     object-fit: cover;
 }
 
@@ -1632,15 +1646,17 @@ img.jm-square-img,
 
 .jm-blog-card__img {
     display: block;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: var(--jm-img-ratio);
     overflow: hidden;
     background: var(--jm-section-alt);
 }
 
 .jm-blog-card__img img {
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: var(--jm-img-ratio);
     object-fit: cover;
+    display: block;
 }
 
 .jm-blog-card__body {
@@ -1758,7 +1774,7 @@ img.jm-square-img,
 
 .jm-news__insta-tile {
     display: block;
-    aspect-ratio: 1;
+    aspect-ratio: var(--jm-img-ratio);
     overflow: hidden;
     border-radius: 8px;
     background: var(--jm-off-white);
@@ -1766,7 +1782,8 @@ img.jm-square-img,
 
 .jm-news__insta-tile img {
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: var(--jm-img-ratio);
     object-fit: cover;
     display: block;
 }
@@ -2060,6 +2077,7 @@ img.jm-square-img,
 
 .jm-search-result__image {
     flex: 0 0 190px;
+    aspect-ratio: var(--jm-img-ratio);
     overflow: hidden;
     border-radius: 12px;
     background: var(--jm-section-alt);
@@ -2068,7 +2086,8 @@ img.jm-square-img,
 .jm-search-result__image img {
     display: block;
     width: 100%;
-    aspect-ratio: 1 / 1;
+    height: auto;
+    aspect-ratio: var(--jm-img-ratio);
     object-fit: cover;
 }
 
