@@ -29,7 +29,7 @@
 
                 <div class="col-lg-6">
                     <div class="jm-hero__media">
-                        <img src="{{ asset('assets/images/home.jfif') }}" alt="JMOR technicians at work" class="img-fluid">
+                        <img src="{{ asset('assets/images/home.jfif') }}" alt="JMOR technicians at work" class="jm-square-img">
                     </div>
                 </div>
             </div>
@@ -136,7 +136,7 @@
                     @forelse ($mainSliders as $mainSlider)
                         <div class="jm-featured-card">
                             <div class="jm-featured-card__img">
-                                <img src="{{ url($mainSlider['slider_image'] ?? '') }}" alt="{{ $mainSlider['slider_name'] ?? '' }}">
+                                <img src="{{ url($mainSlider['slider_image'] ?? '') }}" alt="{{ $mainSlider['slider_name'] ?? '' }}" class="jm-square-img">
                             </div>
                             <div class="jm-featured-card__body">
                                 <h3>{{ $mainSlider['slider_name'] ?? '' }}</h3>
@@ -350,7 +350,7 @@
                 </div>
                 <div class="col-lg-6">
                     <div class="jm-about__media">
-                        <img src="{{ asset('assets/images/motherboard.jpeg') }}" alt="JMOR IT support in New Jersey" class="img-fluid">
+                        <img src="{{ asset('assets/images/motherboard.jpeg') }}" alt="JMOR IT support in New Jersey" class="jm-square-img img-fluid">
                         <div class="jm-about__side-cards">
                             <a href="{{ route('case-studies') }}" class="jm-about__side-card">
                                 <div class="jm-about__side-card-title">Case studies</div>

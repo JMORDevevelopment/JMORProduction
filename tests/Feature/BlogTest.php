@@ -81,8 +81,10 @@ test('public content images are shown as square tiles', function () {
     $css = file_get_contents(resource_path('css/custom.css'));
 
     expect($css)
+        ->toContain('--jm-img-ratio: 1 / 1;')
+        ->toContain('--jm-img-size: 1080px;')
         ->toContain("img.jm-square-img,\n.blog-post img,\n.jm-rich-content img")
-        ->toContain('aspect-ratio: 1 / 1;')
+        ->toContain('aspect-ratio: var(--jm-img-ratio);')
         ->not->toContain('aspect-ratio: 4/3;')
         ->not->toContain('aspect-ratio: 16/10;')
         ->not->toContain('aspect-ratio: 16 / 10;')

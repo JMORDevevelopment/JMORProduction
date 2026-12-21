@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSquareImage;
 use Illuminate\Database\Eloquent\Model;
 
 class Recommended extends Model
 {
+    use HasSquareImage;
+
     protected $table = 'recommended';
 
     public $timestamps = false;

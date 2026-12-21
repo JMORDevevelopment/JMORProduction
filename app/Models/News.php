@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSquareImage;
 use Illuminate\Database\Eloquent\Model;
 
 class News extends Model
 {
+    use HasSquareImage;
+
     protected $table = 'news';
 
     protected $primaryKey = 'news_id';

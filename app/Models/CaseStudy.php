@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSquareImage;
 use Illuminate\Database\Eloquent\Model;
 
 class CaseStudy extends Model
 {
+    use HasSquareImage;
+
     protected $table = 'case_studies';
 
     public $timestamps = false;

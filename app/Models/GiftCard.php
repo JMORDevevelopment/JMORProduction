@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSquareImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GiftCard extends Model
 {
+    use HasSquareImage;
+
     protected $table = 'gift_card';
 
     public $timestamps = false;

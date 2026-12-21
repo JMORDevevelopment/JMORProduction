@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSquareImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RadioShow extends Model
 {
+    use HasSquareImage;
+
     protected $table = 'radio_show';
 
     public $timestamps = false;
