@@ -12,6 +12,7 @@ use SplFileInfo;
 class SquareImages extends Command
 {
     protected $signature = 'images:square
+        {--path=* : Limit to specific public-relative files or directories}
         {--dry-run : List the images that would be converted without touching files}
         {--force : Re-encode images that are already 1080x1080}';
 
@@ -73,7 +74,10 @@ class SquareImages extends Command
         $missing = 0;
         $failed = 0;
 
-        foreach ($this->collectPaths() as $relativePath) {
+        $optionPaths = (array) $this->option('path');
+        $paths = $optionPaths !== [] ? $this->collectOptionPaths($optionPaths) : $this->collectPaths();
+
+        foreach ($paths as $relativePath) {
             if (preg_match('#^(https?:)?//#i', $relativePath) === 1) {
                 continue;
             }
@@ -127,6 +131,39 @@ class SquareImages extends Command
         ));
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * @param  array<int, string>  $paths
+     * @return array<int, string>
+     */
+    private function collectOptionPaths(array $paths): array
+    {
+        $collected = [];
+
+        foreach ($paths as $path) {
+            $relativePath = ltrim(trim((string) $path), '/');
+
+            if ($relativePath === '') {
+                continue;
+            }
+
+            $absolutePath = public_path($relativePath);
+
+            if (is_dir($absolutePath)) {
+                foreach (File::allFiles($absolutePath) as $file) {
+                    if (in_array(strtolower($file->getExtension()), ['jpg', 'jpeg', 'jfif', 'png', 'gif', 'webp'], true)) {
+                        $collected[] = $relativePath.'/'.str_replace('\\', '/', $file->getRelativePathname());
+                    }
+                }
+
+                continue;
+            }
+
+            $collected[] = $relativePath;
+        }
+
+        return array_values(array_unique($collected));
     }
 
     /**

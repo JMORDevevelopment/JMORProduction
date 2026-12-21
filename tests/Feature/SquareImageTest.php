@@ -95,11 +95,20 @@ test('saving a content model squares its uploaded image automatically', function
     expect($squareImage->isSquare($path))->toBeTrue();
 });
 
-test('the images:square command reports content images that are already square', function () {
-    $exitCode = Artisan::call('images:square');
-    $output = Artisan::output();
+test('the images:square command converts the given paths and is idempotent', function () {
+    $squareImage = app(SquareImage::class);
 
-    expect($exitCode)->toBe(0)
-        ->and($output)->toContain('0 converted')
-        ->and($output)->toContain('0 failed');
+    if (! $squareImage->hasBackend()) {
+        $this->markTestSkipped('No image processing backend (GD, Imagick, ffmpeg or Pillow) is available.');
+    }
+
+    $path = createNonSquareFixture('uploads/testing/commanded.jpg');
+
+    expect(Artisan::call('images:square', ['--path' => ['uploads/testing']]))->toBe(0)
+        ->and(Artisan::output())->toContain('1 converted');
+
+    expect($squareImage->isSquare($path))->toBeTrue();
+
+    expect(Artisan::call('images:square', ['--path' => ['uploads/testing']]))->toBe(0)
+        ->and(Artisan::output())->toContain('0 converted');
 });
