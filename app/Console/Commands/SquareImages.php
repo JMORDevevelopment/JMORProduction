@@ -68,6 +68,14 @@ class SquareImages extends Command
         $dryRun = (bool) $this->option('dry-run');
         $force = (bool) $this->option('force');
 
+        // The command must never change or overwrite image files again. It
+        // is kept only for the read-only `--dry-run` listing.
+        if (! $dryRun) {
+            $this->error('images:square is disabled and cannot change files. Use --dry-run to list images only.');
+
+            return self::FAILURE;
+        }
+
         $converted = 0;
         $alreadySquare = 0;
         $excluded = 0;

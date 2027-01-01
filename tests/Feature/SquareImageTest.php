@@ -36,53 +36,10 @@ test('logos, icons, social badges and payment marks are excluded', function () {
         ->and($squareImage->isExcluded('uploads/blog/jmor-update.jpg'))->toBeFalse();
 });
 
-test('a non-square image is center-cropped and resized to 1080x1080', function () {
-    $squareImage = app(SquareImage::class);
-
-    if (! $squareImage->hasBackend()) {
-        $this->markTestSkipped('No image processing backend (GD, Imagick, ffmpeg or Pillow) is available.');
-    }
-
-    $path = createNonSquareFixture('uploads/testing/non-square.jpg');
-
-    expect($squareImage->isSquare($path))->toBeFalse()
-        ->and($squareImage->square($path))->toBeTrue()
-        ->and($squareImage->isSquare($path))->toBeTrue();
-
-    $size = getimagesize($path);
-    expect($size[0])->toBe(1080)
-        ->and($size[1])->toBe(1080);
-});
-
-test('an image that is already 1080x1080 is skipped unless forced', function () {
-    $squareImage = app(SquareImage::class);
-
-    if (! $squareImage->hasBackend()) {
-        $this->markTestSkipped('No image processing backend (GD, Imagick, ffmpeg or Pillow) is available.');
-    }
-
-    $path = createNonSquareFixture('uploads/testing/already-square.jpg');
-
-    expect($squareImage->square($path))->toBeTrue()
-        ->and($squareImage->square($path))->toBeFalse()
-        ->and($squareImage->square($path, force: true))->toBeTrue();
-});
-
-test('remote urls and excluded public paths are ignored', function () {
-    $squareImage = app(SquareImage::class);
-
-    expect($squareImage->squarePublicPath('https://example.com/photo.jpg'))->toBeFalse()
-        ->and($squareImage->squarePublicPath('assets/images/logo.png'))->toBeFalse();
-});
-
-test('saving a content model squares its uploaded image automatically', function () {
-    $squareImage = app(SquareImage::class);
-
-    if (! $squareImage->hasBackend()) {
-        $this->markTestSkipped('No image processing backend (GD, Imagick, ffmpeg or Pillow) is available.');
-    }
-
+test('saving a content model does not change the image file', function () {
     $path = createNonSquareFixture('uploads/testing/slider.jpg');
+    $checksum = md5_file($path);
+    $size = getimagesize($path);
 
     Slider::create([
         'slider_name' => 'Test slide',
@@ -90,25 +47,30 @@ test('saving a content model squares its uploaded image automatically', function
         'slider_image' => 'uploads/testing/slider.jpg',
         'slider_link' => '/test',
         'priority' => 1,
-    ]);
+    ])->update(['slider_name' => 'Renamed slide']);
 
-    expect($squareImage->isSquare($path))->toBeTrue();
+    expect(md5_file($path))->toBe($checksum)
+        ->and(getimagesize($path))->toBe($size);
 });
 
-test('the images:square command converts the given paths and is idempotent', function () {
+test('the images:square command refuses to change files', function () {
+    $path = createNonSquareFixture('uploads/testing/commanded.jpg');
+    $checksum = md5_file($path);
+
+    expect(Artisan::call('images:square', ['--path' => ['uploads/testing']]))->not->toBe(0)
+        ->and(Artisan::output())->toContain('disabled')
+        ->and(md5_file($path))->toBe($checksum);
+
+    expect(Artisan::call('images:square', ['--path' => ['uploads/testing'], '--force' => true]))->not->toBe(0)
+        ->and(md5_file($path))->toBe($checksum);
+
+    expect(Artisan::call('images:square', ['--path' => ['uploads/testing'], '--dry-run' => true]))->toBe(0)
+        ->and(md5_file($path))->toBe($checksum);
+});
+
+test('remote urls and excluded public paths are ignored', function () {
     $squareImage = app(SquareImage::class);
 
-    if (! $squareImage->hasBackend()) {
-        $this->markTestSkipped('No image processing backend (GD, Imagick, ffmpeg or Pillow) is available.');
-    }
-
-    $path = createNonSquareFixture('uploads/testing/commanded.jpg');
-
-    expect(Artisan::call('images:square', ['--path' => ['uploads/testing']]))->toBe(0)
-        ->and(Artisan::output())->toContain('1 converted');
-
-    expect($squareImage->isSquare($path))->toBeTrue();
-
-    expect(Artisan::call('images:square', ['--path' => ['uploads/testing']]))->toBe(0)
-        ->and(Artisan::output())->toContain('0 converted');
+    expect($squareImage->squarePublicPath('https://example.com/photo.jpg'))->toBeFalse()
+        ->and($squareImage->squarePublicPath('assets/images/logo.png'))->toBeFalse();
 });
