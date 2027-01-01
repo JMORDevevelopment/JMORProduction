@@ -87,8 +87,7 @@ class MediaResourceResource extends Resource
                         ->maxLength(255),
 
                     MetaKeywords::field()
-                        ->label('Meta Keywords')
-                        ->rule('max:255'),
+                        ->label('Meta Keywords'),
 
                     Textarea::make('meta_description')
                         ->dehydrateStateUsing(fn ($state) => $state ?? '')

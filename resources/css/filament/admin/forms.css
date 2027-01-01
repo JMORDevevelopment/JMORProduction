@@ -392,6 +392,19 @@
     border-radius: 999px;
 }
 
+/* Live character counter under the meta keywords field. */
+.fi-fo-tags-counter {
+    margin-top: 0.35rem;
+    color: var(--af-muted);
+    font-size: 0.75rem;
+    text-align: end;
+}
+
+.fi-fo-tags-counter-over {
+    color: var(--af-error);
+    font-weight: 600;
+}
+
 .admin-form .fi-fo-tags-input .fi-badge-delete-btn:hover {
     color: var(--af-error);
     background-color: rgb(220 53 69 / 0.1);

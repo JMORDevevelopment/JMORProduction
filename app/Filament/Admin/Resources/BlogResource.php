@@ -83,8 +83,7 @@ class BlogResource extends Resource
                                 ->rows(3),
 
                             MetaKeywords::field()
-                                ->label('Meta Keywords')
-                                ->rule('max:255'),
+                                ->label('Meta Keywords'),
                         ]),
                     ],
                     side: [
