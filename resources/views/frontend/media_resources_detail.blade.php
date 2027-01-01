@@ -31,7 +31,7 @@
                                 <a href="#">{{ date('m-d-Y', strtotime($media_resouces_datas['published'])) }}</a>
                             </div>
                         </div>
-                        <p class="jm-rich-content">{!! \App\Support\RichText::sanitize($media_resouces_datas['description']) !!}</p>
+                        <div class="jm-rich-content">{!! \App\Support\RichText::sanitize($media_resouces_datas['description']) !!}</div>
                     </div>
                     <div class="col-lg-4">
                         <div class="jmor_radio-widget mb-4">

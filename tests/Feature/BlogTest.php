@@ -77,16 +77,40 @@ test('blog images use the square tile class', function () {
         ->assertSee('class="jm-square-img rounded mb-lg-4 mb-3"', false);
 });
 
-test('public content images are shown as square tiles', function () {
+test('public content images are shown as uncropped square tiles', function () {
     $css = file_get_contents(resource_path('css/custom.css'));
 
     expect($css)
         ->toContain('--jm-img-ratio: 1 / 1;')
         ->toContain('--jm-img-size: 1080px;')
         ->toContain("img.jm-square-img,\n.blog-post img,\n.jm-rich-content img")
-        ->toContain('aspect-ratio: var(--jm-img-ratio);')
+        ->toContain('width: min(100%, var(--jm-img-size)) !important;')
+        ->toContain('height: auto !important;')
+        ->toContain('aspect-ratio: var(--jm-img-ratio) !important;')
+        ->toContain('object-fit: contain !important;')
+        ->toContain("case_studies-post img,\n.jmor_radio-post img,\n.news-post img,\n.new-post img,\n.jm-rich-content img")
+        ->toContain('background: var(--jm-white);')
+        ->not->toContain('object-fit: cover;')
         ->not->toContain('aspect-ratio: 4/3;')
         ->not->toContain('aspect-ratio: 16/10;')
         ->not->toContain('aspect-ratio: 16 / 10;')
         ->not->toContain('aspect-ratio: 16 / 9;');
+});
+
+test('frontend content wrappers and images do not force fixed dimensions', function () {
+    $views = collect(glob(resource_path('views/frontend/*.blade.php')))
+        ->map(fn (string $path): string => (string) file_get_contents($path))
+        ->implode("\n");
+
+    expect($views)
+        ->not->toContain('<p class="jm-rich-content">')
+        ->not->toMatch('/height="(250|300)px"/')
+        ->not->toMatch('/<img[^>]+style="width: 100%;"/');
+});
+
+test('blog detail rich content uses a div wrapper', function () {
+    $this->get(route('blog.detail', 'older-post'))
+        ->assertSuccessful()
+        ->assertSee('<div class="jm-rich-content">', false)
+        ->assertDontSee('<p class="jm-rich-content">', false);
 });

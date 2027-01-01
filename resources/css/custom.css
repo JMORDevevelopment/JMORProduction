@@ -1051,7 +1051,9 @@ body.jm-mobile-nav-open {
     box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.8);
     height: auto;
     aspect-ratio: var(--jm-img-ratio);
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    background: var(--jm-navy);
 }
 
 .jm-services {
@@ -1173,14 +1175,16 @@ body.jm-mobile-nav-open {
 .jm-featured-card__img {
     aspect-ratio: var(--jm-img-ratio);
     overflow: hidden;
-    background: #dde7f1;
+    background: var(--jm-section-alt);
 }
 
 .jm-featured-card__img img {
     width: 100%;
     height: auto;
     aspect-ratio: var(--jm-img-ratio);
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    background: var(--jm-section-alt);
     display: block;
 }
 
@@ -1609,7 +1613,9 @@ body.jm-mobile-nav-open {
     margin: 0 auto;
     height: auto;
     aspect-ratio: var(--jm-img-ratio);
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    background: var(--jm-white);
 }
 
 /* ============================================
@@ -1620,10 +1626,21 @@ img.jm-square-img,
 .blog-post img,
 .jm-rich-content img {
     display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: var(--jm-img-ratio);
-    object-fit: cover;
+    width: min(100%, var(--jm-img-size)) !important;
+    height: auto !important;
+    aspect-ratio: var(--jm-img-ratio) !important;
+    object-fit: contain !important;
+    object-position: center;
+}
+
+.page-feature-image img,
+.blog-post img,
+.case_studies-post img,
+.jmor_radio-post img,
+.news-post img,
+.new-post img,
+.jm-rich-content img {
+    background: var(--jm-white);
 }
 
 /* ============================================
@@ -1655,7 +1672,9 @@ img.jm-square-img,
     width: 100%;
     height: auto;
     aspect-ratio: var(--jm-img-ratio);
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    background: var(--jm-section-alt);
     display: block;
 }
 
@@ -1784,7 +1803,9 @@ img.jm-square-img,
     width: 100%;
     height: auto;
     aspect-ratio: var(--jm-img-ratio);
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    background: var(--jm-off-white);
     display: block;
 }
 
@@ -2088,7 +2109,9 @@ img.jm-square-img,
     width: 100%;
     height: auto;
     aspect-ratio: var(--jm-img-ratio);
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    background: var(--jm-section-alt);
 }
 
 .jm-search-result__body {

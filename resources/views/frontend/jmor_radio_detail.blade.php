@@ -24,14 +24,14 @@
                     <div class="col-lg-8">
                         <div class="jmor_radio-post">
                             @if(!empty($jmor_radio_datas['image']))
-                                <img style="width: 100%;" class="jm-square-img rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($jmor_radio_datas['image']) }}" alt="card image">
+                                <img class="jm-square-img rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($jmor_radio_datas['image']) }}" alt="card image">
                             @endif
                             <div class="meta font-lora mb-3">
                                 Radio show date
                                 <span style="color:#007bff;">{{ date('m-d-Y', strtotime($jmor_radio_datas['show_date'])) }}</span>
                             </div>
                         </div>
-                        <p class="jm-rich-content">{!! \App\Support\RichText::sanitize($jmor_radio_datas['description']) !!}</p>
+                        <div class="jm-rich-content">{!! \App\Support\RichText::sanitize($jmor_radio_datas['description']) !!}</div>
                     </div>
                     <div class="col-lg-4">
                         <div class="jmor_radio-widget mb-4">

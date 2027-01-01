@@ -31,7 +31,7 @@
                                 <a href="#">{{ date('m-d-Y', strtotime($news_datas['published'])) }}</a>
                             </div>
                         </div>
-                        <p class="jm-rich-content">{!! \App\Support\RichText::sanitize($news_datas['description']) !!}</p>
+                        <div class="jm-rich-content">{!! \App\Support\RichText::sanitize($news_datas['description']) !!}</div>
                     </div>
                     <div class="col-lg-4">
                         <div class="blog-widget mb-4">

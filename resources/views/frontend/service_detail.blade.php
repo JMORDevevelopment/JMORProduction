@@ -24,10 +24,10 @@
                     <div class="col-lg-8">
                         <div class="blog-post">
                             <a href="#">
-                                <img class="jm-square-img rounded mb-lg-4 mb-3" height="250px" src="{{ asset($service_datas['image']) }}" alt="card image">
+                                <img class="jm-square-img rounded mb-lg-4 mb-3" src="{{ asset($service_datas['image']) }}" alt="card image">
                             </a>
                         </div>
-                        <p class="jm-rich-content">{!! \App\Support\RichText::sanitize($service_datas['description']) !!}</p>
+                        <div class="jm-rich-content">{!! \App\Support\RichText::sanitize($service_datas['description']) !!}</div>
                     </div>
                     <div class="col-lg-4">
                         <div class="blog-widget mb-4">
