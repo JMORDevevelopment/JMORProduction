@@ -2,25 +2,12 @@
 
 namespace App\Models\Concerns;
 
-use App\Support\SquareImage;
-
+/**
+ * @deprecated Source images are never modified. This trait is intentionally a
+ *             no-op to preserve model compatibility.
+ */
 trait HasSquareImage
 {
-    public static function bootHasSquareImage(): void
-    {
-        static::saved(function (self $model): void {
-            $squareImage = app(SquareImage::class);
-
-            foreach ($model->squareImageAttributes() as $attribute) {
-                $path = $model->getAttribute($attribute);
-
-                if (is_string($path) && trim($path) !== '') {
-                    $squareImage->squarePublicPath($path);
-                }
-            }
-        });
-    }
-
     /**
      * @return array<int, string>
      */

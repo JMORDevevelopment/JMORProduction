@@ -36,36 +36,18 @@ test('logos, icons, social badges and payment marks are excluded', function () {
         ->and($squareImage->isExcluded('uploads/blog/jmor-update.jpg'))->toBeFalse();
 });
 
-test('a non-square image is center-cropped and resized to 1080x1080', function () {
+test('square() leaves an image unchanged because destructive processing is disabled', function () {
     $squareImage = app(SquareImage::class);
-
-    if (! $squareImage->hasBackend()) {
-        $this->markTestSkipped('No image processing backend (GD, Imagick, ffmpeg or Pillow) is available.');
-    }
-
     $path = createNonSquareFixture('uploads/testing/non-square.jpg');
+    $originalHash = hash_file('sha256', $path);
+    $originalSize = getimagesize($path);
 
-    expect($squareImage->isSquare($path))->toBeFalse()
-        ->and($squareImage->square($path))->toBeTrue()
-        ->and($squareImage->isSquare($path))->toBeTrue();
-
-    $size = getimagesize($path);
-    expect($size[0])->toBe(1080)
-        ->and($size[1])->toBe(1080);
-});
-
-test('an image that is already 1080x1080 is skipped unless forced', function () {
-    $squareImage = app(SquareImage::class);
-
-    if (! $squareImage->hasBackend()) {
-        $this->markTestSkipped('No image processing backend (GD, Imagick, ffmpeg or Pillow) is available.');
-    }
-
-    $path = createNonSquareFixture('uploads/testing/already-square.jpg');
-
-    expect($squareImage->square($path))->toBeTrue()
+    expect($squareImage->hasBackend())->toBeFalse()
+        ->and($squareImage->isSquare($path))->toBeFalse()
         ->and($squareImage->square($path))->toBeFalse()
-        ->and($squareImage->square($path, force: true))->toBeTrue();
+        ->and($squareImage->square($path, force: true))->toBeFalse()
+        ->and(hash_file('sha256', $path))->toBe($originalHash)
+        ->and(getimagesize($path))->toBe($originalSize);
 });
 
 test('remote urls and excluded public paths are ignored', function () {
@@ -75,14 +57,10 @@ test('remote urls and excluded public paths are ignored', function () {
         ->and($squareImage->squarePublicPath('assets/images/logo.png'))->toBeFalse();
 });
 
-test('saving a content model squares its uploaded image automatically', function () {
+test('saving a content model leaves its uploaded image unchanged', function () {
     $squareImage = app(SquareImage::class);
-
-    if (! $squareImage->hasBackend()) {
-        $this->markTestSkipped('No image processing backend (GD, Imagick, ffmpeg or Pillow) is available.');
-    }
-
     $path = createNonSquareFixture('uploads/testing/slider.jpg');
+    $originalHash = hash_file('sha256', $path);
 
     Slider::create([
         'slider_name' => 'Test slide',
@@ -92,23 +70,21 @@ test('saving a content model squares its uploaded image automatically', function
         'priority' => 1,
     ]);
 
-    expect($squareImage->isSquare($path))->toBeTrue();
+    expect(hash_file('sha256', $path))->toBe($originalHash)
+        ->and($squareImage->isSquare($path))->toBeFalse();
 });
 
-test('the images:square command converts the given paths and is idempotent', function () {
+test('the images:square command is disabled and leaves files unchanged', function () {
     $squareImage = app(SquareImage::class);
-
-    if (! $squareImage->hasBackend()) {
-        $this->markTestSkipped('No image processing backend (GD, Imagick, ffmpeg or Pillow) is available.');
-    }
-
     $path = createNonSquareFixture('uploads/testing/commanded.jpg');
+    $originalHash = hash_file('sha256', $path);
 
     expect(Artisan::call('images:square', ['--path' => ['uploads/testing']]))->toBe(0)
-        ->and(Artisan::output())->toContain('1 converted');
-
-    expect($squareImage->isSquare($path))->toBeTrue();
+        ->and(Artisan::output())->toContain('disabled')
+        ->and(hash_file('sha256', $path))->toBe($originalHash)
+        ->and($squareImage->isSquare($path))->toBeFalse();
 
     expect(Artisan::call('images:square', ['--path' => ['uploads/testing']]))->toBe(0)
-        ->and(Artisan::output())->toContain('0 converted');
+        ->and(Artisan::output())->toContain('disabled')
+        ->and(hash_file('sha256', $path))->toBe($originalHash);
 });
