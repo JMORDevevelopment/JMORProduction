@@ -20,9 +20,9 @@ class RadioShowController extends Controller
         return view('frontend.jmor_radio', array_merge(
             $this->contentPages->listingViewData('Jmor Shows'),
             [
-                'shows' => RadioShow::orderBy('id', 'desc')->get(),
-                'latestShows' => RadioShow::orderBy('id', 'desc')->limit(5)->get(),
-                'categories' => CategoryRadioShow::orderBy('id', 'asc')->get(),
+                'shows' => RadioShow::query()->published()->orderBy('id', 'desc')->get(),
+                'latestShows' => RadioShow::query()->published()->orderBy('id', 'desc')->limit(5)->get(),
+                'categories' => CategoryRadioShow::query()->published()->orderBy('id', 'asc')->get(),
             ]
         ));
     }
@@ -32,8 +32,8 @@ class RadioShowController extends Controller
         return view('frontend.jmor_radio_detail', array_merge(
             $this->contentPages->detailViewData(RadioShow::class, $link, 'jmor_radio_datas'),
             [
-                'latestShows' => RadioShow::orderBy('id', 'desc')->limit(5)->get(),
-                'categories' => CategoryRadioShow::orderBy('id', 'asc')->get(),
+                'latestShows' => RadioShow::query()->published()->orderBy('id', 'desc')->limit(5)->get(),
+                'categories' => CategoryRadioShow::query()->published()->orderBy('id', 'asc')->get(),
             ]
         ));
     }
@@ -42,7 +42,7 @@ class RadioShowController extends Controller
     {
         return view('frontend.category_radio_show', array_merge(
             $this->radioShows->categoryViewData($categoryLink, $year),
-            ['categories' => CategoryRadioShow::orderBy('id', 'asc')->get()]
+            ['categories' => CategoryRadioShow::query()->published()->orderBy('id', 'asc')->get()]
         ));
     }
 
@@ -54,7 +54,7 @@ class RadioShowController extends Controller
     {
         return view('frontend.category_radio_show', array_merge(
             $this->radioShows->categoryViewData('shows-i-appeared-as-a-guest-on', $year),
-            ['categories' => CategoryRadioShow::orderBy('id', 'asc')->get()]
+            ['categories' => CategoryRadioShow::query()->published()->orderBy('id', 'asc')->get()]
         ));
     }
 
@@ -63,7 +63,7 @@ class RadioShowController extends Controller
         $year = $request->post('year', date('Y'));
         $endDate = $year.'-12-31';
 
-        $categories = CategoryRadioShow::where('published', '<=', $endDate)
+        $categories = CategoryRadioShow::query()->published()->where('published', '<=', $endDate)
             ->where('parent_id', 0)
             ->orderBy('id', 'asc')
             ->get();

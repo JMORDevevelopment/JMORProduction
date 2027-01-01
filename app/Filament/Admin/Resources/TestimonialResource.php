@@ -102,7 +102,9 @@ class TestimonialResource extends Resource
 
                     DateTimePicker::make('published')
                         ->label('Published')
-                        ->default(now()),
+                        ->default(now())
+                        ->timezone('America/New_York')
+                        ->required(),
                 ]),
             ]);
     }
@@ -139,13 +141,13 @@ class TestimonialResource extends Resource
 
                 TextColumn::make('verified_at')
                     ->label('Verified')
-                    ->dateTime('m/d/Y h:i A')
+                    ->dateTime('m/d/Y h:i A')->timezone('America/New_York')
                     ->placeholder('Not verified')
                     ->sortable(),
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime('m/d/Y h:i A')
+                    ->dateTime('m/d/Y h:i A')->timezone('America/New_York')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')

@@ -14,8 +14,8 @@ class PressReleaseController extends Controller
         return view('frontend.press_releases', array_merge(
             $this->contentPages->listingViewData('Press Releases'),
             [
-                'posts' => PressRelease::orderBy('id', 'desc')->get(),
-                'latestPosts' => PressRelease::orderBy('id', 'desc')->limit(5)->get(),
+                'posts' => PressRelease::query()->published()->orderBy('id', 'desc')->get(),
+                'latestPosts' => PressRelease::query()->published()->orderBy('id', 'desc')->limit(5)->get(),
             ]
         ));
     }
@@ -24,7 +24,7 @@ class PressReleaseController extends Controller
     {
         return view('frontend.press_releases_detail', array_merge(
             $this->contentPages->detailViewData(PressRelease::class, $link, 'press_releases_datas'),
-            ['latestPosts' => PressRelease::orderBy('id', 'desc')->limit(5)->get()]
+            ['latestPosts' => PressRelease::query()->published()->orderBy('id', 'desc')->limit(5)->get()]
         ));
     }
 }

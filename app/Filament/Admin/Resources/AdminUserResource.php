@@ -128,7 +128,7 @@ class AdminUserResource extends Resource
 
                 TextColumn::make('last_login')
                     ->label('Last Login')
-                    ->dateTime('m/d/Y h:i A')
+                    ->dateTime('m/d/Y h:i A')->timezone('America/New_York')
                     ->sortable(),
             ])
             ->defaultSort('admin_id', 'desc')

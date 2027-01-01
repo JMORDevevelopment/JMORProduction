@@ -122,7 +122,7 @@ class MediaInquiryResource extends Resource
 
                 TextColumn::make('press_deadline')
                     ->label('Deadline')
-                    ->date('m/d/Y')
+                    ->date('m/d/Y')->timezone('America/New_York')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')

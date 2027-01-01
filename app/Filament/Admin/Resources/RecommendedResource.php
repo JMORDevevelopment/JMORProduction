@@ -77,7 +77,9 @@ class RecommendedResource extends Resource
 
                     DateTimePicker::make('published')
                         ->label('Published')
-                        ->default(now()),
+                        ->default(now())
+                        ->timezone('America/New_York')
+                        ->required(),
 
                     TextInput::make('meta_title')
                         ->dehydrateStateUsing(fn ($state) => $state ?? '')
@@ -115,7 +117,7 @@ class RecommendedResource extends Resource
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime('m/d/Y h:i A')
+                    ->dateTime('m/d/Y h:i A')->timezone('America/New_York')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')

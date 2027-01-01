@@ -25,6 +25,15 @@ class Transaction extends Model
         'published' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (self $model): void {
+            if (blank($model->published)) {
+                $model->published = now();
+            }
+        });
+    }
+
     /**
      * Mirrors the CI view's per-row lookup:
      *   $this->db->get_where('orders', array('id' => $trans_data['order_id']))->row()->status;

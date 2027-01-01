@@ -14,8 +14,8 @@ class BrandGuidelineController extends Controller
         return view('frontend.brand_guidelines', array_merge(
             $this->contentPages->listingViewData('Brand Guidelines'),
             [
-                'posts' => BrandGuideline::get(),
-                'latestPosts' => BrandGuideline::orderBy('id', 'desc')->limit(5)->get(),
+                'posts' => BrandGuideline::query()->published()->get(),
+                'latestPosts' => BrandGuideline::query()->published()->orderBy('id', 'desc')->limit(5)->get(),
             ]
         ));
     }
@@ -24,7 +24,7 @@ class BrandGuidelineController extends Controller
     {
         return view('frontend.brand_guidelines_detail', array_merge(
             $this->contentPages->detailViewData(BrandGuideline::class, $link, 'brand_guidelines_datas'),
-            ['latestPosts' => BrandGuideline::orderBy('id', 'desc')->limit(5)->get()]
+            ['latestPosts' => BrandGuideline::query()->published()->orderBy('id', 'desc')->limit(5)->get()]
         ));
     }
 }

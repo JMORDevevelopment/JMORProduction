@@ -12,8 +12,8 @@ class NewsService
 
     public function paginatedList(int $start = 0): array
     {
-        $total = News::count();
-        $news = News::offset($start)->limit(self::PER_PAGE)->get();
+        $total = News::query()->published()->count();
+        $news = News::query()->published()->offset($start)->limit(self::PER_PAGE)->get();
         $to = min($start + self::PER_PAGE, $total);
 
         return [

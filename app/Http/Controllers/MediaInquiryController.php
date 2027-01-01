@@ -18,7 +18,7 @@ class MediaInquiryController extends Controller
         $randomNumber1 = mt_rand($min, $max);
         $randomNumber2 = mt_rand($min, $max);
 
-        $latestPosts = Blog::orderBy('id', 'desc')->limit(5)->get();
+        $latestPosts = Blog::query()->published()->orderBy('id', 'desc')->limit(5)->get();
 
         // Seed the challenge server-side; the posted firstNumber/secondNumber
         // fields are ignored during validation (M12).

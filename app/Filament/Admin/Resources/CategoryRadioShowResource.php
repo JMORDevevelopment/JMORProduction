@@ -95,7 +95,9 @@ class CategoryRadioShowResource extends Resource
 
                     DateTimePicker::make('published')
                         ->label('Published')
-                        ->default(now()),
+                        ->default(now())
+                        ->timezone('America/New_York')
+                        ->required(),
                 ]),
             ]);
     }
@@ -127,7 +129,7 @@ class CategoryRadioShowResource extends Resource
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime('m/d/Y h:i A')
+                    ->dateTime('m/d/Y h:i A')->timezone('America/New_York')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')

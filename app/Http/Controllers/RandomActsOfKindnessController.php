@@ -14,8 +14,8 @@ class RandomActsOfKindnessController extends Controller
         return view('frontend.random_acts_of_kindness', array_merge(
             $this->contentPages->listingViewData('Random Acts of Kindness'),
             [
-                'posts' => RandomActsOfKindness::orderBy('id', 'desc')->get(),
-                'latestPosts' => RandomActsOfKindness::orderBy('id', 'desc')->limit(5)->get(),
+                'posts' => RandomActsOfKindness::query()->published()->orderBy('id', 'desc')->get(),
+                'latestPosts' => RandomActsOfKindness::query()->published()->orderBy('id', 'desc')->limit(5)->get(),
             ]
         ));
     }
@@ -24,7 +24,7 @@ class RandomActsOfKindnessController extends Controller
     {
         return view('frontend.random_acts_of_kindness_detail', array_merge(
             $this->contentPages->detailViewData(RandomActsOfKindness::class, $link, 'random_acts_of_kindness_datas'),
-            ['latestPosts' => RandomActsOfKindness::orderBy('id', 'desc')->limit(5)->get()]
+            ['latestPosts' => RandomActsOfKindness::query()->published()->orderBy('id', 'desc')->limit(5)->get()]
         ));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasSquareImage;
+use App\Models\Concerns\PublishesContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class CategoryRadioShow extends Model
 {
     use HasSquareImage;
+    use PublishesContent;
 
     protected $table = 'category_radio_show';
 

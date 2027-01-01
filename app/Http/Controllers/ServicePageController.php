@@ -24,7 +24,7 @@ class ServicePageController extends Controller
     {
         return view('frontend.service_detail', array_merge(
             $this->contentPages->detailViewData(Service::class, $link, 'service_datas'),
-            ['latestPosts' => Blog::orderBy('id', 'desc')->limit(5)->get()]
+            ['latestPosts' => Blog::query()->published()->orderBy('id', 'desc')->limit(5)->get()]
         ));
     }
 }

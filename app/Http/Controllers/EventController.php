@@ -14,8 +14,8 @@ class EventController extends Controller
         return view('frontend.events', array_merge(
             $this->contentPages->listingViewData('Events'),
             [
-                'posts' => Event::orderBy('id', 'desc')->get(),
-                'latestPosts' => Event::orderBy('id', 'desc')->limit(5)->get(),
+                'posts' => Event::query()->published()->orderBy('id', 'desc')->get(),
+                'latestPosts' => Event::query()->published()->orderBy('id', 'desc')->limit(5)->get(),
             ]
         ));
     }
@@ -24,7 +24,7 @@ class EventController extends Controller
     {
         return view('frontend.events_detail', array_merge(
             $this->contentPages->detailViewData(Event::class, $link, 'events_datas'),
-            ['latestPosts' => Event::orderBy('id', 'desc')->limit(5)->get()]
+            ['latestPosts' => Event::query()->published()->orderBy('id', 'desc')->limit(5)->get()]
         ));
     }
 }

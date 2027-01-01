@@ -117,7 +117,7 @@ class RoleResource extends Resource
                     ->color('primary'),
                 TextColumn::make('updated_at')
                     ->label(__('filament-shield::filament-shield.column.updated_at'))
-                    ->dateTime(),
+                    ->dateTime()->timezone('America/New_York'),
             ])
             ->filters([
                 //

@@ -14,8 +14,8 @@ class MediaResourceController extends Controller
         return view('frontend.media_resources', array_merge(
             $this->contentPages->listingViewData('Media Resources'),
             [
-                'posts' => MediaResource::get(),
-                'latestPosts' => MediaResource::orderBy('id', 'desc')->limit(5)->get(),
+                'posts' => MediaResource::query()->published()->get(),
+                'latestPosts' => MediaResource::query()->published()->orderBy('id', 'desc')->limit(5)->get(),
             ]
         ));
     }
@@ -24,7 +24,7 @@ class MediaResourceController extends Controller
     {
         return view('frontend.media_resources_detail', array_merge(
             $this->contentPages->detailViewData(MediaResource::class, $link, 'media_resouces_datas'),
-            ['latestPosts' => MediaResource::orderBy('id', 'desc')->limit(5)->get()]
+            ['latestPosts' => MediaResource::query()->published()->orderBy('id', 'desc')->limit(5)->get()]
         ));
     }
 }

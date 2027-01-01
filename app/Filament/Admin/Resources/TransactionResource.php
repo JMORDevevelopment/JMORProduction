@@ -92,7 +92,7 @@ class TransactionResource extends Resource
                     ->searchable(),
                 TextColumn::make('published')
                     ->label('Date')
-                    ->date('m/d/Y')
+                    ->date('m/d/Y')->timezone('America/New_York')
                     ->sortable(),
                 TextColumn::make('amount')
                     ->label('Amount')
@@ -143,7 +143,7 @@ class TransactionResource extends Resource
                             ->label('Invoice #'),
                         TextEntry::make('published')
                             ->label('Date')
-                            ->date('m/d/Y'),
+                            ->date('m/d/Y')->timezone('America/New_York'),
                         TextEntry::make('user.full_name')
                             ->label('Customer Name'),
                     ])->columns(3),
@@ -173,7 +173,7 @@ class TransactionResource extends Resource
                             ->label('Transaction #'),
                         TextEntry::make('published')
                             ->label('Date')
-                            ->date('m/d/Y'),
+                            ->date('m/d/Y')->timezone('America/New_York'),
                         TextEntry::make('order.status')
                             ->label('Status')
                             ->formatStateUsing(fn ($state): string => match ((int) $state) {

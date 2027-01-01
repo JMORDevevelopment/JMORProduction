@@ -14,8 +14,8 @@ class CaseStudyController extends Controller
         return view('frontend.case_studies', array_merge(
             $this->contentPages->listingViewData('Case Studies'),
             [
-                'posts' => CaseStudy::get(),
-                'latestPosts' => CaseStudy::orderBy('id', 'desc')->limit(5)->get(),
+                'posts' => CaseStudy::query()->published()->get(),
+                'latestPosts' => CaseStudy::query()->published()->orderBy('id', 'desc')->limit(5)->get(),
             ]
         ));
     }
@@ -24,7 +24,7 @@ class CaseStudyController extends Controller
     {
         return view('frontend.case_studies_detail', array_merge(
             $this->contentPages->detailViewData(CaseStudy::class, $link, 'case_studies_datas'),
-            ['latestPosts' => CaseStudy::orderBy('id', 'desc')->limit(5)->get()]
+            ['latestPosts' => CaseStudy::query()->published()->orderBy('id', 'desc')->limit(5)->get()]
         ));
     }
 }

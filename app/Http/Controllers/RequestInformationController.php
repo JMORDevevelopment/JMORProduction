@@ -20,7 +20,7 @@ class RequestInformationController extends Controller
         $randomNumber2 = mt_rand($min, $max);
 
         $services = Slider::pluck('slider_name')->toArray();
-        $latestPosts = Blog::orderBy('id', 'desc')->limit(5)->get();
+        $latestPosts = Blog::query()->published()->orderBy('id', 'desc')->limit(5)->get();
 
         // Seed the challenge server-side; the posted firstNumber/secondNumber
         // fields are ignored during validation (M12).

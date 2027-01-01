@@ -14,8 +14,8 @@ class RecommendedController extends Controller
         return view('frontend.recommended', array_merge(
             $this->contentPages->listingViewData('Recommended'),
             [
-                'posts' => Recommended::orderBy('id', 'desc')->get(),
-                'latestPosts' => Recommended::orderBy('id', 'desc')->limit(5)->get(),
+                'posts' => Recommended::query()->published()->orderBy('id', 'desc')->get(),
+                'latestPosts' => Recommended::query()->published()->orderBy('id', 'desc')->limit(5)->get(),
             ]
         ));
     }
@@ -24,7 +24,7 @@ class RecommendedController extends Controller
     {
         return view('frontend.recommended_detail', array_merge(
             $this->contentPages->detailViewData(Recommended::class, $link, 'recommended_datas'),
-            ['latestPosts' => Recommended::orderBy('id', 'desc')->limit(5)->get()]
+            ['latestPosts' => Recommended::query()->published()->orderBy('id', 'desc')->limit(5)->get()]
         ));
     }
 }
