@@ -81,7 +81,7 @@ test('industry pages gain natural contextual internal links', function () {
 
     $this->get(route('cpa-firms'))
         ->assertSuccessful()
-        ->assertSee('class="page-feature-image"', false)
+        ->assertSee('class="jm-frame page-feature-image', false)
         ->assertSee('href="/network-cyber-security-internet-safety"', false);
 });
 

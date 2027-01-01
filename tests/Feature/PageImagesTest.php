@@ -31,7 +31,7 @@ test('the about us page renders its approved image above the page copy', functio
 
     $this->get(route('about-us'))
         ->assertSuccessful()
-        ->assertSee('class="page-feature-image"', false)
+        ->assertSee('class="jm-frame page-feature-image', false)
         ->assertSee('src="'.asset('assets/images/pages/jmor-mission.jpg').'"', false)
         ->assertSee('alt="About us"', false)
         ->assertSeeInOrder([

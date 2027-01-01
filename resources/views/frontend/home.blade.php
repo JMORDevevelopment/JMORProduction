@@ -29,7 +29,7 @@
 
                 <div class="col-lg-6">
                     <div class="jm-hero__media">
-                        <img src="{{ asset('assets/images/home.jfif') }}" alt="JMOR technicians at work" class="jm-square-img">
+                        <x-jm-image-frame :src="asset('assets/images/home.jfif')" alt="JMOR technicians at work" loading="eager" />
                     </div>
                 </div>
             </div>

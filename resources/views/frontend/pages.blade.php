@@ -23,10 +23,8 @@
                 <div class="row justify-content-between">
                     <div class="col-lg-8">
                         @if(!empty($page_datas['image']))
-                            <div class="page-feature-image">
-                                <img class="jm-square-img rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($page_datas['image']) }}"
-                                    alt="{{ $page_datas['name'] }}">
-                            </div>
+                            <x-jm-image-frame frame-class="page-feature-image rounded mb-lg-4 mb-3"
+                                :src="asset($page_datas['image'])" :alt="$page_datas['name']" />
                         @endif
                         <div class="blog-post">
                             {!! \App\Support\RichText::sanitize($page_datas['description']) !!}

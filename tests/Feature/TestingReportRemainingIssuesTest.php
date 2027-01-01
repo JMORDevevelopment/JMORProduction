@@ -51,7 +51,7 @@ test('the about us page replaces unauthorized third party copy with jmor content
         ->assertSuccessful()
         ->assertDontSee('Neighborhood Publications')
         ->assertSee('The JMOR Connection, Inc.')
-        ->assertSee('class="page-feature-image"', false)
+        ->assertSee('class="jm-frame page-feature-image', false)
         ->assertSee('src="'.asset('assets/images/pages/jmor-mission.jpg').'"', false)
         ->assertSee('href="/our-mission"', false)
         ->assertSee('href="/contact"', false);
