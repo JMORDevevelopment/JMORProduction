@@ -23,10 +23,8 @@
                 <div class="row justify-content-between">
                     <div class="col-lg-8">
                         @if(!empty($page_datas['image']))
-                            <div class="page-feature-image">
-                                <img class="jm-square-img rounded mb-lg-4 mb-3 img-fluid" src="{{ asset($page_datas['image']) }}"
-                                    alt="{{ $page_datas['name'] }}">
-                            </div>
+                            <x-jm-image-frame frame-class="page-feature-image rounded mb-lg-4 mb-3"
+                                :src="asset($page_datas['image'])" :alt="$page_datas['name']" />
                         @endif
                         <div class="blog-post">
                             {!! \App\Support\RichText::sanitize($page_datas['description']) !!}
@@ -35,7 +33,7 @@
                     <div class="col-lg-4">
                         <div class="jmor_radio-widget mb-4">
                             <h6 class="mb-4">Latest Post</h6>
-                            @php $latestBlogs = \App\Models\Blog::orderBy('id', 'desc')->limit(5)->get(); @endphp
+                            @php $latestBlogs = \App\Models\Blog::query()->published()->orderBy('id', 'desc')->limit(5)->get(); @endphp
                             @foreach($latestBlogs as $latestPost)
                                 <div class="card border-0 bg-light mb-1">
                                     <div class="card-body row align-items-center">

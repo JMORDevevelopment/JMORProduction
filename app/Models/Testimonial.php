@@ -42,6 +42,16 @@ class Testimonial extends Model
     {
         return $query->where('status', 1)
             ->where('consent_to_publish', true)
-            ->whereNotNull('verified_at');
+            ->whereNotNull('verified_at')
+            ->where('published', '<=', now());
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $model): void {
+            if (blank($model->published)) {
+                $model->published = now();
+            }
+        });
     }
 }

@@ -18,7 +18,16 @@ class ContentPageService
      */
     public function findByLink(string $modelClass, string $link): Model
     {
-        $row = $modelClass::where('link', $link)->first();
+        $query = $modelClass::query();
+
+        // Content with a publish date is visible only once that date has
+        // passed; a future post's URL must 404. Models without a publish
+        // date (pages, services, packages) keep working.
+        if (method_exists($modelClass, 'scopePublished')) {
+            $query->published();
+        }
+
+        $row = $query->where('link', $link)->first();
 
         if (! $row) {
             abort(404);

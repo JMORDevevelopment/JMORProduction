@@ -14,8 +14,8 @@ class MediaVideoController extends Controller
         return view('frontend.media_video', array_merge(
             $this->contentPages->listingViewData('Media Video'),
             [
-                'posts' => MediaVideo::get(),
-                'latestPosts' => MediaVideo::orderBy('id', 'desc')->limit(5)->get(),
+                'posts' => MediaVideo::query()->published()->get(),
+                'latestPosts' => MediaVideo::query()->published()->orderBy('id', 'desc')->limit(5)->get(),
             ]
         ));
     }
@@ -24,7 +24,7 @@ class MediaVideoController extends Controller
     {
         return view('frontend.media_video_detail', array_merge(
             $this->contentPages->detailViewData(MediaVideo::class, $link, 'media_video_datas'),
-            ['latestPosts' => MediaVideo::orderBy('id', 'desc')->limit(5)->get()]
+            ['latestPosts' => MediaVideo::query()->published()->orderBy('id', 'desc')->limit(5)->get()]
         ));
     }
 }

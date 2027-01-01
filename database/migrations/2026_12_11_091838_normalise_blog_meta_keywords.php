@@ -26,9 +26,16 @@ return new class extends Migration
                     $keywords = MetaKeywords::join($blog->meta_keywords);
 
                     if ($keywords !== $blog->meta_keywords) {
+                        // At this point in the migration order the published
+                        // column still has ON UPDATE CURRENT_TIMESTAMP, so an
+                        // update would reset the publish date. Assign the
+                        // column to itself to keep the stored value.
                         DB::table('blog')
                             ->where('id', $blog->id)
-                            ->update(['meta_keywords' => $keywords]);
+                            ->update([
+                                'meta_keywords' => $keywords,
+                                'published' => DB::raw('published'),
+                            ]);
                     }
                 }
             });

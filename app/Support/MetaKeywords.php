@@ -33,8 +33,13 @@ class MetaKeywords
     /**
      * The shared meta keywords field: one badge per keyword, stored in the
      * same comma-separated format every resource already uses.
+     *
+     * The combined length of the keywords (joined with ", ") is limited to
+     * $maxLength. The server rule stays as the guard; the Alpine component in
+     * admin-tags-limit.js stops typing and pasting past the limit and shows a
+     * live character counter.
      */
-    public static function field(string $name = 'meta_keywords'): TagsInput
+    public static function field(string $name = 'meta_keywords', int $maxLength = 255): TagsInput
     {
         return TagsInput::make($name)
             ->afterStateHydrated(function (TagsInput $component): void {
@@ -45,6 +50,10 @@ class MetaKeywords
             ->dehydrateStateUsing(fn ($state): string => self::join($state))
             ->mutateStateForValidationUsing(fn ($state): string => self::join($state))
             ->separator(',')
-            ->splitKeys([',']);
+            ->splitKeys([','])
+            ->rule('max:'.$maxLength)
+            ->extraAlpineAttributes([
+                'x-init' => 'window.jmorTagsLimit && window.jmorTagsLimit($el, this, '.$maxLength.')',
+            ]);
     }
 }

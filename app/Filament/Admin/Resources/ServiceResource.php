@@ -76,9 +76,8 @@ class ServiceResource extends Resource
                         ->label('Meta Title')
                         ->maxLength(100),
 
-                    MetaKeywords::field('keywords')
-                        ->label('Meta Keywords')
-                        ->rule('max:100'),
+                    MetaKeywords::field('keywords', 100)
+                        ->label('Meta Keywords'),
 
                     Textarea::make('meta_description')
                         ->label('Meta Description')

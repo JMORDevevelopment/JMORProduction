@@ -278,13 +278,18 @@
 .admin-form .fi-fo-file-upload .filepond--media-preview-wrapper {
     width: 200px;
     max-width: 200px;
+    aspect-ratio: 1 / 1;
     border-radius: 8px;
     overflow: hidden;
 }
 
+/* Square 1080 reference box, like the public page: show the whole image. */
 .admin-form .fi-fo-file-upload .filepond--image-preview,
 .admin-form .fi-fo-file-upload .filepond--media-preview {
     border-radius: 8px;
+    background-color: var(--af-field-bg);
+    background-size: contain;
+    object-fit: contain;
 }
 
 /*
@@ -390,6 +395,19 @@
 .admin-form .fi-fo-tags-input .fi-badge-delete-btn {
     color: var(--af-muted);
     border-radius: 999px;
+}
+
+/* Live character counter under the meta keywords field. */
+.fi-fo-tags-counter {
+    margin-top: 0.35rem;
+    color: var(--af-muted);
+    font-size: 0.75rem;
+    text-align: end;
+}
+
+.fi-fo-tags-counter-over {
+    color: var(--af-error);
+    font-weight: 600;
 }
 
 .admin-form .fi-fo-tags-input .fi-badge-delete-btn:hover {

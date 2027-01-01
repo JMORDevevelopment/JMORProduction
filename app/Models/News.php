@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasSquareImage;
+use App\Models\Concerns\PublishesContent;
 use Illuminate\Database\Eloquent\Model;
 
 class News extends Model
 {
     use HasSquareImage;
+    use PublishesContent;
 
     protected $table = 'news';
 

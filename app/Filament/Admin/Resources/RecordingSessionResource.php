@@ -86,7 +86,7 @@ class RecordingSessionResource extends Resource
 
                 TextColumn::make('date_time')
                     ->label('Date')
-                    ->date('m/d/Y')
+                    ->date('m/d/Y')->timezone('America/New_York')
                     ->sortable(),
 
                 TextColumn::make('description')

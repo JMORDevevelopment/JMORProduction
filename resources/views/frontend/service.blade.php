@@ -26,7 +26,7 @@
                             <div class="display-3 text-primary mb-2">
                                 <div class="mb-3">
                                     <a href="{{ route('service.detail', $service->link) }}" tabindex="-1" aria-hidden="true">
-                                        <img class="jm-square-img" src="{{ asset($service->image) }}" alt=""/>
+                                        <x-jm-image-frame :src="asset($service->image)" alt="" />
                                     </a>
                                 </div>
                             </div>

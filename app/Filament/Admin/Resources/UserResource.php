@@ -110,7 +110,7 @@ class UserResource extends Resource
 
                 TextColumn::make('date_added')
                     ->label('Registered')
-                    ->date('m/d/Y')
+                    ->date('m/d/Y')->timezone('America/New_York')
                     ->sortable(),
             ])
             ->defaultSort('user_id', 'desc')

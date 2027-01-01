@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasSquareImage;
+use App\Models\Concerns\PublishesContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RadioShow extends Model
 {
     use HasSquareImage;
+    use PublishesContent;
 
     protected $table = 'radio_show';
 

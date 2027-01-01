@@ -15,6 +15,8 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Support\Assets\Js;
+use Filament\Support\Facades\FilamentAsset;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
@@ -40,6 +42,17 @@ class AppServiceProvider extends ServiceProvider
         $this->configureRowActions();
         $this->configureAdminFormActions();
         $this->configureAdminTextareas();
+        $this->registerAdminAssets();
+    }
+
+    /**
+     * Panel scripts that ship with the admin theme.
+     */
+    private function registerAdminAssets(): void
+    {
+        FilamentAsset::register([
+            Js::make('admin-tags-limit', resource_path('js/filament/admin-tags-limit.js')),
+        ]);
     }
 
     /**

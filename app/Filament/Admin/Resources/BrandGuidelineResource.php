@@ -77,7 +77,9 @@ class BrandGuidelineResource extends Resource
 
                     DateTimePicker::make('published')
                         ->label('Published')
-                        ->default(now()),
+                        ->default(now())
+                        ->timezone('America/New_York')
+                        ->required(),
 
                     TextInput::make('meta_title')
                         ->dehydrateStateUsing(fn ($state) => $state ?? '')
@@ -85,8 +87,7 @@ class BrandGuidelineResource extends Resource
                         ->maxLength(255),
 
                     MetaKeywords::field()
-                        ->label('Meta Keywords')
-                        ->rule('max:255'),
+                        ->label('Meta Keywords'),
 
                     Textarea::make('meta_description')
                         ->dehydrateStateUsing(fn ($state) => $state ?? '')
@@ -115,7 +116,7 @@ class BrandGuidelineResource extends Resource
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime('m/d/Y h:i A')
+                    ->dateTime('m/d/Y h:i A')->timezone('America/New_York')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')

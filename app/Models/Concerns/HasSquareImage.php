@@ -2,26 +2,14 @@
 
 namespace App\Models\Concerns;
 
-use App\Support\SquareImage;
-
 trait HasSquareImage
 {
-    public static function bootHasSquareImage(): void
-    {
-        static::saved(function (self $model): void {
-            $squareImage = app(SquareImage::class);
-
-            foreach ($model->squareImageAttributes() as $attribute) {
-                $path = $model->getAttribute($attribute);
-
-                if (is_string($path) && trim($path) !== '') {
-                    $squareImage->squarePublicPath($path);
-                }
-            }
-        });
-    }
-
     /**
+     * The saved hook that used to center-crop and overwrite image files has
+     * been removed. Content images are now shown in a square 1080x1080 box
+     * with `object-fit: contain`, so the stored file must keep its original
+     * shape and proportions.
+     *
      * @return array<int, string>
      */
     public function squareImageAttributes(): array

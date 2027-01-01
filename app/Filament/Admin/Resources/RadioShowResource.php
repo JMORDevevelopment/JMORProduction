@@ -89,7 +89,9 @@ class RadioShowResource extends Resource
 
                     DateTimePicker::make('published')
                         ->label('Published')
-                        ->default(now()),
+                        ->default(now())
+                        ->timezone('America/New_York')
+                        ->required(),
 
                     TextInput::make('meta_title')
                         ->label('Meta Title')
@@ -126,12 +128,12 @@ class RadioShowResource extends Resource
 
                 TextColumn::make('show_date')
                     ->label('Show Date')
-                    ->date('m/d/Y')
+                    ->date('m/d/Y')->timezone('America/New_York')
                     ->sortable(),
 
                 TextColumn::make('published')
                     ->label('Published')
-                    ->dateTime('m/d/Y h:i A')
+                    ->dateTime('m/d/Y h:i A')->timezone('America/New_York')
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
